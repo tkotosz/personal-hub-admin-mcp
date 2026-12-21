@@ -1,0 +1,8 @@
+mutation Remember($input: AddBrainNoteInput!) {
+  addBrainNote(input: $input) {
+    actionId
+    userErrors {
+      code
+    }
+  }
+}

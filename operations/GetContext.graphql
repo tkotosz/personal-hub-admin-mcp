@@ -1,0 +1,16 @@
+query GetContext($id: ID!) {
+  brainMemory(id: $id) {
+    id
+    mind
+    kind
+    title
+    happenedFrom
+    happenedTo
+    deletedAt
+    happenedIn {
+      id
+      kind
+      deleted
+    }
+  }
+}
