@@ -39,7 +39,13 @@ final class Guard
             throw new AuthenticationFailed('Bearer token required.');
         }
         try {
-            $claims = (array) JWT::decode($match[1], $this->keys(), null, $this->clockSkewSeconds);
+            $oldLeeway = JWT::$leeway;
+            try {
+                JWT::$leeway = $this->clockSkewSeconds;
+                $claims = (array) JWT::decode($match[1], $this->keys());
+            } finally {
+                JWT::$leeway = $oldLeeway;
+            }
         } catch (\Throwable $e) {
             throw new AuthenticationFailed('Invalid access token.', 0, $e);
         }
@@ -83,7 +89,7 @@ final class Guard
             if ($response->getStatusCode() !== 200) throw new \RuntimeException('JWKS unavailable.');
             $document = $response->toArray(false);
             if (!isset($document['keys']) || !is_array($document['keys'])) throw new \RuntimeException('Invalid JWKS.');
-            return $this->keys = JWK::parseKeySet($document);
+            return $this->keys = JWK::parseKeySet($document, 'RS256');
         } catch (\Throwable $e) {
             throw new AuthenticationFailed('Issuer key discovery failed.', 0, $e);
         }
