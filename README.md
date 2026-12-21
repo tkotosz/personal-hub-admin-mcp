@@ -39,9 +39,13 @@ choose another checkout.
 
 Supply the environment variables in `.env.example` to the process. Use a
 dedicated random 32-byte secret encoded in hex. The issuer must issue signed
-RS256 access tokens with the exact MCP URL as the sole audience, a verified
-owner email, subject and lifetime. Keep the browser audience restricted to
-Admin. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
+RS256 access tokens with a verified owner email (compared ignoring case),
+subject and lifetime. MCP_CLIENTS names the identity provider's clients whose
+tokens are accepted (`claude`, later `chatgpt`): Dex puts the client ID in the
+token's single audience, not the MCP URL, so a token is accepted when that
+audience is one of them. Register these clients for agents only, and keep
+gateway-admin's browser audience list to Admin, so neither token works at the
+other door. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
 trusted origins separated by commas. Keep the configured owner time zone in
 sync with Automations. The example uses Budapest.
 
@@ -121,13 +125,14 @@ The SDK accepts handshake revisions 2024-11-05, 2025-03-26, 2025-06-18 and
 for the four older revisions, a modern list request and the TypeScript client's
 full tool flow. No hosted client has been tested with this server.
 
-Dex 2.46.1 in the isolated test returns the client ID as the audience even when
-the MCP resource is requested. Refresh retains that audience. The test adapter
-uses its own Dex registration and issues a new resource-bound token. It is
-loopback-only and has no persistent signing keys or grant store. A reviewed
-authorization service is required before switching the connector. Retain the
-existing Claude callback. Register ChatGPT independently using the exact URI
-shown in its connection settings. Do not guess its callback ID.
+Dex 2.46.1 returns the client ID as the audience even when the MCP resource is
+requested, and refresh keeps it, so the spec's resource binding is not used:
+the server accepts the configured clients' tokens instead, as the hub's
+earlier connector did. The test adapter (`tests/local/adapter.py`) shows the
+resource-bound flow with its own Dex registration; it is loopback-only and not
+part of the image. Claude's connector uses the `claude` client and its callback
+`https://claude.ai/api/mcp/auth_callback`. Register ChatGPT as its own client
+using the exact URI shown in its connection settings. Do not guess it.
 
 See the [authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization),
 [tools specification](https://modelcontextprotocol.io/specification/latest/server/tools)
