@@ -1,0 +1,5 @@
+query GetSpending($groupBy: ItemSpendingGroupBy!, $from: String, $to: String) {
+  itemSpending(groupBy: $groupBy, from: $from, to: $to) {
+    category { name } year itemCount totals { amount currency }
+  }
+}

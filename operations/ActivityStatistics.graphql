@@ -1,0 +1,5 @@
+query ActivityStatistics($groupBy: TotalsGroup!, $from: DateTime, $to: DateTime, $sport: String) {
+  activityTotals(groupBy: $groupBy, from: $from, to: $to, sport: $sport) {
+    key count distanceMeters durationSeconds elevationGainMeters
+  }
+}
