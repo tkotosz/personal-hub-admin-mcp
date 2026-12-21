@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Ports\Http;
 
 use App\Application\Search\Search;
+use App\Application\SetReminder\SetReminder;
 use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
@@ -43,5 +44,52 @@ final class ToolHandlerTest extends TestCase
         self::assertTrue($answer->isError);
         self::assertInstanceOf(TextContent::class, $answer->content[0]);
         self::assertSame('unavailable: Check later.', $answer->content[0]->text);
+    }
+
+    public function testEveryCallIsObservedWithItsOutcomeAndMilliseconds(): void
+    {
+        $observed = [];
+        $observe = static function (string $tool, string $outcome, float $ms) use (&$observed): void {
+            $observed[] = [$tool, $outcome, $ms];
+        };
+        $pipelines = TestContainer::create()->get(Pipelines::class)->with([
+            Search::class => StandIn::giving(new Reply(['path' => '/items/ü'])),
+            SetReminder::class => StandIn::giving(new Problem('conflict', 'Changed meanwhile.')),
+        ]);
+        $answer = new ToolHandler(new Tools\Search(), $pipelines, $observe)
+            ->execute(['query' => 'bike'], self::createStub(ClientGateway::class));
+        new ToolHandler(new Tools\SetReminder(), $pipelines, $observe)
+            ->execute([], self::createStub(ClientGateway::class));
+
+        self::assertInstanceOf(TextContent::class, $answer->content[0]);
+        self::assertSame('{"path":"/items/ü"}', $answer->content[0]->text);
+        self::assertSame(['search', 'ok'], array_slice($observed[0], 0, 2));
+        self::assertSame(['set_reminder', 'conflict'], array_slice($observed[1], 0, 2));
+        foreach ($observed as [, , $ms]) {
+            self::assertGreaterThanOrEqual(0, $ms);
+            self::assertLessThan(1000, $ms);
+        }
+    }
+
+    public function testAnUnexpectedResultIsUncertainForAWriteAndUnavailableForARead(): void
+    {
+        $outcomes = [];
+        $observe = static function (string $tool, string $outcome) use (&$outcomes): void {
+            $outcomes[$tool] = $outcome;
+        };
+        $failing = StandIn::giving('neither a reply nor a problem');
+        $pipelines = TestContainer::create()->get(Pipelines::class)
+            ->with([Search::class => $failing, SetReminder::class => $failing]);
+        $read = new ToolHandler(new Tools\Search(), $pipelines, $observe)
+            ->execute([], self::createStub(ClientGateway::class));
+        $write = new ToolHandler(new Tools\SetReminder(), $pipelines, $observe)
+            ->execute([], self::createStub(ClientGateway::class));
+
+        self::assertTrue($read->isError);
+        self::assertInstanceOf(TextContent::class, $read->content[0]);
+        self::assertSame('unavailable: Verify the record in Admin before retrying.', $read->content[0]->text);
+        self::assertInstanceOf(TextContent::class, $write->content[0]);
+        self::assertSame('uncertain: Verify the record in Admin before retrying.', $write->content[0]->text);
+        self::assertSame(['search' => 'unavailable', 'set_reminder' => 'uncertain'], $outcomes);
     }
 }

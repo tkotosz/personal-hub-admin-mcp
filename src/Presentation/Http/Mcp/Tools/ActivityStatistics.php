@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\ActivityStatistics\ActivityStatistics as ActivityStatisticsUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class ActivityStatistics implements Tool
@@ -77,8 +78,18 @@ final class ActivityStatistics implements Tool
     {
         return true;
     }
+
+    public function destructive(): bool
+    {
+        return false;
+    }
     public function operation(): string
     {
         return 'ActivityStatistics';
+    }
+
+    public function useCase(): string
+    {
+        return ActivityStatisticsUseCase::class;
     }
 }

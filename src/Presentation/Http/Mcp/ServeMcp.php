@@ -28,6 +28,7 @@ final readonly class ServeMcp
         private Catalog $catalog,
         private Pipelines $pipelines,
         private Correlation $correlation,
+        private Metrics $metrics,
     ) {
     }
 
@@ -61,7 +62,7 @@ final readonly class ServeMcp
                     $tool->description(),
                     new ToolAnnotations(
                         readOnlyHint: $tool->readOnly(),
-                        destructiveHint: !$tool->readOnly() && $tool->name() !== 'set_reminder',
+                        destructiveHint: $tool->destructive(),
                         idempotentHint: $tool->readOnly(),
                         openWorldHint: false,
                     ),
@@ -80,7 +81,7 @@ final readonly class ServeMcp
 
     private function observe(string $tool, string $outcome, float $ms): void
     {
-        Metrics::observe($tool, $outcome, $ms);
+        $this->metrics->observe($tool, $outcome, $ms);
         error_log(json_encode(['correlation' => $this->correlation->id, 'tool' => $tool,
             'outcome' => $outcome, 'duration_ms' => $ms]));
     }

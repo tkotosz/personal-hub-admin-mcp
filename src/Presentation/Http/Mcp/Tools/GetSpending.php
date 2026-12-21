@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\GetSpending\GetSpending as GetSpendingUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class GetSpending implements Tool
@@ -82,8 +83,18 @@ final class GetSpending implements Tool
     {
         return true;
     }
+
+    public function destructive(): bool
+    {
+        return false;
+    }
     public function operation(): string
     {
         return 'GetSpending';
+    }
+
+    public function useCase(): string
+    {
+        return GetSpendingUseCase::class;
     }
 }

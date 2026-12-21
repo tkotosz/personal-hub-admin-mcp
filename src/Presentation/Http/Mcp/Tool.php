@@ -13,5 +13,10 @@ interface Tool
     /** @return array<string, mixed> */
     public function outputSchema(): array;
     public function readOnly(): bool;
+    /** A write that changes or ends what is there (not only adds): clients may ask before calling it. */
+    public function destructive(): bool;
+    /** The registered gateway operation: operations/<name>.graphql, listed in the manifest. */
     public function operation(): string;
+    /** @return class-string the use case a call runs */
+    public function useCase(): string;
 }

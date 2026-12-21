@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\SnoozeReminder\SnoozeReminder as SnoozeReminderUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class SnoozeReminder implements Tool
@@ -43,8 +44,18 @@ final class SnoozeReminder implements Tool
         return false;
     }
 
+    public function destructive(): bool
+    {
+        return true;
+    }
+
     public function operation(): string
     {
         return 'SnoozeReminder';
+    }
+
+    public function useCase(): string
+    {
+        return SnoozeReminderUseCase::class;
     }
 }

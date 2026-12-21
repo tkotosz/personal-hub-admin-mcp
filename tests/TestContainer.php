@@ -19,9 +19,10 @@ final class TestContainer
     {
     }
 
-    public static function create(): Container
+    /** @param array<string, string|object|null> $overrides definitions one test needs in place of these */
+    public static function create(array $overrides = []): Container
     {
-        return Kernel::boot(dirname(__DIR__), self::services())->container();
+        return Kernel::boot(dirname(__DIR__), [...self::services(), ...$overrides])->container();
     }
 
     /** @return array<string, string|object|null> tests/services.php's definitions */

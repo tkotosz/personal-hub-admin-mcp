@@ -21,6 +21,7 @@ final class MetricsEndpointTest extends TestCase
         $result = $pipelines->run(MetricsEndpoint::class, $request);
         self::assertInstanceOf(ResponseInterface::class, $result);
         self::assertSame(200, $result->getStatusCode());
+        self::assertSame('text/plain; version=0.0.4', $result->getHeaderLine('Content-Type'));
         self::assertStringContainsString('admin_mcp_calls_total', (string)$result->getBody());
         self::assertInstanceOf(NotAccepted::class, $pipelines->run(MetricsEndpoint::class, Requests::get('/other')));
     }

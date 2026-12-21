@@ -4,15 +4,6 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp;
 
-use App\Application\ActivityStatistics\ActivityStatistics;
-use App\Application\CompleteReminder\CompleteReminder;
-use App\Application\GetAgenda\GetAgenda;
-use App\Application\GetContext\GetContext;
-use App\Application\GetSpending\GetSpending;
-use App\Application\Remember\Remember;
-use App\Application\Search\Search;
-use App\Application\SetReminder\SetReminder;
-use App\Application\SnoozeReminder\SnoozeReminder;
 use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
@@ -40,7 +31,9 @@ final readonly class ToolHandler implements ToolHandlerInterface
         $start = hrtime(true);
         $outcome = 'ok';
         try {
-            $result = $this->run(new Input($arguments));
+            // The tool names its use case by class, so its result type is unknown here: checked below.
+            // @phpstan-ignore argument.templateType, argument.templateType
+            $result = $this->pipelines->run($this->tool->useCase(), new Input($arguments));
             if ($result instanceof Problem) {
                 $outcome = $result->kind;
                 return CallToolResult::error([new TextContent($outcome . ': ' . $result->message)]);
@@ -62,21 +55,5 @@ final readonly class ToolHandler implements ToolHandlerInterface
     {
         $outcome = $this->tool->readOnly() ? 'unavailable' : 'uncertain';
         return CallToolResult::error([new TextContent($outcome . ': Verify the record in Admin before retrying.')]);
-    }
-
-    private function run(Input $input): mixed
-    {
-        return match ($this->tool->operation()) {
-            'Search' => $this->pipelines->run(Search::class, $input),
-            'ActivityStatistics' => $this->pipelines->run(ActivityStatistics::class, $input),
-            'GetSpending' => $this->pipelines->run(GetSpending::class, $input),
-            'GetAgenda' => $this->pipelines->run(GetAgenda::class, $input),
-            'SetReminder' => $this->pipelines->run(SetReminder::class, $input),
-            'CompleteReminder' => $this->pipelines->run(CompleteReminder::class, $input),
-            'SnoozeReminder' => $this->pipelines->run(SnoozeReminder::class, $input),
-            'GetContext' => $this->pipelines->run(GetContext::class, $input),
-            'Remember' => $this->pipelines->run(Remember::class, $input),
-            default => new Problem('unavailable', 'Unknown operation.'),
-        };
     }
 }

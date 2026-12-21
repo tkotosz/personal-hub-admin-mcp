@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\SetReminder\SetReminder as SetReminderUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class SetReminder implements Tool
@@ -57,8 +58,18 @@ final class SetReminder implements Tool
         return false;
     }
 
+    public function destructive(): bool
+    {
+        return false;
+    }
+
     public function operation(): string
     {
         return 'SetReminder';
+    }
+
+    public function useCase(): string
+    {
+        return SetReminderUseCase::class;
     }
 }

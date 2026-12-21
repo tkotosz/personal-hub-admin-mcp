@@ -25,7 +25,10 @@ final readonly class ReadAgenda
             return $result;
         }
         $agenda = $result->data['automationAgenda'] ?? null;
-        if (!is_array($agenda) || !is_array($agenda['nodes'] ?? null)) {
+        if (
+            !is_array($agenda) || !is_array($agenda['nodes'] ?? null)
+            || !is_int($agenda['totalCount'] ?? null) || !is_array($agenda['pageInfo'] ?? null)
+        ) {
             return new Problem('unavailable', 'The agenda is unavailable. Try again shortly.');
         }
         if (($agenda['userErrors'] ?? []) !== []) {

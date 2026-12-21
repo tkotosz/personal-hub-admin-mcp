@@ -4,10 +4,9 @@ declare(strict_types=1);
 
 namespace App\Application\GetSpending\Component;
 
+use App\Application\Shared\LocalDate;
 use App\Domain\Input;
 use App\Domain\Problem;
-
-use function Safe\preg_match;
 
 final readonly class CheckInput
 {
@@ -18,10 +17,7 @@ final readonly class CheckInput
         }
         foreach (['from', 'to'] as $date) {
             $value = $input->data[$date] ?? null;
-            if (
-                $value !== null && (!is_string($value) || preg_match('/^\d{4}-\d{2}-\d{2}$/D', $value) !== 1
-                || !checkdate((int) substr($value, 5, 2), (int) substr($value, 8, 2), (int) substr($value, 0, 4)))
-            ) {
+            if ($value !== null && !LocalDate::valid($value)) {
                 return new Problem('invalid_input', "$date must be a valid YYYY-MM-DD date.");
             }
         }

@@ -149,7 +149,8 @@
             ]
         },
         "Search",
-        true
+        true,
+        false
     ],
     "activity_statistics": [
         "Get activity totals grouped by period or sport; distances and climbing are meters, durations are seconds, and periods use UTC.",
@@ -292,7 +293,8 @@
             "additionalProperties": false
         },
         "ActivityStatistics",
-        true
+        true,
+        false
     ],
     "get_spending": [
         "Summarize item prices less refunds, grouped by category or year. Totals remain separate by currency; shipping is excluded.",
@@ -429,7 +431,8 @@
             "additionalProperties": false
         },
         "GetSpending",
-        true
+        true,
+        false
     ],
     "get_agenda": [
         "List reminders due in local dates, including open overdue items. Use the owner’s local date range.",
@@ -563,7 +566,8 @@
             ]
         },
         "GetAgenda",
-        true
+        true,
+        false
     ],
     "set_reminder": [
         "Create a reminder for a local date and time in the configured owner time zone. Reuse key to make a retry safe.",
@@ -676,6 +680,7 @@
             ]
         },
         "SetReminder",
+        false,
         false
     ],
     "complete_reminder": [
@@ -760,7 +765,8 @@
             ]
         },
         "CompleteReminder",
-        false
+        false,
+        true
     ],
     "snooze_reminder": [
         "Snooze the current reminder occurrence to an ISO 8601 instant with an explicit offset. Read the reminder first.",
@@ -849,7 +855,8 @@
             ]
         },
         "SnoozeReminder",
-        false
+        false,
+        true
     ],
     "get_context": [
         "Read a summary of one known owner Brain memory and its recorded place, when available. Use search to resolve an ambiguous name before requesting context.",
@@ -921,7 +928,8 @@
             ]
         },
         "GetContext",
-        true
+        true,
+        false
     ],
     "remember": [
         "Save a note on a known owner Brain memory when the owner explicitly asks to remember it. Supply the selected memory ID and the intended note text.",
@@ -961,6 +969,7 @@
             ]
         },
         "Remember",
-        false
+        false,
+        true
     ]
 }

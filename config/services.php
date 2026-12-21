@@ -5,6 +5,7 @@ declare(strict_types=1);
 use App\Domain\Gateway;
 use App\Infrastructure\Auth\Guard;
 use App\Infrastructure\Correlation;
+use App\Infrastructure\Metrics;
 use App\Infrastructure\Operations;
 use App\Infrastructure\RegisteredGateway;
 use App\Presentation\Http\Api;
@@ -26,6 +27,7 @@ return [
         new DateTimeZone($c->get(Environment::class)->variable('OWNER_ZONE') ?: 'UTC'),
     HttpClientInterface::class => static fn(): HttpClientInterface =>
         HttpClient::create(['timeout' => 2, 'max_duration' => 3, 'max_redirects' => 0]),
+    Metrics::class => static fn(): Metrics => new Metrics(dirname(__DIR__) . '/var/metrics.json'),
     Operations::class => static fn(Container $c): Operations =>
         new Operations(
             $c->get(Environment::class)->variable('MCP_MANIFEST') ?: dirname(__DIR__) . '/var/manifest.json'

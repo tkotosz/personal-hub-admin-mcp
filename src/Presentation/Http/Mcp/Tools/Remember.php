@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\Remember\Data\AuthoredNote;
+use App\Application\Remember\Remember as RememberUseCase;
 use App\Domain\BrainMemoryId;
 use App\Presentation\Http\Mcp\Tool;
 
@@ -53,8 +54,18 @@ final class Remember implements Tool
         return false;
     }
 
+    public function destructive(): bool
+    {
+        return true;
+    }
+
     public function operation(): string
     {
         return 'Remember';
+    }
+
+    public function useCase(): string
+    {
+        return RememberUseCase::class;
     }
 }

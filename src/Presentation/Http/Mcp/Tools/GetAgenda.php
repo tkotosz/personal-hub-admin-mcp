@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\GetAgenda\GetAgenda as GetAgendaUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class GetAgenda implements Tool
@@ -93,8 +94,18 @@ final class GetAgenda implements Tool
         return true;
     }
 
+    public function destructive(): bool
+    {
+        return false;
+    }
+
     public function operation(): string
     {
         return 'GetAgenda';
+    }
+
+    public function useCase(): string
+    {
+        return GetAgendaUseCase::class;
     }
 }

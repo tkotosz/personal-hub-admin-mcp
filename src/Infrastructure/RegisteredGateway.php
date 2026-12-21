@@ -35,7 +35,7 @@ final readonly class RegisteredGateway implements Gateway
             return new Problem('unavailable', 'Operation is not enabled.');
         }
         // Only a positively identified query may be retried.
-        $read = str_starts_with(ltrim($document), 'query ');
+        $read = str_starts_with($document, 'query ');
         for ($attempt = 0; $attempt < ($read ? 2 : 1); ++$attempt) {
             try {
                 $response = $this->http->request('POST', $this->url, [

@@ -11,8 +11,12 @@ Use PHP 8.5, Composer 2, Node 26 and Docker Compose. Only integration checks nee
 the sibling Hub checkout containing the gateway prototype. Set `HUB_DIR` to
 choose another checkout.
 
-- `make check` lints PHP, runs PHPUnit and validates all documents against the
-  committed representative API in `tests/fixtures/admin.graphql`.
+- `make check` runs in the dev container (Docker only): the Behat application
+  scenarios in `features/`, PHPUnit (unit, port, contract, end-to-end and
+  architecture tests), validation of every document against the committed
+  representative API in `tests/fixtures/admin.graphql`, PHPStan, PHPCS and an
+  audit of the locked dependencies.
+- `make mutation` runs Infection over `src/`; it requires a covered MSI of 95%.
 - `make image && tests/local/image.sh` builds a local FrankenPHP image, mounts a
   test manifest and checks health, readiness, discovery and the login challenge.
 - `make integration` composes the fixture API and starts isolated Hive and synthetic
@@ -86,10 +90,14 @@ does not have an idempotency key. For any uncertain write, check the target in
 Admin before trying again. Resolve ambiguous names with the owner before writes.
 No tool publishes, sends mail, deletes records or accepts general GraphQL.
 
-Add a class implementing `App\Tool`, one same-named GraphQL operation matching
-its operation() value, typed schemas, effect classification, examples and tests.
-Register the class explicitly in Catalog and validate against the composed API
-before adding the tool to a manifest. Changes to automation actions have no
+To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
+pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`
+and its context in `tests/Application/`), one same-named GraphQL operation in
+`operations/`, and a class implementing `App\Presentation\Http\Mcp\Tool` in
+`src/Presentation/Http/Mcp/Tools/` that names both, with typed schemas and its
+effect (`readOnly()`, `destructive()`). Register the class explicitly in
+Catalog, update `tests/fixtures/tools.json`, and validate against the composed
+API before adding the tool to a manifest. Changes to automation actions have no
 input into discovery. Update exact package pins and lockfiles together.
 
 ## Client compatibility and release

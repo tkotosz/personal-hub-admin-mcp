@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\Search\Search as SearchUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class Search implements Tool
@@ -92,8 +93,18 @@ final class Search implements Tool
     {
         return true;
     }
+
+    public function destructive(): bool
+    {
+        return false;
+    }
     public function operation(): string
     {
         return 'Search';
+    }
+
+    public function useCase(): string
+    {
+        return SearchUseCase::class;
     }
 }

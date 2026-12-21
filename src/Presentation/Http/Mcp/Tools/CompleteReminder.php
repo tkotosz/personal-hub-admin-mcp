@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\CompleteReminder\CompleteReminder as CompleteReminderUseCase;
 use App\Presentation\Http\Mcp\Tool;
 
 final class CompleteReminder implements Tool
@@ -42,8 +43,18 @@ final class CompleteReminder implements Tool
         return false;
     }
 
+    public function destructive(): bool
+    {
+        return true;
+    }
+
     public function operation(): string
     {
         return 'CompleteReminder';
+    }
+
+    public function useCase(): string
+    {
+        return CompleteReminderUseCase::class;
     }
 }

@@ -16,15 +16,20 @@ use function Safe\json_encode;
 use function Safe\rewind;
 use function Safe\stream_get_contents;
 
-/** Per-container counters. A telemetry failure must never change a write receipt. */
-final class Metrics
+/**
+ * Per-container counters by tool and outcome, kept in one file shared by the server's workers.
+ * A telemetry failure must never change a write receipt.
+ */
+final readonly class Metrics
 {
-    private const FILE = __DIR__ . '/../../var/metrics.json';
+    public function __construct(private string $file)
+    {
+    }
 
-    public static function observe(string $tool, string $outcome, float $ms): void
+    public function observe(string $tool, string $outcome, float $ms): void
     {
         try {
-            $file = fopen(self::FILE, 'c+');
+            $file = fopen($this->file, 'c+');
             try {
                 flock($file, LOCK_EX);
                 $values = self::read(stream_get_contents($file));
@@ -61,13 +66,13 @@ final class Metrics
         return $values;
     }
 
-    public static function render(): string
+    public function render(): string
     {
         $text = "# TYPE admin_mcp_calls_total counter\n# TYPE admin_mcp_duration_seconds_total counter\n";
-        if (!is_file(self::FILE)) {
+        if (!is_file($this->file)) {
             return $text;
         }
-        $file = fopen(self::FILE, 'r');
+        $file = fopen($this->file, 'r');
         try {
             flock($file, LOCK_SH);
             $values = self::read(stream_get_contents($file));

@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\GetContext\GetContext as GetContextUseCase;
 use App\Domain\BrainMemoryId;
 use App\Presentation\Http\Mcp\Tool;
 
@@ -60,8 +61,18 @@ final class GetContext implements Tool
         return true;
     }
 
+    public function destructive(): bool
+    {
+        return false;
+    }
+
     public function operation(): string
     {
         return 'GetContext';
+    }
+
+    public function useCase(): string
+    {
+        return GetContextUseCase::class;
     }
 }
