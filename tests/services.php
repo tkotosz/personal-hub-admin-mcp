@@ -1,0 +1,40 @@
+<?php
+
+declare(strict_types=1);
+
+use App\Domain\Gateway;
+use App\Infrastructure\InMemoryGateway;
+use App\Tests\Application\CurrentExample;
+use Tkotosz\Container\Container;
+use Turnout\Trace\Keep;
+use Turnout\Trace\Traces;
+
+// The test container: what differs from config/services.php, laid over it. tests/TestContainer.php
+// boots the application with these (the application tests and the port tests run on it), and so
+// can `vendor/bin/turnout shell --services tests/services.php`.
+
+// TURNOUT_EXAMPLES: unset, no runs kept; 1, the example runs kept in var/examples/; any other
+// value, kept in that folder, relative to the project unless absolute
+$examples = getenv('TURNOUT_EXAMPLES');
+$folder = match ($examples) {
+    false, '' => null,
+    '1' => dirname(__DIR__) . '/var/examples',
+    default => str_starts_with($examples, '/') ? $examples : dirname(__DIR__) . "/$examples",
+};
+
+return [
+    Gateway::class => InMemoryGateway::class,
+
+    // no runs kept, unless TURNOUT_EXAMPLES asks for the example runs: every run of a use case
+    // the scenarios run, with its values (test data), labeled with the scenario running
+    // (`Visit › Each visit is counted`: ExampleContext writes it in CurrentExample). The folder is
+    // emptied before the suite, so `most` only has to be more than one suite's runs
+    Traces::class => $folder === null ? null : static fn (Container $c): Traces => new Traces(
+        $folder,
+        Keep::Every,
+        values: true,
+        most: 10_000,
+        root: dirname(__DIR__),
+        label: static fn (): ?string => $c->get(CurrentExample::class)->label,
+    ),
+];

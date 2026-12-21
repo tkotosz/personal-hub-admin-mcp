@@ -1,0 +1,133 @@
+# Level max, with the extensions included by hand (no extension installer): PHPStan's own
+# (deprecated calls, PHPUnit's assertions, the strict rules with `?:` allowed, webmozart/assert
+# as the Behat context uses it), thecodingmachine/safe's (a PHP function failing with false
+# called as its Safe\ version, which throws), Turnout's, and phpat for the layers
+# (tests/Architecture/Layers.php), the use cases' folders (UseCaseFolders.php) and the kinds of
+# tests (TestKinds.php). spaze/phpstan-disallowed-calls reports calls the project doesn't make:
+# its "dangerous" set (eval, extract, var_dump...) everywhere, and the functions listed below.
+# tkotosz/phpstan-extra-rules: value objects compared with equals(), not ===, and no object as a
+# constructor parameter's default (every dependency is required).
+includes:
+    - vendor/phpstan/phpstan-deprecation-rules/rules.neon
+    - vendor/phpstan/phpstan-phpunit/extension.neon
+    - vendor/phpstan/phpstan-phpunit/rules.neon
+    - vendor/phpstan/phpstan-strict-rules/rules.neon
+    - vendor/phpstan/phpstan-webmozart-assert/extension.neon
+    - vendor/thecodingmachine/phpstan-safe-rule/phpstan-safe-rule.neon
+    - vendor/tkotosz/phpstan-utility-types/extension.neon
+    - vendor/tkotosz/phpstan-no-throw/extension.neon
+    - vendor/tkotosz/turnout-phpstan/extension.neon
+    - vendor/phpat/phpat/extension.neon
+    - vendor/spaze/phpstan-disallowed-calls/extension.neon
+    - vendor/spaze/phpstan-disallowed-calls/disallowed-dangerous-calls.neon
+    - vendor/tkotosz/phpstan-extra-rules/extension.neon
+
+parameters:
+    level: max
+    paths:
+        - behat.php
+        - config
+        - public
+        - src
+        - tests
+    strictRules:
+        disallowedShortTernary: false
+
+    # The domain and the use cases are pure: the clock, chance, the environment and the outside
+    # world (files, the network, processes, output) are read through a domain interface, which an
+    # adapter implements. Classes are kept out by the layers' allowlists (phpat); these are PHP's
+    # functions, which phpat doesn't see. A function that fails with false is called as Safe's,
+    # which the allowlists keep out already.
+    disallowedFunctionCalls:
+        -
+            function:
+                # the clock
+                - 'time()'
+                - 'microtime()'
+                - 'hrtime()'
+                - 'date()'
+                - 'gmdate()'
+                - 'idate()'
+                - 'mktime()'
+                - 'gmmktime()'
+                - 'strtotime()'
+                - 'date_create*()'
+                # chance
+                - 'random_*()'
+                - 'rand()'
+                - 'mt_rand()'
+                - 'mt_srand()'
+                - 'srand()'
+                - 'lcg_value()'
+                - 'uniqid()'
+                - 'shuffle()'
+                - 'str_shuffle()'
+                - 'array_rand()'
+                # the environment
+                - 'getenv()'
+                - 'ini_get()'
+                - 'ini_set()'
+                - 'sleep()'
+                - 'usleep()'
+                # the outside world
+                - 'file*()'
+                - 'fopen()'
+                - 'fwrite()'
+                - 'fread()'
+                - 'unlink()'
+                - 'mkdir()'
+                - 'is_file()'
+                - 'is_dir()'
+                - 'glob()'
+                - 'fsockopen()'
+                - 'stream_socket_client()'
+                - 'curl_*()'
+                - 'mail()'
+                - 'exec()'
+                - 'passthru()'
+                - 'proc_open()'
+                - 'shell_exec()'
+                - 'system()'
+                - 'popen()'
+                - 'header()'
+                - 'setcookie()'
+                - 'session_*()'
+                - 'error_log()'
+                - 'printf()'
+                - 'exit()'
+            message: 'the domain and the use cases are pure: the clock, chance, the environment and the outside world come through a domain interface an adapter implements'
+            disallowIn:
+                - src/Domain/*
+                - src/Application/*
+
+    # The request and the environment come in through the framework, never read from PHP's globals
+    # (tests may set them, as the end-to-end tests do to boot the kernel)
+    disallowedSuperglobals:
+        -
+            superglobal:
+                - '$GLOBALS'
+                - '$_SERVER'
+                - '$_GET'
+                - '$_POST'
+                - '$_FILES'
+                - '$_COOKIE'
+                - '$_SESSION'
+                - '$_REQUEST'
+                - '$_ENV'
+            message: 'the request and the environment come in through the framework: the request object, the Environment'
+            disallowIn:
+                - src/*
+
+services:
+    -
+        class: App\Tests\Architecture\Layers
+        tags:
+            - phpat.test
+    -
+        class: App\Tests\Architecture\UseCaseFolders
+        tags:
+            - phpat.test
+    -
+        class: App\Tests\Architecture\TestKinds
+        tags:
+            - phpat.test

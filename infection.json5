@@ -1,0 +1,17 @@
+{
+    // Mutation testing (`infection`, a coverage driver needed: pcov or Xdebug): src/ changed in
+    // small ways, each change one PHPUnit test must catch. CI runs it on the lines a pull request
+    // changes, and on all the code on main. Behat's scenarios are not run: what they cover alone
+    // counts as not covered, not as escaped.
+    "source": {
+        "directories": ["src"]
+    },
+    "mutators": {
+        "@default": true,
+        // A file's lock is released and its handle closed when the method returns either way (PHP
+        // frees the handle): taking away the unlock or the finally changes nothing a test can see.
+        "UnwrapFinally": {"ignore": ["App\\Infrastructure\\FileVisits"]},
+        "FunctionCallRemoval": {"ignoreSourceCodeByRegex": ["flock\\(\\$handle, LOCK_UN\\);"]}
+    },
+    "minCoveredMsi": 95
+}

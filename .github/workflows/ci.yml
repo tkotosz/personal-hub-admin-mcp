@@ -1,0 +1,95 @@
+# The application's checks, on every push to main and every pull request. Each job's name is a
+# check a branch ruleset can require.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  # Daily run: an advisory published since composer.lock was written fails the audit
+  schedule:
+    - cron: '0 3 * * *'
+
+permissions:
+  contents: read
+
+# a new push to a branch or pull request cancels its runs that are still going
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  checks:
+    name: Checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+
+      # the PHP version the application runs on
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: none
+          tools: composer:v2
+
+      - name: Validate composer.json
+        run: composer validate --strict
+
+      # the versions composer.lock names: what runs in production
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      # installing from the lock resolves nothing, so Composer's own blocking of vulnerable
+      # versions doesn't apply: the lock is audited instead (an abandoned package fails it too)
+      - name: Audit the locked dependencies
+        run: composer audit --locked
+
+      - name: Run the application tests (features/)
+        run: vendor/bin/behat --strict --no-interaction
+
+      - name: Run the unit, port, contract and end-to-end tests
+        run: vendor/bin/phpunit
+
+      - name: Run PHPStan (level max)
+        run: vendor/bin/phpstan analyse --no-progress
+
+      - name: Check the code style (PSR-12)
+        run: vendor/bin/phpcs
+
+  mutation:
+    name: Mutation testing
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # a pull request's run compares with its base branch's history
+          fetch-depth: 0
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.4'
+          coverage: pcov
+          tools: composer:v2, infection
+
+      - name: Install dependencies
+        run: composer install --no-interaction --no-progress
+
+      # A pull request mutates only the lines it adds or changes, so the check is quick and about
+      # the new code; one without changes in src/ passes. The share of covered mutants caught is
+      # set in infection.json5, for both runs.
+      - name: Run Infection on the lines the pull request changes
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.base_ref }}
+        run: >-
+          infection --threads=max --no-progress --show-mutations
+          --git-diff-lines --git-diff-base="origin/$BASE" --ignore-msi-with-no-mutations
+
+      # Everything else (a push to main, the daily run, by hand) mutates all of src/: what the
+      # pull requests' runs miss between them shows up here.
+      - name: Run Infection on all the code
+        if: github.event_name != 'pull_request'
+        run: infection --threads=max --no-progress --show-mutations
