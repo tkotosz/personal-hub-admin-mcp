@@ -1,0 +1,33 @@
+#!/usr/bin/env php
+<?php
+declare(strict_types=1);
+
+use App\Catalog;
+use GraphQL\Language\Parser;
+use GraphQL\Utils\BuildSchema;
+use GraphQL\Validator\DocumentValidator;
+
+require dirname(__DIR__).'/vendor/autoload.php';
+if ($argc < 3) {
+    fwrite(STDERR,"Usage: bin/manifest schema.graphql tool [tool ...] | all\n");
+    exit(2);
+}
+$schema = BuildSchema::build(file_get_contents($argv[1]));
+$tools = Catalog::tools('UTC');
+$selected = $argv[2] === 'all' ? array_keys($tools) : array_slice($argv,2);
+$operations = [];
+foreach ($selected as $name) {
+    $tool = $tools[$name] ?? throw new InvalidArgumentException("Unknown tool $name");
+    $document = Catalog::document($tool);
+    $parsed = Parser::parse($document);
+    $definition = $parsed->definitions[0];
+    if (count($parsed->definitions) !== 1 || $definition->name->value !== $tool->operation()
+        || $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation')) {
+        throw new LogicException("Unexpected operation for $name");
+    }
+    foreach (DocumentValidator::validate($schema, $parsed) as $error) {
+        throw new LogicException("$name: ".$error->getMessage());
+    }
+    $operations[Catalog::id($tool)] = $document;
+}
+echo json_encode(['version'=>1,'operations'=>$operations], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";

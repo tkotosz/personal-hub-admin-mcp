@@ -1,0 +1,55 @@
+scalar DateTime
+scalar JSON
+type PageInfo { hasNextPage: Boolean!, endCursor: String }
+type UserError { path: [String!], code: String!, message: String! }
+type SearchHitConnection { nodes: [SearchHit!]!, pageInfo: PageInfo!, totalCount: Int! }
+type TextPart { text: String!, match: Boolean! }
+type SearchHit {
+  service: String!, type: String!, documentId: String!, title: String!, snippet: [TextPart!]!, link: String!, date: DateTime
+}
+enum TotalsGroup { YEAR MONTH WEEK SPORT ALL }
+type ActivityTotals { key: String!, count: Int!, distanceMeters: Float!, durationSeconds: Int!, elevationGainMeters: Float! }
+enum ItemSpendingGroupBy { CATEGORY YEAR }
+type InventoryMoney { amount: String!, currency: String! }
+type ItemCategory { name: String! }
+type ItemSpendingGroup { category: ItemCategory, year: Int, totals: [InventoryMoney!]!, itemCount: Int! }
+type AutomationReminder {
+  id: ID!
+  title: String!
+  date: String!
+  occurrence: String!
+  dueAt: DateTime!
+  status: String!
+  link: String
+  source: String!
+  key: String!
+  revision: Int!
+  sourceRevision: Int!
+  nextAlert: DateTime
+  snoozedUntil: DateTime
+  definition: JSON!
+}
+
+type AutomationReminderPayload {
+  reminder: AutomationReminder
+  userErrors: [UserError!]!
+}
+
+type AutomationAgenda {
+  nodes: [AutomationReminder!]!
+  totalCount: Int!
+  pageInfo: PageInfo!
+  userErrors: [UserError!]!
+}
+
+type Query {
+  search(query: String!, services: [String!], types: [String!], first: Int = 20, after: String): SearchHitConnection!
+  activityTotals(groupBy: TotalsGroup!, from: DateTime, to: DateTime, sport: String): [ActivityTotals!]!
+  itemSpending(groupBy: ItemSpendingGroupBy!, from: String, to: String): [ItemSpendingGroup!]!
+  automationAgenda(from: String!, to: String!, first: Int, after: String): AutomationAgenda!
+}
+type Mutation {
+  createAutomationReminder(definition: JSON!, key: String): AutomationReminderPayload!
+  doneAutomationReminder(id: ID!, occurrence: String!): AutomationReminderPayload!
+  snoozeAutomationReminder(id: ID!, occurrence: String!, until: String!): AutomationReminderPayload!
+}

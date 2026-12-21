@@ -2,3 +2,6 @@
 /.env
 /var/
 /.phpunit.cache/
+/node_modules/
+/.phpunit.result.cache
+__pycache__/
