@@ -529,4 +529,22 @@ final class GuardTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Name the clients whose tokens are accepted.'));
         new Guard(self::ISSUER, self::RESOURCE, self::OWNER, new MockHttpClient(), $this->cache, $clients);
     }
+
+    public function testKeysComeFromTheConfiguredAddressWithoutDiscovery(): void
+    {
+        $keys = new MockResponse(json_encode(['keys' => [self::$key]]));
+        $guard = new Guard(
+            self::ISSUER,
+            self::RESOURCE,
+            self::OWNER,
+            new MockHttpClient([$keys]),
+            $this->cache,
+            self::CLIENTS,
+            [],
+            'http://identity:5556/dex/keys',
+        );
+        self::assertSame(self::OWNER, $guard->authenticate('Bearer ' . $this->token())->owner);
+        self::assertSame('GET', $keys->getRequestMethod());
+        self::assertSame('http://identity:5556/dex/keys', $keys->getRequestUrl());
+    }
 }

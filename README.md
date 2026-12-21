@@ -45,7 +45,9 @@ tokens are accepted (`claude`, later `chatgpt`): Dex puts the client ID in the
 token's single audience, not the MCP URL, so a token is accepted when that
 audience is one of them. Register these clients for agents only, and keep
 gateway-admin's browser audience list to Admin, so neither token works at the
-other door. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
+other door. IDENTITY_JWKS_URL, when set, is where the issuer's keys are
+fetched (its internal address), instead of discovering them from the issuer's
+public URL. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
 trusted origins separated by commas. Keep the configured owner time zone in
 sync with Automations. The example uses Budapest.
 

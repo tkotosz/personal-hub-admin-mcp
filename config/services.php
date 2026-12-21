@@ -59,6 +59,7 @@ return [
             dirname(__DIR__) . '/var/issuer-keys.json',
             $list('MCP_CLIENTS'),
             $list('MCP_ORIGINS'),
+            $env->variable('IDENTITY_JWKS_URL') ?: null,
         ));
     },
     Traces::class => static fn(): Traces =>

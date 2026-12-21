@@ -46,6 +46,8 @@ final class Guard
      * @param list<string> $clients the identity provider's clients whose tokens are accepted: it names the
      *     client in the token's audience, not this server (no resource binding)
      * @param list<string> $allowedOrigins
+     * @param string|null $keysUrl where the issuer's keys are fetched, without its discovery document: its
+     *     address on the internal network, as the hub's gateways use (null: discovered from the issuer)
      */
     public function __construct(
         private readonly string $issuer,
@@ -55,6 +57,7 @@ final class Guard
         private readonly string $keyCache,
         private readonly array $clients,
         private readonly array $allowedOrigins = [],
+        private readonly ?string $keysUrl = null,
     ) {
         foreach ([$issuer, $resource] as $url) {
             $parts = parse_url($url);
@@ -229,24 +232,7 @@ final class Guard
     private function fetch(): array
     {
         try {
-            $discovery = $this->httpClient->request(
-                'GET',
-                rtrim($this->issuer, '/') . '/.well-known/openid-configuration'
-            );
-            if ($discovery->getStatusCode() !== 200) {
-                throw new RuntimeException('Issuer discovery unavailable.');
-            }
-            $configuration = $discovery->toArray();
-            if (
-                ($configuration['issuer'] ?? null) !== $this->issuer
-                || !is_string($configuration['jwks_uri'] ?? null)
-            ) {
-                throw new RuntimeException('Invalid issuer discovery.');
-            }
-            if ($this->origin($configuration['jwks_uri']) !== $this->origin($this->issuer)) {
-                throw new RuntimeException('JWKS URI is outside issuer origin.');
-            }
-            $response = $this->httpClient->request('GET', $configuration['jwks_uri']);
+            $response = $this->httpClient->request('GET', $this->keysUrl ?? $this->discoveredKeysUrl());
             if ($response->getStatusCode() !== 200) {
                 throw new RuntimeException('JWKS unavailable.');
             }
@@ -268,7 +254,29 @@ final class Guard
         }
     }
 
-    /** One audience, and it is an accepted client. */
+    /** The keys' address, from the issuer's discovery document. */
+    private function discoveredKeysUrl(): string
+    {
+        $discovery = $this->httpClient->request(
+            'GET',
+            rtrim($this->issuer, '/') . '/.well-known/openid-configuration'
+        );
+        if ($discovery->getStatusCode() !== 200) {
+            throw new RuntimeException('Issuer discovery unavailable.');
+        }
+        $configuration = $discovery->toArray();
+        if (
+            ($configuration['issuer'] ?? null) !== $this->issuer
+            || !is_string($configuration['jwks_uri'] ?? null)
+        ) {
+            throw new RuntimeException('Invalid issuer discovery.');
+        }
+        if ($this->origin($configuration['jwks_uri']) !== $this->origin($this->issuer)) {
+            throw new RuntimeException('JWKS URI is outside issuer origin.');
+        }
+        return $configuration['jwks_uri'];
+    }
+
     private function forAcceptedClient(mixed $audience): bool
     {
         $audience = is_string($audience) ? [$audience] : $audience;
