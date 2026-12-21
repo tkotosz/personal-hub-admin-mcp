@@ -49,6 +49,11 @@ final class SnoozeReminder implements Tool
         return true;
     }
 
+    public function idempotent(): bool
+    {
+        return true;
+    }
+
     public function operation(): string
     {
         return 'SnoozeReminder';

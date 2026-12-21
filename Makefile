@@ -27,6 +27,8 @@ check: test lint
 
 integration:
 	mkdir -p var/test
+	# each run's identity service signs with a new key: start without keys kept by an earlier run
+	rm -f var/issuer-keys.json
 	node tests/local/compose.mjs $(SOURCES)
 	bin/manifest var/test/admin.schema.graphql $(TOOLS) >var/test/manifest.json
 	$(if $(DEX_PYTHON),$(DEX_PYTHON) tests/local/proof.py --integration,node tests/local/check.mjs)

@@ -25,6 +25,7 @@ final class CatalogTest extends TestCase
                 $tool->operation(),
                 $tool->readOnly(),
                 $tool->destructive(),
+                $tool->idempotent(),
             ];
         }
         self::assertSame($expected, $contracts);

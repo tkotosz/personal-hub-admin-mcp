@@ -56,7 +56,12 @@ final class Remember implements Tool
 
     public function destructive(): bool
     {
-        return true;
+        return false;
+    }
+
+    public function idempotent(): bool
+    {
+        return false;
     }
 
     public function operation(): string

@@ -14,8 +14,13 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Symfony\Component\HttpClient\Response\MockResponse;
 
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\json_decode;
+use function Safe\json_encode;
 use function Safe\openssl_pkey_get_details;
 use function Safe\openssl_pkey_new;
+use function Safe\unlink;
 
 final class GuardTest extends TestCase
 {
@@ -26,19 +31,43 @@ final class GuardTest extends TestCase
     private static OpenSSLAsymmetricKey $privateKey;
     /** @var array<string,mixed> */
     private static array $key;
+    /** the key the issuer rotates in */
+    private static OpenSSLAsymmetricKey $rotatedPrivateKey;
+    /** @var array<string,mixed> */
+    private static array $rotatedKey;
+
+    private string $cache;
 
     public static function setUpBeforeClass(): void
     {
+        [self::$privateKey, self::$key] = self::keyPair('test-key');
+        [self::$rotatedPrivateKey, self::$rotatedKey] = self::keyPair('rotated-key');
+    }
+
+    /** @return array{OpenSSLAsymmetricKey, array<string,mixed>} */
+    private static function keyPair(string $id): array
+    {
         $pair = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
-        self::$privateKey = $pair;
         $details = openssl_pkey_get_details($pair);
         self::assertIsArray($details['rsa']);
         self::assertIsString($details['rsa']['n']);
         self::assertIsString($details['rsa']['e']);
-        self::$key = [
-            'kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => 'test-key',
+        return [$pair, [
+            'kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => $id,
             'n' => self::b64($details['rsa']['n']), 'e' => self::b64($details['rsa']['e']),
-        ];
+        ]];
+    }
+
+    protected function setUp(): void
+    {
+        $this->cache = sys_get_temp_dir() . '/issuer-keys-' . bin2hex(random_bytes(6)) . '.json';
+    }
+
+    protected function tearDown(): void
+    {
+        if (is_file($this->cache)) {
+            unlink($this->cache);
+        }
     }
 
     private static function b64(string $bytes): string
@@ -76,17 +105,33 @@ final class GuardTest extends TestCase
             self::RESOURCE,
             self::OWNER,
             $http ?? $this->http(),
+            $this->cache,
             ['https://client.example.test', ''],
         );
     }
 
     /** @param array<string,mixed> $overrides */
-    private function token(array $overrides = []): string
+    private function token(array $overrides = [], bool $rotated = false): string
     {
-        return JWT::encode(array_merge([
+        $claims = array_merge([
             'iss' => self::ISSUER, 'aud' => self::RESOURCE, 'sub' => 'agent-123',
             'email' => self::OWNER, 'email_verified' => true, 'iat' => time(), 'exp' => time() + 300,
-        ], $overrides), self::$privateKey, 'RS256', 'test-key');
+        ], $overrides);
+        return $rotated
+            ? JWT::encode($claims, self::$rotatedPrivateKey, 'RS256', 'rotated-key')
+            : JWT::encode($claims, self::$privateKey, 'RS256', 'test-key');
+    }
+
+    private function cachedGuard(MockHttpClient $http): Guard
+    {
+        return new Guard(self::ISSUER, self::RESOURCE, self::OWNER, $http, $this->cache);
+    }
+
+    /** @param list<array<string,mixed>> $keys */
+    private function keep(array $keys, int $age, string $issuer = self::ISSUER): void
+    {
+        $kept = ['issuer' => $issuer, 'fetched' => time() - $age, 'keys' => $keys];
+        file_put_contents($this->cache, json_encode($kept));
     }
 
     public function testAcceptsBothAudienceRepresentationsAndReusesDiscoveredKeys(): void
@@ -196,7 +241,7 @@ final class GuardTest extends TestCase
     public function testRejectsInvalidSettings(string $issuer, string $resource, string $owner, string $reason): void
     {
         try {
-            new Guard($issuer, $resource, $owner, new MockHttpClient());
+            new Guard($issuer, $resource, $owner, new MockHttpClient(), $this->cache);
             self::fail('An invalid setting was accepted.');
         } catch (InvalidArgumentException $failure) {
             self::assertSame($reason, $failure->getMessage());
@@ -205,7 +250,13 @@ final class GuardTest extends TestCase
 
     public function testLoopbackOriginIsAcceptedWithAPort(): void
     {
-        $guard = new Guard('http://127.0.0.1:8080', 'http://localhost:9000/mcp', self::OWNER, new MockHttpClient());
+        $guard = new Guard(
+            'http://127.0.0.1:8080',
+            'http://localhost:9000/mcp',
+            self::OWNER,
+            new MockHttpClient(),
+            $this->cache,
+        );
         self::assertSame(
             'Bearer resource_metadata="http://localhost:9000/.well-known/oauth-protected-resource/mcp"'
             . ', scope="openid email offline_access"',
@@ -281,7 +332,7 @@ final class GuardTest extends TestCase
             ['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'enc'],
             $key,
         ]], JSON_THROW_ON_ERROR));
-        $guard = new Guard($issuer, self::RESOURCE, self::OWNER, new MockHttpClient([$discovery, $keys]));
+        $guard = new Guard($issuer, self::RESOURCE, self::OWNER, new MockHttpClient([$discovery, $keys]), $this->cache);
 
         self::assertSame(self::OWNER, $guard->authenticate('Bearer ' . $this->token(['iss' => $issuer]))->owner);
         self::assertSame('GET', $discovery->getRequestMethod());
@@ -307,5 +358,138 @@ final class GuardTest extends TestCase
             . ', scope="openid email offline_access"',
             $guard->challenge()
         );
+    }
+
+    public function testFetchedKeysAreKeptForTheNextRequests(): void
+    {
+        $first = $this->cachedGuard($this->http())->authenticate('Bearer ' . $this->token());
+        self::assertSame(self::OWNER, $first->owner);
+        $kept = json_decode(file_get_contents($this->cache), true);
+        self::assertIsArray($kept);
+        self::assertSame(self::ISSUER, $kept['issuer']);
+        self::assertSame([self::$key], $kept['keys']);
+        self::assertIsInt($kept['fetched']);
+        self::assertEqualsWithDelta(time(), $kept['fetched'], 2);
+
+        $next = new MockHttpClient();
+        self::assertSame(self::OWNER, $this->cachedGuard($next)->authenticate('Bearer ' . $this->token())->owner);
+        self::assertSame(0, $next->getRequestsCount());
+    }
+
+    public function testKeptKeysAreUsedForFifteenMinutes(): void
+    {
+        $this->keep([self::$key], 890);
+        $http = new MockHttpClient();
+        $this->cachedGuard($http)->authenticate('Bearer ' . $this->token());
+        self::assertSame(0, $http->getRequestsCount());
+
+        $this->keep([self::$key], 900);
+        $http = $this->http();
+        $this->cachedGuard($http)->authenticate('Bearer ' . $this->token());
+        self::assertSame(2, $http->getRequestsCount());
+    }
+
+    /** @return iterable<string, array{string}> */
+    public static function unusableCaches(): iterable
+    {
+        // the test's signing key replaces the placeholder: the provider runs before the key is made
+        $valid = ['issuer' => self::ISSUER, 'fetched' => time(), 'keys' => ['signing key']];
+        yield 'not JSON' => ['{'];
+        yield 'not an object' => ['5'];
+        yield 'another issuer' => [json_encode(['issuer' => 'https://other.test'] + $valid)];
+        yield 'no fetch time' => [json_encode(['fetched' => '1'] + $valid)];
+        yield 'keys not an array' => [json_encode(['keys' => 'none'] + $valid)];
+        yield 'keys not a list' => [json_encode(['keys' => ['a' => 'signing key']] + $valid)];
+        yield 'no usable key' => [json_encode(['keys' => []] + $valid)];
+    }
+
+    #[DataProvider('unusableCaches')]
+    public function testAnUnusableCacheIsFetchedAgain(string $cache): void
+    {
+        file_put_contents($this->cache, str_replace('"signing key"', json_encode(self::$key), $cache));
+        $http = $this->http();
+        self::assertSame(self::OWNER, $this->cachedGuard($http)->authenticate('Bearer ' . $this->token())->owner);
+        self::assertSame(2, $http->getRequestsCount());
+    }
+
+    public function testARotatedKeyIsFetchedWhenTheKeptKeysAreAMinuteOld(): void
+    {
+        $this->keep([self::$key], 60);
+        $http = $this->http(jwks: ['keys' => [self::$key, self::$rotatedKey]]);
+        $principal = $this->cachedGuard($http)->authenticate('Bearer ' . $this->token(rotated: true));
+        self::assertSame(self::OWNER, $principal->owner);
+        self::assertSame(2, $http->getRequestsCount());
+    }
+
+    public function testKeysAreNotFetchedAgainWithinAMinute(): void
+    {
+        $this->keep([self::$key], 50);
+        $http = new MockHttpClient();
+        try {
+            $this->cachedGuard($http)->authenticate('Bearer ' . $this->token(rotated: true));
+            self::fail('A token signed with an unknown key was accepted.');
+        } catch (AuthenticationFailed $failure) {
+            self::assertSame('Invalid access token.', $failure->getMessage());
+            self::assertSame(0, $http->getRequestsCount());
+        }
+    }
+
+    public function testAnUnknownKeyStaysRefusedAfterFetchingAgain(): void
+    {
+        $this->keep([self::$key], 120);
+        $http = $this->http();
+        try {
+            $this->cachedGuard($http)->authenticate('Bearer ' . $this->token(rotated: true));
+            self::fail('A token signed with an unknown key was accepted.');
+        } catch (AuthenticationFailed $failure) {
+            self::assertSame('Invalid access token.', $failure->getMessage());
+            self::assertSame(0, $failure->getCode());
+            self::assertSame(2, $http->getRequestsCount());
+        }
+    }
+
+    public function testAFailedFetchAgainKeepsTheRefusal(): void
+    {
+        $this->keep([self::$key], 120);
+        $http = $this->http(discoveryStatus: 503);
+        try {
+            $this->cachedGuard($http)->authenticate('Bearer ' . $this->token(rotated: true));
+            self::fail('A token signed with an unknown key was accepted.');
+        } catch (AuthenticationFailed $failure) {
+            self::assertSame('Invalid access token.', $failure->getMessage());
+            self::assertSame(1, $http->getRequestsCount());
+        }
+    }
+
+    public function testKeysAnotherRequestFetchedMeanwhileAreUsed(): void
+    {
+        $this->keep([self::$key], 30);
+        $http = new MockHttpClient();
+        $guard = $this->cachedGuard($http);
+        $guard->authenticate('Bearer ' . $this->token());
+        $this->keep([self::$key, self::$rotatedKey], 5);
+
+        self::assertSame(self::OWNER, $guard->authenticate('Bearer ' . $this->token(rotated: true))->owner);
+        self::assertSame(0, $http->getRequestsCount());
+    }
+
+    public function testAFailedFirstFetchIsNotRepeated(): void
+    {
+        $http = $this->http(discoveryStatus: 503);
+        try {
+            $this->cachedGuard($http)->authenticate('Bearer ' . $this->token());
+            self::fail('A token was accepted without keys.');
+        } catch (AuthenticationFailed) {
+            self::assertSame(1, $http->getRequestsCount());
+        }
+    }
+
+    public function testKeysLeftAfterUnusableEntriesAreKeptAsAList(): void
+    {
+        $this->cachedGuard($this->http(jwks: ['keys' => [['kty' => 'EC'], self::$key]]))
+            ->authenticate('Bearer ' . $this->token());
+        $next = new MockHttpClient();
+        $this->cachedGuard($next)->authenticate('Bearer ' . $this->token());
+        self::assertSame(0, $next->getRequestsCount());
     }
 }

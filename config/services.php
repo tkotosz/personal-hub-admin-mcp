@@ -51,6 +51,7 @@ return [
             (string)$env->variable('MCP_RESOURCE'),
             (string)$env->variable('ADMIN_EMAIL'),
             $c->get(HttpClientInterface::class),
+            dirname(__DIR__) . '/var/issuer-keys.json',
             array_values(array_filter(
                 explode(',', (string)$env->variable('MCP_ORIGINS')),
                 static fn(string $origin): bool => $origin !== '',

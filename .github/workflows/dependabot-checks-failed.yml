@@ -5,7 +5,7 @@ name: Dependabot checks failed
 
 on:
   workflow_run:
-    workflows: [CI, Skeleton]
+    workflows: [CI]
     types: [completed]
 
 permissions:

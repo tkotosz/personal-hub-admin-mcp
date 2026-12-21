@@ -48,6 +48,11 @@ final class CompleteReminder implements Tool
         return true;
     }
 
+    public function idempotent(): bool
+    {
+        return true;
+    }
+
     public function operation(): string
     {
         return 'CompleteReminder';

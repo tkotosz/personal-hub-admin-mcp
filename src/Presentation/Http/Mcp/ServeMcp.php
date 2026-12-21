@@ -63,7 +63,7 @@ final readonly class ServeMcp
                     new ToolAnnotations(
                         readOnlyHint: $tool->readOnly(),
                         destructiveHint: $tool->destructive(),
-                        idempotentHint: $tool->readOnly(),
+                        idempotentHint: $tool->idempotent(),
                         openWorldHint: false,
                     ),
                     outputSchema: $tool->outputSchema(),

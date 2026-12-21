@@ -150,7 +150,8 @@
         },
         "Search",
         true,
-        false
+        false,
+        true
     ],
     "activity_statistics": [
         "Get activity totals grouped by period or sport; distances and climbing are meters, durations are seconds, and periods use UTC.",
@@ -294,7 +295,8 @@
         },
         "ActivityStatistics",
         true,
-        false
+        false,
+        true
     ],
     "get_spending": [
         "Summarize item prices less refunds, grouped by category or year. Totals remain separate by currency; shipping is excluded.",
@@ -432,7 +434,8 @@
         },
         "GetSpending",
         true,
-        false
+        false,
+        true
     ],
     "get_agenda": [
         "List reminders due in local dates, including open overdue items. Use the owner’s local date range.",
@@ -567,7 +570,8 @@
         },
         "GetAgenda",
         true,
-        false
+        false,
+        true
     ],
     "set_reminder": [
         "Create a reminder for a local date and time in the configured owner time zone. Reuse key to make a retry safe.",
@@ -681,7 +685,8 @@
         },
         "SetReminder",
         false,
-        false
+        false,
+        true
     ],
     "complete_reminder": [
         "Complete only the current reminder occurrence. Read the reminder first and pass its latest occurrence token.",
@@ -766,6 +771,7 @@
         },
         "CompleteReminder",
         false,
+        true,
         true
     ],
     "snooze_reminder": [
@@ -856,6 +862,7 @@
         },
         "SnoozeReminder",
         false,
+        true,
         true
     ],
     "get_context": [
@@ -929,7 +936,8 @@
         },
         "GetContext",
         true,
-        false
+        false,
+        true
     ],
     "remember": [
         "Save a note on a known owner Brain memory when the owner explicitly asks to remember it. Supply the selected memory ID and the intended note text.",
@@ -970,6 +978,7 @@
         },
         "Remember",
         false,
-        true
+        false,
+        false
     ]
 }

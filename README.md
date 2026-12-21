@@ -70,6 +70,13 @@ counters reset with the container. Logs contain generated correlation IDs,
 latency and outcomes. Never enable SDK request logging. No access token,
 GraphQL text or arbitrary headers are forwarded from the caller to Hive.
 
+Every protected request checks the access token against the issuer's signing
+keys. The keys are kept in `var/issuer-keys.json` for 15 minutes, shared by the
+server's workers, so a request does not ask the issuer each time. A token the
+kept keys do not verify (a key the issuer rotated in) makes the server fetch them
+again, at most once a minute. Keep `var/` writable; without it every request
+fetches the keys.
+
 ## Catalog
 
 | Tool | Example arguments | Effect |
@@ -90,12 +97,19 @@ does not have an idempotency key. For any uncertain write, check the target in
 Admin before trying again. Resolve ambiguous names with the owner before writes.
 No tool publishes, sends mail, deletes records or accepts general GraphQL.
 
+Each tool's MCP annotations follow the specification's meaning: the five reads
+are read-only; `set_reminder` and `remember` only add (not destructive);
+`snooze_reminder` and `complete_reminder` change an existing reminder
+(destructive). `set_reminder` is idempotent through its key, and snooze and
+complete through the occurrence token (a repeat is refused as a conflict);
+`remember` is not idempotent.
+
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`
 and its context in `tests/Application/`), one same-named GraphQL operation in
 `operations/`, and a class implementing `App\Presentation\Http\Mcp\Tool` in
 `src/Presentation/Http/Mcp/Tools/` that names both, with typed schemas and its
-effect (`readOnly()`, `destructive()`). Register the class explicitly in
+effect (`readOnly()`, `destructive()`, `idempotent()`). Register the class explicitly in
 Catalog, update `tests/fixtures/tools.json`, and validate against the composed
 API before adding the tool to a manifest. Changes to automation actions have no
 input into discovery. Update exact package pins and lockfiles together.
@@ -121,3 +135,7 @@ and [ChatGPT authorization guide](https://developers.openai.com/apps-sdk/build/a
 Keep old private routing and metadata together until client and workflow review,
 then switch both together with an approved versioned image. Roll back both routes
 and the image together. Preserve public MCP, its loaders and the Automations catalog.
+
+A release is a tag `vX.Y.Z` matching the server version in `ServeMcp`: the Image
+workflow publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z` to Docker Hub, the
+image personal-hub pins. Pushes to main run CI only.

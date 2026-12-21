@@ -12,14 +12,33 @@ use RuntimeException;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 use Throwable;
 
+use function Safe\file_get_contents;
+use function Safe\file_put_contents;
+use function Safe\json_decode;
+use function Safe\json_encode;
 use function Safe\parse_url;
 use function Safe\preg_match;
+use function Safe\rename;
+use function Safe\tempnam;
 
-/** Validates a bearer token against the configured issuer, resource and owner. */
+/**
+ * Validates a bearer token against the configured issuer, resource and owner.
+ *
+ * The issuer's signing keys are kept in the $keyCache file, shared by every worker, for KEYS_FRESH
+ * seconds, so a request does not ask the issuer each time. A token the kept keys do not verify
+ * makes it ask once more (a key the issuer rotated in since), at most once every REFETCH_AFTER
+ * seconds.
+ */
 final class Guard
 {
+    private const int KEYS_FRESH = 900;
+    private const int REFETCH_AFTER = 60;
+
     /** @var array<string,Key>|null */
     private ?array $keys = null;
+
+    /** When the keys in use were fetched from the issuer (Unix time). */
+    private ?int $fetchedAt = null;
 
     /** @param list<string> $allowedOrigins */
     public function __construct(
@@ -27,6 +46,7 @@ final class Guard
         private readonly string $resource,
         private readonly string $owner,
         private readonly HttpClientInterface $httpClient,
+        private readonly string $keyCache,
         private readonly array $allowedOrigins = [],
     ) {
         foreach ([$issuer, $resource] as $url) {
@@ -61,7 +81,14 @@ final class Guard
         try {
             $claims = (array) JWT::decode($token, $this->keys());
         } catch (Throwable $e) {
-            throw new AuthenticationFailed('Invalid access token.', 0, $e);
+            if (!$this->refetchKeys()) {
+                throw new AuthenticationFailed('Invalid access token.', 0, $e);
+            }
+            try {
+                $claims = (array) JWT::decode($token, $this->keys());
+            } catch (Throwable $again) {
+                throw new AuthenticationFailed('Invalid access token.', 0, $again);
+            }
         }
         if (($claims['iss'] ?? null) !== $this->issuer) {
             throw new AuthenticationFailed('Wrong token issuer.');
@@ -112,6 +139,85 @@ final class Guard
         if ($this->keys !== null) {
             return $this->keys;
         }
+        $kept = $this->kept();
+        if ($kept !== null && time() - $kept['fetched'] < self::KEYS_FRESH) {
+            try {
+                $this->use($kept['keys'], $kept['fetched']);
+                return $this->keys ?? [];
+            } catch (Throwable) {
+                // kept keys that no longer parse are fetched again
+            }
+        }
+        return $this->fetch();
+    }
+
+    /** Whether keys newer than the ones that failed are now in use. */
+    private function refetchKeys(): bool
+    {
+        if ($this->fetchedAt === null) {
+            return false;
+        }
+        $kept = $this->kept();
+        if ($kept !== null && $kept['fetched'] > $this->fetchedAt) {
+            $this->use($kept['keys'], $kept['fetched']);
+            return true;
+        }
+        if (time() - $this->fetchedAt < self::REFETCH_AFTER) {
+            return false;
+        }
+        try {
+            $this->fetch();
+        } catch (AuthenticationFailed) {
+            return false;
+        }
+        return true;
+    }
+
+    /** @param list<mixed> $entries */
+    private function use(array $entries, int $fetchedAt): void
+    {
+        $this->keys = JWK::parseKeySet(['keys' => $entries]);
+        $this->fetchedAt = $fetchedAt;
+    }
+
+    /** @return array{fetched: int, keys: list<mixed>}|null the keys another request kept, for this issuer */
+    private function kept(): ?array
+    {
+        try {
+            $kept = is_file($this->keyCache) ? json_decode(file_get_contents($this->keyCache), true) : null;
+        } catch (Throwable) {
+            $kept = null;
+        }
+        if (
+            !is_array($kept) || ($kept['issuer'] ?? null) !== $this->issuer
+            || !is_int($kept['fetched'] ?? null) || !is_array($kept['keys'] ?? null) || !array_is_list($kept['keys'])
+        ) {
+            return null;
+        }
+        return ['fetched' => $kept['fetched'], 'keys' => $kept['keys']];
+    }
+
+    /**
+     * Keeps the keys for the other requests: written beside the file and renamed over it, so a
+     * reader sees the old keys or the new ones. A cache that cannot be written only costs a fetch.
+     *
+     * @param list<mixed> $entries
+     */
+    private function keep(array $entries): void
+    {
+        try {
+            $next = tempnam(dirname($this->keyCache), 'issuer-keys');
+            $document = ['issuer' => $this->issuer, 'fetched' => $this->fetchedAt, 'keys' => $entries];
+            file_put_contents($next, json_encode($document));
+            rename($next, $this->keyCache);
+        } catch (Throwable) {
+            return;
+        }
+    }
+
+    /** @return array<string,Key> */
+    private function fetch(): array
+    {
         try {
             $discovery = $this->httpClient->request(
                 'GET',
@@ -143,7 +249,10 @@ final class Guard
                 is_array($key) &&
                 ($key['kty'] ?? null) === 'RSA' && ($key['alg'] ?? null) === 'RS256'
                 && ($key['use'] ?? 'sig') === 'sig');
-            return $this->keys = JWK::parseKeySet(['keys' => array_values($keys)]);
+            $entries = array_values($keys);
+            $this->use($entries, time());
+            $this->keep($entries);
+            return $this->keys ?? [];
         } catch (Throwable $e) {
             throw new AuthenticationFailed('Issuer key discovery failed.', 0, $e);
         }

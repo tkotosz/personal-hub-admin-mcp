@@ -83,6 +83,11 @@ final class ActivityStatistics implements Tool
     {
         return false;
     }
+
+    public function idempotent(): bool
+    {
+        return true;
+    }
     public function operation(): string
     {
         return 'ActivityStatistics';
