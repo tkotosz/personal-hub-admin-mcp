@@ -53,11 +53,13 @@ final class Guard
         if ($origin !== null && ($origin === '' || !in_array($origin, $this->allowedOrigins, true))) {
             throw new AuthenticationFailed('Untrusted origin.');
         }
-        if (preg_match('/^Bearer ([A-Za-z0-9._~-]+)$/i', trim($authorization), $match) !== 1 || !isset($match[1])) {
+        preg_match('/^Bearer ([A-Za-z0-9._~-]+)$/i', trim($authorization), $match);
+        $token = $match[1] ?? null;
+        if ($token === null) {
             throw new AuthenticationFailed('Bearer token required.');
         }
         try {
-            $claims = (array) JWT::decode($match[1], $this->keys());
+            $claims = (array) JWT::decode($token, $this->keys());
         } catch (Throwable $e) {
             throw new AuthenticationFailed('Invalid access token.', 0, $e);
         }
@@ -74,10 +76,10 @@ final class Guard
         ) {
             throw new AuthenticationFailed('Wrong or unverified token owner.');
         }
-        if (
-            !isset($claims['exp'], $claims['iat']) || !is_int($claims['exp'])
-            || !is_int($claims['iat']) || $claims['iat'] > time() || $claims['exp'] <= time()
-        ) {
+        $expires = $claims['exp'] ?? null;
+        $issued = $claims['iat'] ?? null;
+        $now = time();
+        if (!is_int($expires) || !is_int($issued) || $issued > $now || $expires <= $now) {
             throw new AuthenticationFailed('Token lifetime claims required.');
         }
         $subject = $claims['sub'] ?? null;
@@ -118,7 +120,7 @@ final class Guard
             if ($discovery->getStatusCode() !== 200) {
                 throw new RuntimeException('Issuer discovery unavailable.');
             }
-            $configuration = $discovery->toArray(false);
+            $configuration = $discovery->toArray();
             if (
                 ($configuration['issuer'] ?? null) !== $this->issuer
                 || !is_string($configuration['jwks_uri'] ?? null)
@@ -132,11 +134,12 @@ final class Guard
             if ($response->getStatusCode() !== 200) {
                 throw new RuntimeException('JWKS unavailable.');
             }
-            $document = $response->toArray(false);
-            if (!isset($document['keys']) || !is_array($document['keys'])) {
+            $document = $response->toArray();
+            $entries = $document['keys'] ?? null;
+            if (!is_array($entries)) {
                 throw new RuntimeException('Invalid JWKS.');
             }
-            $keys = array_filter($document['keys'], static fn(mixed $key) =>
+            $keys = array_filter($entries, static fn(mixed $key) =>
                 is_array($key) &&
                 ($key['kty'] ?? null) === 'RSA' && ($key['alg'] ?? null) === 'RS256'
                 && ($key['use'] ?? 'sig') === 'sig');
@@ -148,9 +151,7 @@ final class Guard
 
     private function hasAudience(mixed $audience, string $resource): bool
     {
-        return is_string($audience) ? hash_equals($resource, $audience)
-            : (is_array($audience) && count($audience) === 1 && isset($audience[0])
-                && is_string($audience[0]) && hash_equals($resource, $audience[0]));
+        return (is_string($audience) ? [$audience] : $audience) === [$resource];
     }
 
     private function origin(string $url): string
