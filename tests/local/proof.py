@@ -23,19 +23,23 @@ def run():
         form=re.search(r'<form[^>]+action="([^"]+)"',response.text)
         response=session.post(urljoin(response.url,html.unescape(form[1]) if form else response.url),data={'login':'owner@example.org','password':password},allow_redirects=False)
         for _ in range(5):
-            if 'Location' not in response.headers: raise RuntimeError(f'Dex login failed with HTTP {response.status_code} at {urlsplit(response.url).path}.')
+            if 'Location' not in response.headers:
+                try: flags=response.json()
+                except Exception: flags={}
+                raise RuntimeError(f'Login callback failed: HTTP {response.status_code}, path {urlsplit(response.url).path}, flags {flags}.')
             target=urljoin(response.url,response.headers['Location'])
             if target.startswith(adapter.CALLBACK+'?'): break
             response=session.get(target,allow_redirects=False)
         callback=parse_qs(urlsplit(target).query)
         assert callback['state'][0]==state
-        token=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'authorization_code','code':callback['code'][0],'redirect_uri':adapter.CALLBACK,'code_verifier':verifier}).json()
+        token=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'authorization_code','code':callback['code'][0],'redirect_uri':adapter.CALLBACK,'code_verifier':verifier,'resource':adapter.RESOURCE}).json()
         assert token['token_type']=='Bearer' and token['scope']=='openid email offline_access'
-        refresh=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token']}).json()
-        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Auth\\Guard('http://127.0.0.1:55386/dex','http://127.0.0.1:33418/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create()); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
+        refresh=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':adapter.RESOURCE}).json()
+        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Auth\\Guard('http://127.0.0.1:33418','http://127.0.0.1:33418/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create()); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
         import os
         env=dict(os.environ,TEST_TOKEN=refresh['access_token'])
-        checked=subprocess.run(cmd,capture_output=True,text=True,env=env,check=True)
+        checked=subprocess.run(cmd,capture_output=True,text=True,env=env)
+        if checked.returncode: raise RuntimeError('PHP Guard rejected adapter token: '+next((line for line in checked.stderr.splitlines() if 'Exception' in line), 'unknown exception'))
         assert checked.stdout=='owner@example.org'
         print('Dex authorization + PKCE: PASS')
         print('Adapter resource-bound access token + refresh: PASS')

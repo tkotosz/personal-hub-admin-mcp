@@ -54,15 +54,19 @@ class Handler(BaseHTTPRequestHandler):
         if self.path.startswith('/callback'):
             q=self.query(); outer=pending.pop(q.get('state',''),None)
             if not outer or not q.get('code'):
-                self.send(400, {'error':'invalid_grant'}); return
+                self.send(400, {'error':'invalid_grant','state_received':bool(q.get('state')),'state_known':bool(outer),'code_received':bool(q.get('code'))}); return
             discovery=requests.get(ISSUER+'/.well-known/openid-configuration', timeout=3).json()
+            stage='upstream token exchange'
             try:
-                up=requests.post(discovery['token_endpoint'],data={'client_id':'claude','redirect_uri':UPSTREAM_CB,'grant_type':'authorization_code','code':q['code'],'code_verifier':outer['_up_verifier']},timeout=3).json()
+                up=requests.post(discovery['token_endpoint'],data={'client_id':'claude','redirect_uri':UPSTREAM_CB,'grant_type':'authorization_code','code':q['code'],'code_verifier':outer['_up_verifier'],'resource':RESOURCE},timeout=3).json()
+                stage='ID token validation'
                 jwks=requests.get(discovery['jwks_uri'],timeout=3).json()
-                idclaims=jwt.decode(up['id_token'],jwt.PyJWKSet.from_dict(jwks),algorithms=['RS256'],audience='claude',issuer=ISSUER)
+                kid=jwt.get_unverified_header(up['id_token'])['kid']
+                id_key=next(jwt.PyJWK.from_dict(k) for k in jwks['keys'] if k.get('kid')==kid).key
+                idclaims=jwt.decode(up['id_token'],id_key,algorithms=['RS256'],audience='claude',issuer=ISSUER)
                 if idclaims.get('email_verified') is not True: raise ValueError('unverified')
-            except Exception:
-                self.send(401, {'error':'upstream_auth_failed'}); return
+            except Exception as exc:
+                self.send(401, {'error':'upstream_auth_failed','stage':stage,'reason':type(exc).__name__}); return
             code=secrets.token_urlsafe(32); codes[code]=(outer,idclaims['email']);
             target=outer['redirect_uri']+'?'+urlencode({'code':code,'state':outer['state']})
             self.send_response(302); self.send_header('Location',target); self.end_headers(); return
@@ -71,6 +75,7 @@ class Handler(BaseHTTPRequestHandler):
         if self.path != '/token': self.send(404, {'error':'not_found'}); return
         p=parse_qs(self.rfile.read(int(self.headers.get('Content-Length','0'))).decode()); p={k:v[0] for k,v in p.items()}
         if p.get('client_id') != CLIENT: self.send(401, {'error':'invalid_client'}); return
+        if p.get('resource') != RESOURCE: self.send(400, {'error':'invalid_target'}); return
         if p.get('grant_type') == 'authorization_code':
             item=codes.pop(p.get('code',''),None)
             if not item: self.send(400, {'error':'invalid_grant'}); return
