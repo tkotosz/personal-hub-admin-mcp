@@ -1,0 +1,7 @@
+query Search($query: String!, $services: [String!], $types: [String!], $first: Int = 20, $after: String) {
+  search(query: $query, services: $services, types: $types, first: $first, after: $after) {
+    nodes { service type documentId title snippet { text match } link date }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
