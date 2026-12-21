@@ -19,11 +19,12 @@ final class Guard
         private readonly string $owner,
         private readonly HttpClientInterface $httpClient,
         private readonly array $allowedOrigins = [],
-        private readonly int $clockSkewSeconds = 30,
     ) {
         foreach ([$issuer, $resource] as $url) {
-            if (!filter_var($url, FILTER_VALIDATE_URL) || !in_array(parse_url($url, PHP_URL_SCHEME), ['http', 'https'], true)) {
-                throw new \InvalidArgumentException('Issuer and resource must be absolute HTTP URLs.');
+            $parts = parse_url($url);
+            $loopback = in_array($parts['host'] ?? '', ['localhost', '127.0.0.1', '::1'], true);
+            if (!filter_var($url, FILTER_VALIDATE_URL) || (($parts['scheme'] ?? null) !== 'https' && !(($parts['scheme'] ?? null) === 'http' && $loopback))) {
+                throw new \InvalidArgumentException('Issuer and resource must use HTTPS, except on loopback.');
             }
         }
         if ($owner === '') throw new \InvalidArgumentException('Owner must not be empty.');
@@ -41,7 +42,7 @@ final class Guard
         try {
             $oldLeeway = JWT::$leeway;
             try {
-                JWT::$leeway = $this->clockSkewSeconds;
+                JWT::$leeway = 0;
                 $claims = (array) JWT::decode($match[1], $this->keys());
             } finally {
                 JWT::$leeway = $oldLeeway;
@@ -66,7 +67,7 @@ final class Guard
             'resource' => $this->resource,
             'authorization_servers' => [$this->issuer],
             'bearer_methods_supported' => ['header'],
-            'scopes_supported' => ['openid', 'email'],
+            'scopes_supported' => ['openid', 'email', 'offline_access'],
         ];
     }
 
@@ -74,7 +75,7 @@ final class Guard
     {
         $parts = parse_url($this->resource);
         $metadata = $parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : '') . '/.well-known/oauth-protected-resource/mcp';
-        return 'Bearer resource_metadata="' . $metadata . '", scope="openid email"';
+        return 'Bearer resource_metadata="' . $metadata . '", scope="openid email offline_access"';
     }
 
     private function keys(): array
@@ -85,6 +86,7 @@ final class Guard
             if ($discovery->getStatusCode() !== 200) throw new \RuntimeException('Issuer discovery unavailable.');
             $configuration = $discovery->toArray(false);
             if (($configuration['issuer'] ?? null) !== $this->issuer || !is_string($configuration['jwks_uri'] ?? null)) throw new \RuntimeException('Invalid issuer discovery.');
+            if ($this->origin($configuration['jwks_uri']) !== $this->origin($this->issuer)) throw new \RuntimeException('JWKS URI is outside issuer origin.');
             $response = $this->httpClient->request('GET', $configuration['jwks_uri']);
             if ($response->getStatusCode() !== 200) throw new \RuntimeException('JWKS unavailable.');
             $document = $response->toArray(false);
@@ -98,6 +100,13 @@ final class Guard
     private function hasAudience(mixed $audience, string $resource): bool
     {
         return is_string($audience) ? hash_equals($resource, $audience)
-            : (is_array($audience) && in_array($resource, $audience, true));
+            : (is_array($audience) && count($audience) === 1 && isset($audience[0]) && is_string($audience[0]) && hash_equals($resource, $audience[0]));
+    }
+
+    private function origin(string $url): string
+    {
+        $parts = parse_url($url);
+        if (!is_array($parts) || !isset($parts['scheme'], $parts['host'])) throw new \RuntimeException('Invalid URL.');
+        return strtolower($parts['scheme'] . '://' . $parts['host'] . (isset($parts['port']) ? ':' . $parts['port'] : ''));
     }
 }
