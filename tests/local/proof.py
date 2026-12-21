@@ -38,7 +38,7 @@ def run():
         refresh=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':adapter.RESOURCE}).json()
         assert refresh.get('access_token') and refresh['refresh_token'] != token['refresh_token']
         assert session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':adapter.RESOURCE}).status_code==400
-        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Infrastructure\\Auth\\Guard('http://127.0.0.1:33418','http://127.0.0.1:55387/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create()); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
+        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Infrastructure\\Auth\\Guard('http://127.0.0.1:33418','http://127.0.0.1:55387/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create(),sys_get_temp_dir().'/admin-mcp-proof-keys.json',['http://127.0.0.1:55387/mcp']); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
         import os
         env=dict(os.environ,TEST_TOKEN=refresh['access_token'])
         checked=subprocess.run(cmd,capture_output=True,text=True,env=env)

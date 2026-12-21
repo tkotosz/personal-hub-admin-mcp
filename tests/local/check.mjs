@@ -23,9 +23,11 @@ function token(aud){
   const payload=b64({alg:'RS256',kid:'k'})+'.'+b64({iss:issuer,aud,iat:now,exp:now+120,email:'owner@example.org',email_verified:true,sub:'one'});
   return payload+'.'+sign('RSA-SHA256',Buffer.from(payload),privateKey).toString('base64url');
 }
-const auth='Bearer '+(process.env.ADAPTER_ISSUER ? readFileSync(0,'utf8') : token(resource));
+// the identity provider names its client in the audience; the Dex adapter proof binds tokens to the resource
+const agentClient=process.env.ADAPTER_ISSUER ? resource : 'claude';
+const auth='Bearer '+(process.env.ADAPTER_ISSUER ? readFileSync(0,'utf8') : token(agentClient));
 const env={...process.env,HUB_GATEWAY_CONFIG:resolve(process.env.HUB_DIR??'../personal-hub','platform/gateways/admin/gateway.config.ts'),
-  MCP_RESOURCE:resource,IDENTITY_ISSUER:process.env.ADAPTER_ISSUER??issuer,ADMIN_EMAIL:'owner@example.org',OWNER_ZONE:'Europe/Budapest',
+  MCP_RESOURCE:resource,MCP_CLIENTS:agentClient,IDENTITY_ISSUER:process.env.ADAPTER_ISSUER??issuer,ADMIN_EMAIL:'owner@example.org',OWNER_ZONE:'Europe/Budapest',
   GATEWAY_SECRET:randomBytes(32).toString('hex'),MCP_MANIFEST:resolve('var/test/manifest.json')};
 const compose=(...args)=>execFileSync('docker',['compose','-p','admin-mcp-check-'+process.pid,'-f','tests/local/compose.yaml',...(env.REAL_AUTOMATIONS?['-f','tests/local/automations.yaml']:[]),...args],{env,encoding:'utf8'}).trim();
 const wait=async url=>{
@@ -46,7 +48,7 @@ try {
   await wait(new URL('/ready',resource));
   const post=(authorization,body,headers={})=>fetch(resource,{method:'POST',headers:{authorization,'content-type':'application/json',accept:'application/json, text/event-stream',...headers},body:JSON.stringify({jsonrpc:'2.0',id:1,...body})});
   const list={method:'tools/list',params:{}};
-  for(const credential of ['', 'Bearer '+token('admin'),'Bearer '+token('claude'),'Bearer '+token('public')]){
+  for(const credential of ['', 'Bearer '+token('admin'),'Bearer '+token('public'),'Bearer '+token(agentClient===resource ? 'claude' : resource)]){
     const denied=await post(credential,list);
     assert.equal(denied.status,401);
     assert.match(denied.headers.get('www-authenticate'),/oauth-protected-resource\/mcp/);

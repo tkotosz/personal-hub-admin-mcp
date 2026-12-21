@@ -22,7 +22,7 @@ use function Safe\rename;
 use function Safe\tempnam;
 
 /**
- * Validates a bearer token against the configured issuer, resource and owner.
+ * Validates a bearer token against the configured issuer, accepted clients and owner.
  *
  * The issuer's signing keys are kept in the $keyCache file, shared by every worker, for KEYS_FRESH
  * seconds, so a request does not ask the issuer each time. A token the kept keys do not verify
@@ -40,14 +40,24 @@ final class Guard
     /** When the keys in use were fetched from the issuer (Unix time). */
     private ?int $fetchedAt = null;
 
-    /** @param list<string> $allowedOrigins */
+    private const string SCOPES = 'openid email profile offline_access';
+
+    /**
+     * @param list<string> $clients the identity provider's clients whose tokens are accepted: it names the
+     *     client in the token's audience, not this server (no resource binding)
+     * @param list<string> $allowedOrigins
+     * @param string|null $keysUrl where the issuer's keys are fetched, without its discovery document: its
+     *     address on the internal network, as the hub's gateways use (null: discovered from the issuer)
+     */
     public function __construct(
         private readonly string $issuer,
         private readonly string $resource,
         private readonly string $owner,
         private readonly HttpClientInterface $httpClient,
         private readonly string $keyCache,
+        private readonly array $clients,
         private readonly array $allowedOrigins = [],
+        private readonly ?string $keysUrl = null,
     ) {
         foreach ([$issuer, $resource] as $url) {
             $parts = parse_url($url);
@@ -64,6 +74,9 @@ final class Guard
         }
         if ($owner === '') {
             throw new InvalidArgumentException('Owner must not be empty.');
+        }
+        if ($clients === [] || in_array('', $clients, true)) {
+            throw new InvalidArgumentException('Name the clients whose tokens are accepted.');
         }
     }
 
@@ -93,13 +106,13 @@ final class Guard
         if (($claims['iss'] ?? null) !== $this->issuer) {
             throw new AuthenticationFailed('Wrong token issuer.');
         }
-        if (!$this->hasAudience($claims['aud'] ?? null, $this->resource)) {
-            throw new AuthenticationFailed('Wrong token resource.');
+        if (!$this->forAcceptedClient($claims['aud'] ?? null)) {
+            throw new AuthenticationFailed('Token issued to another client.');
         }
         $tokenOwner = $claims['email'] ?? null;
         if (
             ($claims['email_verified'] ?? false) !== true
-            || !is_string($tokenOwner) || !hash_equals($this->owner, $tokenOwner)
+            || !is_string($tokenOwner) || !hash_equals(strtolower($this->owner), strtolower($tokenOwner))
         ) {
             throw new AuthenticationFailed('Wrong or unverified token owner.');
         }
@@ -123,14 +136,14 @@ final class Guard
             'resource' => $this->resource,
             'authorization_servers' => [$this->issuer],
             'bearer_methods_supported' => ['header'],
-            'scopes_supported' => ['openid', 'email', 'offline_access'],
+            'scopes_supported' => explode(' ', self::SCOPES),
         ];
     }
 
     public function challenge(): string
     {
         $metadata = $this->origin($this->resource) . '/.well-known/oauth-protected-resource/mcp';
-        return 'Bearer resource_metadata="' . $metadata . '", scope="openid email offline_access"';
+        return 'Bearer resource_metadata="' . $metadata . '", scope="' . self::SCOPES . '"';
     }
 
     /** @return array<string,Key> */
@@ -219,24 +232,7 @@ final class Guard
     private function fetch(): array
     {
         try {
-            $discovery = $this->httpClient->request(
-                'GET',
-                rtrim($this->issuer, '/') . '/.well-known/openid-configuration'
-            );
-            if ($discovery->getStatusCode() !== 200) {
-                throw new RuntimeException('Issuer discovery unavailable.');
-            }
-            $configuration = $discovery->toArray();
-            if (
-                ($configuration['issuer'] ?? null) !== $this->issuer
-                || !is_string($configuration['jwks_uri'] ?? null)
-            ) {
-                throw new RuntimeException('Invalid issuer discovery.');
-            }
-            if ($this->origin($configuration['jwks_uri']) !== $this->origin($this->issuer)) {
-                throw new RuntimeException('JWKS URI is outside issuer origin.');
-            }
-            $response = $this->httpClient->request('GET', $configuration['jwks_uri']);
+            $response = $this->httpClient->request('GET', $this->keysUrl ?? $this->discoveredKeysUrl());
             if ($response->getStatusCode() !== 200) {
                 throw new RuntimeException('JWKS unavailable.');
             }
@@ -258,9 +254,34 @@ final class Guard
         }
     }
 
-    private function hasAudience(mixed $audience, string $resource): bool
+    /** The keys' address, from the issuer's discovery document. */
+    private function discoveredKeysUrl(): string
     {
-        return (is_string($audience) ? [$audience] : $audience) === [$resource];
+        $discovery = $this->httpClient->request(
+            'GET',
+            rtrim($this->issuer, '/') . '/.well-known/openid-configuration'
+        );
+        if ($discovery->getStatusCode() !== 200) {
+            throw new RuntimeException('Issuer discovery unavailable.');
+        }
+        $configuration = $discovery->toArray();
+        if (
+            ($configuration['issuer'] ?? null) !== $this->issuer
+            || !is_string($configuration['jwks_uri'] ?? null)
+        ) {
+            throw new RuntimeException('Invalid issuer discovery.');
+        }
+        if ($this->origin($configuration['jwks_uri']) !== $this->origin($this->issuer)) {
+            throw new RuntimeException('JWKS URI is outside issuer origin.');
+        }
+        return $configuration['jwks_uri'];
+    }
+
+    private function forAcceptedClient(mixed $audience): bool
+    {
+        $audience = is_string($audience) ? [$audience] : $audience;
+        return is_array($audience) && count($audience) === 1
+            && in_array($audience[0] ?? null, $this->clients, true);
     }
 
     private function origin(string $url): string

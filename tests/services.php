@@ -35,6 +35,7 @@ return [
             "owner@example.test",
             new MockHttpClient(),
             sys_get_temp_dir() . '/admin-mcp-test-issuer-keys.json',
+            ['claude'],
         ),
     ),
     Operations::class => new Operations(__DIR__ . "/fixtures/manifest.json"),

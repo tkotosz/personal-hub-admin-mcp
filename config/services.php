@@ -46,16 +46,20 @@ return [
     // Resolve login settings only on protected routes. Health and the CLI map work before setup.
     Login::class => static function (Container $c): Login {
         $env = $c->get(Environment::class);
+        // a comma-separated setting, empty entries left out
+        $list = static fn(string $name): array => array_values(array_filter(
+            explode(',', (string)$env->variable($name)),
+            static fn(string $entry): bool => $entry !== '',
+        ));
         return new Login(static fn(): Guard => new Guard(
             (string)$env->variable('IDENTITY_ISSUER'),
             (string)$env->variable('MCP_RESOURCE'),
             (string)$env->variable('ADMIN_EMAIL'),
             $c->get(HttpClientInterface::class),
             dirname(__DIR__) . '/var/issuer-keys.json',
-            array_values(array_filter(
-                explode(',', (string)$env->variable('MCP_ORIGINS')),
-                static fn(string $origin): bool => $origin !== '',
-            )),
+            $list('MCP_CLIENTS'),
+            $list('MCP_ORIGINS'),
+            $env->variable('IDENTITY_JWKS_URL') ?: null,
         ));
     },
     Traces::class => static fn(): Traces =>

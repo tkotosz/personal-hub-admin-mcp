@@ -27,6 +27,7 @@ final class GuardTest extends TestCase
     private const ISSUER = 'https://auth.example.test';
     private const RESOURCE = 'https://mcp.example.test/mcp';
     private const OWNER = 'owner@example.test';
+    private const CLIENTS = ['claude', 'chatgpt'];
 
     private static OpenSSLAsymmetricKey $privateKey;
     /** @var array<string,mixed> */
@@ -106,6 +107,7 @@ final class GuardTest extends TestCase
             self::OWNER,
             $http ?? $this->http(),
             $this->cache,
+            self::CLIENTS,
             ['https://client.example.test', ''],
         );
     }
@@ -114,7 +116,7 @@ final class GuardTest extends TestCase
     private function token(array $overrides = [], bool $rotated = false): string
     {
         $claims = array_merge([
-            'iss' => self::ISSUER, 'aud' => self::RESOURCE, 'sub' => 'agent-123',
+            'iss' => self::ISSUER, 'aud' => 'claude', 'sub' => 'agent-123',
             'email' => self::OWNER, 'email_verified' => true, 'iat' => time(), 'exp' => time() + 300,
         ], $overrides);
         return $rotated
@@ -124,7 +126,7 @@ final class GuardTest extends TestCase
 
     private function cachedGuard(MockHttpClient $http): Guard
     {
-        return new Guard(self::ISSUER, self::RESOURCE, self::OWNER, $http, $this->cache);
+        return new Guard(self::ISSUER, self::RESOURCE, self::OWNER, $http, $this->cache, self::CLIENTS);
     }
 
     /** @param list<array<string,mixed>> $keys */
@@ -141,7 +143,7 @@ final class GuardTest extends TestCase
         $principal = $guard->authenticate('Bearer ' . $this->token(), 'https://client.example.test');
         self::assertSame('agent-123', $principal->subject);
         self::assertSame(self::OWNER, $principal->owner);
-        $arrayAudience = '  bEaReR ' . $this->token(['aud' => [self::RESOURCE]]) . ' ';
+        $arrayAudience = '  bEaReR ' . $this->token(['aud' => ['claude']]) . ' ';
         self::assertEquals($principal, $guard->authenticate($arrayAudience));
         self::assertSame(2, $http->getRequestsCount());
     }
@@ -150,7 +152,7 @@ final class GuardTest extends TestCase
     public static function invalidClaims(): iterable
     {
         $owner = 'Wrong or unverified token owner.';
-        $audience = 'Wrong token resource.';
+        $audience = 'Token issued to another client.';
         $lifetime = 'Token lifetime claims required.';
         yield 'wrong owner' => [['email' => 'other@example.test'], $owner];
         yield 'invalid owner type' => [['email' => 7], $owner];
@@ -158,11 +160,13 @@ final class GuardTest extends TestCase
         yield 'missing verification' => [['email_verified' => null], $owner];
         yield 'non-boolean verification' => [['email_verified' => 'true'], $owner];
         yield 'wrong issuer' => [['iss' => 'https://other.example.test'], 'Wrong token issuer.'];
-        yield 'browser audience' => [['aud' => 'browser-client'], $audience];
+        yield 'browser audience' => [['aud' => 'admin'], $audience];
         yield 'public audience' => [['aud' => 'public-mcp'], $audience];
-        yield 'additional audience' => [['aud' => [self::RESOURCE, 'unrelated-client']], $audience];
-        yield 'unrelated singleton audience' => [['aud' => ['browser-client']], $audience];
-        yield 'non-list audience' => [['aud' => ['resource' => self::RESOURCE]], $audience];
+        yield 'resource as audience' => [['aud' => self::RESOURCE], $audience];
+        yield 'additional audience' => [['aud' => ['claude', 'admin']], $audience];
+        yield 'unrelated singleton audience' => [['aud' => ['admin']], $audience];
+        yield 'non-list audience' => [['aud' => ['client' => 'claude']], $audience];
+        yield 'client name in another case' => [['aud' => 'Claude'], $audience];
         yield 'missing audience' => [['aud' => null], $audience];
         yield 'missing issue time' => [['iat' => null], $lifetime];
         yield 'issue time is numeric string' => [['iat' => '100'], $lifetime];
@@ -241,7 +245,7 @@ final class GuardTest extends TestCase
     public function testRejectsInvalidSettings(string $issuer, string $resource, string $owner, string $reason): void
     {
         try {
-            new Guard($issuer, $resource, $owner, new MockHttpClient(), $this->cache);
+            new Guard($issuer, $resource, $owner, new MockHttpClient(), $this->cache, self::CLIENTS);
             self::fail('An invalid setting was accepted.');
         } catch (InvalidArgumentException $failure) {
             self::assertSame($reason, $failure->getMessage());
@@ -256,10 +260,11 @@ final class GuardTest extends TestCase
             self::OWNER,
             new MockHttpClient(),
             $this->cache,
+            self::CLIENTS,
         );
         self::assertSame(
             'Bearer resource_metadata="http://localhost:9000/.well-known/oauth-protected-resource/mcp"'
-            . ', scope="openid email offline_access"',
+            . ', scope="openid email profile offline_access"',
             $guard->challenge()
         );
     }
@@ -332,7 +337,8 @@ final class GuardTest extends TestCase
             ['kty' => 'RSA', 'alg' => 'RS256', 'use' => 'enc'],
             $key,
         ]], JSON_THROW_ON_ERROR));
-        $guard = new Guard($issuer, self::RESOURCE, self::OWNER, new MockHttpClient([$discovery, $keys]), $this->cache);
+        $http = new MockHttpClient([$discovery, $keys]);
+        $guard = new Guard($issuer, self::RESOURCE, self::OWNER, $http, $this->cache, self::CLIENTS);
 
         self::assertSame(self::OWNER, $guard->authenticate('Bearer ' . $this->token(['iss' => $issuer]))->owner);
         self::assertSame('GET', $discovery->getRequestMethod());
@@ -351,11 +357,11 @@ final class GuardTest extends TestCase
             'resource' => self::RESOURCE,
             'authorization_servers' => [self::ISSUER],
             'bearer_methods_supported' => ['header'],
-            'scopes_supported' => ['openid', 'email', 'offline_access'],
+            'scopes_supported' => ['openid', 'email', 'profile', 'offline_access'],
         ], $guard->protectedResourceMetadata());
         self::assertSame(
             'Bearer resource_metadata="https://mcp.example.test/.well-known/oauth-protected-resource/mcp"'
-            . ', scope="openid email offline_access"',
+            . ', scope="openid email profile offline_access"',
             $guard->challenge()
         );
     }
@@ -491,5 +497,54 @@ final class GuardTest extends TestCase
         $next = new MockHttpClient();
         $this->cachedGuard($next)->authenticate('Bearer ' . $this->token());
         self::assertSame(0, $next->getRequestsCount());
+    }
+
+    public function testTheOwnerEmailIsComparedIgnoringCase(): void
+    {
+        $principal = $this->guard()->authenticate('Bearer ' . $this->token(['email' => 'Owner@Example.TEST']));
+        self::assertSame('Owner@Example.TEST', $principal->owner);
+
+        $owner = 'Owner@Example.TEST';
+        $configured = new Guard(self::ISSUER, self::RESOURCE, $owner, $this->http(), $this->cache, self::CLIENTS);
+        self::assertSame(self::OWNER, $configured->authenticate('Bearer ' . $this->token())->owner);
+    }
+
+    public function testATokenOfAnotherAcceptedClientIsAccepted(): void
+    {
+        $principal = $this->guard()->authenticate('Bearer ' . $this->token(['aud' => 'chatgpt']));
+        self::assertSame('agent-123', $principal->subject);
+    }
+
+    /** @return iterable<string, array{list<string>}> */
+    public static function noClients(): iterable
+    {
+        yield 'none' => [[]];
+        yield 'an empty name' => [['claude', '']];
+    }
+
+    /** @param list<string> $clients */
+    #[DataProvider('noClients')]
+    public function testTheAcceptedClientsMustBeNamed(array $clients): void
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('Name the clients whose tokens are accepted.'));
+        new Guard(self::ISSUER, self::RESOURCE, self::OWNER, new MockHttpClient(), $this->cache, $clients);
+    }
+
+    public function testKeysComeFromTheConfiguredAddressWithoutDiscovery(): void
+    {
+        $keys = new MockResponse(json_encode(['keys' => [self::$key]]));
+        $guard = new Guard(
+            self::ISSUER,
+            self::RESOURCE,
+            self::OWNER,
+            new MockHttpClient([$keys]),
+            $this->cache,
+            self::CLIENTS,
+            [],
+            'http://identity:5556/dex/keys',
+        );
+        self::assertSame(self::OWNER, $guard->authenticate('Bearer ' . $this->token())->owner);
+        self::assertSame('GET', $keys->getRequestMethod());
+        self::assertSame('http://identity:5556/dex/keys', $keys->getRequestUrl());
     }
 }
