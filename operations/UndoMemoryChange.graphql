@@ -1,0 +1,7 @@
+mutation UndoMemoryChange($input: UndoBrainActionInput!) {
+  undoBrainAction(input: $input) {
+    actionId
+    undone { id madeBy reason context at changedRows }
+    userErrors { path code message }
+  }
+}

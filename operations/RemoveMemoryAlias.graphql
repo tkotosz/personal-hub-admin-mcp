@@ -1,0 +1,6 @@
+mutation RemoveMemoryAlias($input: RemoveBrainAliasInput!) {
+  removeBrainAlias(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

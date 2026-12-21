@@ -1,0 +1,6 @@
+mutation UnlinkMemories($input: UnlinkBrainMemoriesInput!) {
+  unlinkBrainMemories(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

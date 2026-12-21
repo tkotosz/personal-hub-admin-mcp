@@ -1,0 +1,155 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\Application;
+
+use App\Application\CreateMemory\CreateMemory;
+use App\Domain\Input;
+use App\Domain\Problem;
+use App\Domain\Reply;
+use App\Infrastructure\InMemoryGateway;
+use Behat\Behat\Context\Context;
+use Behat\Step\Given;
+use Behat\Step\Then;
+use Behat\Step\When;
+use RuntimeException;
+use Turnout\Pipelines;
+use Webmozart\Assert\Assert;
+
+final readonly class CreateMemoryContext implements Context
+{
+    private const string NEW_MEMORY = 'owner/cccccccc-0000-0000-0000-000000000001';
+
+    public function __construct(
+        private Pipelines $pipelines,
+        private LastResult $lastResult,
+        private InMemoryGateway $gateway,
+    ) {
+    }
+
+    #[Given('Brain makes the memory :title and accepts its alias and link')]
+    public function makesTheMemory(string $title): void
+    {
+        $this->gateway->queue['CreateMemory'] = [
+            BrainReplies::done('createBrainMemory', 'a-1', ['memory' => ['id' => self::NEW_MEMORY]]),
+        ];
+        $this->gateway->queue['AddMemoryAlias'] = [BrainReplies::done('addBrainAlias', 'a-2')];
+        $this->gateway->queue['LinkMemories'] = [BrainReplies::done('linkBrainMemories', 'a-3')];
+    }
+
+    #[Given('Brain makes the memory :title but refuses its alias')]
+    public function refusesTheAlias(string $title): void
+    {
+        $this->makesTheMemory($title);
+        $this->gateway->queue['AddMemoryAlias'] = [BrainReplies::refused('addBrainAlias', 'ALIAS_TAKEN', 'Already '
+            . 'called that.')];
+    }
+
+    #[Given('Brain could not confirm the creation')]
+    public function unconfirmed(): void
+    {
+        $this->gateway->answers['CreateMemory'] = new Problem('uncertain', 'Check the target before retrying.');
+    }
+
+    #[When('I create a note :title from :origin called :alias and linked to the bicycle')]
+    public function createNote(string $title, string $origin, string $alias): void
+    {
+        $this->create([
+            'kind' => 'NOTE', 'title' => $title, 'origin' => $origin, 'aliases' => [$alias],
+            'linkTo' => [['memoryId' => BrainReplies::BICYCLE, 'type' => 'ABOUT']],
+        ]);
+    }
+
+    #[When('I create a Claude topic :title from :origin')]
+    public function createClaudeTopic(string $title, string $origin): void
+    {
+        $this->create(['kind' => 'TOPIC', 'mind' => 'CLAUDE', 'title' => $title, 'origin' => $origin]);
+    }
+
+    #[When('I create a note with :problem')]
+    public function createInvalid(string $problem): void
+    {
+        $valid = ['kind' => 'NOTE', 'title' => 'Water meter', 'origin' => 'the owner said so'];
+        $this->create(match ($problem) {
+            'no title' => array_diff_key($valid, ['title' => 1]),
+            'no origin' => array_diff_key($valid, ['origin' => 1]),
+            'a kind nobody knows' => ['kind' => 'GADGET'] + $valid,
+            'a mind nobody knows' => $valid + ['mind' => 'OTHER'],
+            'a moment that is no date' => $valid + ['happenedFrom' => 'yesterday'],
+            'properties that are a list' => $valid + ['properties' => ['a', 'b']],
+            'an alias that is empty' => $valid + ['aliases' => ['  ']],
+            'a link of the wrong type' => $valid + ['linkTo' => [['memoryId' => BrainReplies::BICYCLE,
+            'type' => 'MERGED_INTO']]],
+            default => throw new RuntimeException("Unknown problem $problem"),
+        });
+    }
+
+    #[Then('I receive the receipt of the new memory with :count actions')]
+    public function receipt(string $count): void
+    {
+        $result = $this->lastResult->value;
+        Assert::isInstanceOf($result, Reply::class);
+        Assert::same($result->data['memoryId'], self::NEW_MEMORY);
+        Assert::same($result->data['adminPath'], '/brain/memories/' . self::NEW_MEMORY);
+        Assert::same($result->data['actionIds'], array_slice(['a-1', 'a-2', 'a-3'], 0, (int)$count));
+        Assert::count($result->data['steps'], (int)$count);
+        Assert::same(BrainReplies::at($result, 'steps', 0, 'what'), 'created memory ' . self::NEW_MEMORY);
+    }
+
+    #[Then('Brain was asked to create, to add the alias, then to link, in that order')]
+    public function order(): void
+    {
+        Assert::same(BrainReplies::operations($this->gateway), ['CreateMemory', 'AddMemoryAlias', 'LinkMemories']);
+        Assert::same($this->gateway->calls[0][1], ['input' => [
+            'mind' => 'OWNER', 'kind' => 'NOTE', 'title' => 'Water meter', 'origin' => 'the owner said so',
+            'context' => 'Admin MCP',
+        ]]);
+        Assert::same($this->gateway->calls[1][1], ['input' => [
+            'memoryId' => self::NEW_MEMORY, 'alias' => 'Meter', 'context' => 'Admin MCP',
+        ]]);
+        Assert::same($this->gateway->calls[2][1], ['input' => [
+            'fromId' => self::NEW_MEMORY, 'toId' => BrainReplies::BICYCLE, 'type' => 'ABOUT', 'context' => 'Admin MCP',
+        ]]);
+    }
+
+    #[Then('Brain was asked to create it as Claude\'s own memory')]
+    public function claudeOwn(): void
+    {
+        Assert::same($this->gateway->calls[0][1], ['input' => [
+            'mind' => 'CLAUDE', 'kind' => 'TOPIC', 'title' => 'Prefers short answers', 'origin' => 'the owner said so',
+            'context' => 'Admin MCP',
+        ]]);
+    }
+
+    #[Then('the creation is refused as :kind')]
+    public function refused(string $kind): void
+    {
+        $result = $this->lastResult->value;
+        Assert::isInstanceOf($result, Problem::class);
+        Assert::same($result->kind, $kind);
+    }
+
+    #[Then('the refusal says the memory was made and the link was not tried')]
+    public function refusalMessage(): void
+    {
+        $result = $this->lastResult->value;
+        Assert::isInstanceOf($result, Problem::class);
+        Assert::same($result->message, 'Brain refused it (ALIAS_TAKEN): Already called that. Stopped at: added alias '
+            . '"Meter".'
+            . ' Done before it: created memory ' . self::NEW_MEMORY . ' (action a-1). 1 further step(s) were not '
+            . 'tried.');
+    }
+
+    #[Then('Brain received no creation')]
+    public function nothingSent(): void
+    {
+        Assert::same($this->gateway->calls, []);
+    }
+
+    /** @param array<string, mixed> $input */
+    private function create(array $input): void
+    {
+        $this->lastResult->value = $this->pipelines->run(CreateMemory::class, new Input($input));
+    }
+}

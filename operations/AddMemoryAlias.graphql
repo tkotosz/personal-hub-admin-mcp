@@ -1,0 +1,6 @@
+mutation AddMemoryAlias($input: AddBrainAliasInput!) {
+  addBrainAlias(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

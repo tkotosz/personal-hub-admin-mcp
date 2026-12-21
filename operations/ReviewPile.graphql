@@ -1,0 +1,10 @@
+query ReviewPile($service: String, $first: Int = 20, $after: String) {
+  brainReviewPile(service: $service, first: $first, after: $after) {
+    nodes {
+      proposalId service recordId kind title sender reasons arrivedAt
+      choices { index outcome memoryId reasons }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

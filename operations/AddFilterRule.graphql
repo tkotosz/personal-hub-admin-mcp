@@ -1,0 +1,8 @@
+mutation AddFilterRule($input: AddBrainFilterRuleInput!) {
+  addBrainFilterRule(input: $input) {
+    rule { id service kind sender subject keep reason madeBy madeAt }
+    actionId
+    settled
+    userErrors { path code message }
+  }
+}

@@ -2,7 +2,9 @@
 <?php
 declare(strict_types=1);
 
+use App\Infrastructure\Operations;
 use App\Presentation\Http\Mcp\Catalog;
+use App\Presentation\Http\Mcp\MoreOperations;
 use GraphQL\Language\Parser;
 use GraphQL\Utils\BuildSchema;
 use GraphQL\Validator\DocumentValidator;
@@ -25,25 +27,33 @@ $selected = $arguments[1] === 'all' ? array_keys($tools) : array_slice($argument
 $operations = [];
 foreach ($selected as $name) {
     $tool = $tools[$name] ?? throw new InvalidArgumentException("Unknown tool $name");
-    $document = Catalog::document($tool);
-    $parsed = Parser::parse($document);
-    $definition = $parsed->definitions[0];
-    if (count($parsed->definitions) !== 1 || $definition->name->value !== $tool->operation()
-        || $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation')) {
-        throw new LogicException("Unexpected operation for $name");
+    // a tool's own operation first, then the others it calls
+    $names = [$tool->operation(), ...($tool instanceof MoreOperations ? $tool->moreOperations() : [])];
+    $documents = [];
+    $errors = [];
+    foreach ($names as $operation) {
+        $document = Operations::document($operation);
+        $parsed = Parser::parse($document);
+        $definition = $parsed->definitions[0];
+        if (count($parsed->definitions) !== 1 || $definition->name->value !== $operation
+            || ($tool->readOnly() && $definition->operation !== 'query')
+            || ($operation === $tool->operation() && $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation'))) {
+            throw new LogicException("Unexpected operation $operation for $tool->name()");
+        }
+        // The validator does not check that the schema has the operation's root type at all (no
+        // Mutation type: a mutation's fields are never looked at).
+        $errors = [...$errors, ...($schema->getOperationType($definition->operation) === null
+            ? ["The schema has no {$definition->operation} type"]
+            : array_map(static fn($error) => $error->getMessage(), DocumentValidator::validate($schema, $parsed)))];
+        $documents['sha256:' . hash('sha256', $document)] = $document;
     }
-    // The validator does not check that the schema has the operation's root type at all (no
-    // Mutation type: a mutation's fields are never looked at).
-    $errors = $schema->getOperationType($definition->operation) === null
-        ? ["The schema has no {$definition->operation} type"]
-        : array_map(static fn($error) => $error->getMessage(), DocumentValidator::validate($schema, $parsed));
     if ($errors !== [] && $usable) {
-        fwrite(STDERR, "Left out $name: ".$errors[0]."\n");
+        fwrite(STDERR, "Left out {$tool->name()}: ".$errors[0]."\n");
         continue;
     }
     foreach ($errors as $error) {
-        throw new LogicException("$name: ".$error);
+        throw new LogicException("{$tool->name()}: ".$error);
     }
-    $operations[Catalog::id($tool)] = $document;
+    $operations += $documents;
 }
 echo json_encode(['version'=>1,'operations'=>(object)$operations], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";

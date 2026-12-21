@@ -68,4 +68,43 @@ final class CatalogTest extends TestCase
             'sha256:' . hash('sha256', $unknown) => $unknown,
         ])->enabled();
     }
+
+    public function testAToolWithMoreOperationsIsIdentifiedByAllOfThem(): void
+    {
+        $tool = new Tools\CreateMemory();
+        $alias = Operations::document('AddMemoryAlias');
+        $link = Operations::document('LinkMemories');
+        self::assertSame(
+            [
+                Catalog::id($tool) => Operations::document('CreateMemory'),
+                'sha256:' . hash('sha256', $alias) => $alias,
+                'sha256:' . hash('sha256', $link) => $link,
+            ],
+            Catalog::documents($tool),
+        );
+        $search = new Tools\Search();
+        self::assertSame([Catalog::id($search) => Operations::document('Search')], Catalog::documents($search));
+    }
+
+    public function testAToolIsEnabledWithAllItsOperationsOnly(): void
+    {
+        $tool = new Tools\CreateMemory();
+        self::assertSame(['create_memory'], array_keys($this->catalog(Catalog::documents($tool))->enabled()));
+
+        $own = [Catalog::id($tool) => Catalog::document($tool)];
+        $this->expectExceptionObject(new RuntimeException('Manifest mismatch'));
+        $this->catalog($own)->enabled();
+    }
+
+    public function testAnOperationOfNoEnabledToolIsAMismatch(): void
+    {
+        $search = new Tools\Search();
+        $alias = Operations::document('AddMemoryAlias');
+        $this->expectExceptionObject(new RuntimeException('Manifest mismatch'));
+        // the alias operation belongs to create_memory and change_memory, neither enabled
+        $this->catalog([
+            Catalog::id($search) => Catalog::document($search),
+            'sha256:' . hash('sha256', $alias) => $alias,
+        ])->enabled();
+    }
 }
