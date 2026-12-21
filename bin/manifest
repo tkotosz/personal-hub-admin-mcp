@@ -32,13 +32,17 @@ foreach ($selected as $name) {
         || $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation')) {
         throw new LogicException("Unexpected operation for $name");
     }
-    $errors = DocumentValidator::validate($schema, $parsed);
+    // The validator does not check that the schema has the operation's root type at all (no
+    // Mutation type: a mutation's fields are never looked at).
+    $errors = $schema->getOperationType($definition->operation) === null
+        ? ["The schema has no {$definition->operation} type"]
+        : array_map(static fn($error) => $error->getMessage(), DocumentValidator::validate($schema, $parsed));
     if ($errors !== [] && $usable) {
-        fwrite(STDERR, "Left out $name: ".$errors[0]->getMessage()."\n");
+        fwrite(STDERR, "Left out $name: ".$errors[0]."\n");
         continue;
     }
     foreach ($errors as $error) {
-        throw new LogicException("$name: ".$error->getMessage());
+        throw new LogicException("$name: ".$error);
     }
     $operations[Catalog::id($tool)] = $document;
 }
