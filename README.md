@@ -59,6 +59,9 @@ bin/manifest ../personal-hub/var/supergraph/admin.schema.graphql search >var/can
 ```
 
 Name every selected tool explicitly. Reserve `all` for contract checks.
+With `--usable` first, a tool whose operation the schema cannot answer (its
+service is not running) is left out with a line on stderr instead of failing
+the whole manifest; the hub generates its manifest that way.
 Mount the manifest read-only at /app/var/manifest.json. Register its operations
 and service credential on the gateway using Hub's docs/admin-mcp-gateway.md.
 Gateway rollback overlap uses the union of both manifests. Each client uses

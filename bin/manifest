@@ -8,13 +8,20 @@ use GraphQL\Utils\BuildSchema;
 use GraphQL\Validator\DocumentValidator;
 
 require dirname(__DIR__).'/vendor/autoload.php';
-if ($argc < 3) {
-    fwrite(STDERR,"Usage: bin/manifest schema.graphql tool [tool ...] | all\n");
+// --usable: a tool whose operation the schema cannot answer (its service is not running) is left
+// out, with a line on stderr, instead of failing the whole manifest.
+$arguments = array_slice($argv, 1);
+$usable = ($arguments[0] ?? null) === '--usable';
+if ($usable) {
+    array_shift($arguments);
+}
+if (count($arguments) < 2) {
+    fwrite(STDERR,"Usage: bin/manifest [--usable] schema.graphql tool [tool ...] | all\n");
     exit(2);
 }
-$schema = BuildSchema::build(file_get_contents($argv[1]));
+$schema = BuildSchema::build(file_get_contents($arguments[0]));
 $tools = Catalog::tools();
-$selected = $argv[2] === 'all' ? array_keys($tools) : array_slice($argv,2);
+$selected = $arguments[1] === 'all' ? array_keys($tools) : array_slice($arguments,1);
 $operations = [];
 foreach ($selected as $name) {
     $tool = $tools[$name] ?? throw new InvalidArgumentException("Unknown tool $name");
@@ -25,9 +32,14 @@ foreach ($selected as $name) {
         || $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation')) {
         throw new LogicException("Unexpected operation for $name");
     }
-    foreach (DocumentValidator::validate($schema, $parsed) as $error) {
+    $errors = DocumentValidator::validate($schema, $parsed);
+    if ($errors !== [] && $usable) {
+        fwrite(STDERR, "Left out $name: ".$errors[0]->getMessage()."\n");
+        continue;
+    }
+    foreach ($errors as $error) {
         throw new LogicException("$name: ".$error->getMessage());
     }
     $operations[Catalog::id($tool)] = $document;
 }
-echo json_encode(['version'=>1,'operations'=>$operations], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";
+echo json_encode(['version'=>1,'operations'=>(object)$operations], JSON_THROW_ON_ERROR | JSON_PRETTY_PRINT)."\n";
