@@ -1,0 +1,6 @@
+mutation SnoozeReminder($id: ID!, $occurrence: String!, $until: String!) {
+  snoozeAutomationReminder(id: $id, occurrence: $occurrence, until: $until) {
+    reminder { id title status occurrence date dueAt nextAlert snoozedUntil link revision source sourceRevision key definition }
+    userErrors { path code message }
+  }
+}

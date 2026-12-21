@@ -7,11 +7,70 @@ use App\Gateway;
 use App\ToolError;
 use App\Tools\ActivityStatistics;
 use App\Tools\GetSpending;
+use App\Tools\GetAgenda;
+use App\Tools\SetReminder;
+use App\Tools\CompleteReminder;
+use App\Tools\SnoozeReminder;
 use App\Tools\Search;
 use PHPUnit\Framework\TestCase;
 
 final class ReadToolsTest extends TestCase
 {
+
+    public function testAgendaValidatesLocalDateRangeAndReturnsPage(): void
+    {
+        $agenda = ['nodes' => [], 'totalCount' => 0, 'pageInfo' => ['endCursor' => null, 'hasNextPage' => false]];
+        $gateway = new FakeGateway(['automationAgenda' => $agenda]);
+        self::assertSame($agenda, (new GetAgenda('Europe/Budapest'))->run($gateway, ['from' => '2026-12-21', 'to' => '2026-12-28', 'first' => 20]));
+        self::assertSame('GetAgenda', $gateway->operation);
+        self::assertSame(['from' => '2026-12-21', 'to' => '2026-12-28', 'first' => 20, 'after' => null], $gateway->variables);
+    }
+
+    public function testAgendaRejectsBadZoneRangeAndDate(): void
+    {
+        $tool = new GetAgenda('Europe/Budapest');
+        foreach ([['from' => '2026-02-30', 'to' => '2026-03-01'], ['from' => '2026-03-02', 'to' => '2026-03-01'], ['from' => '2026-01-01', 'to' => '2027-01-03']] as $arguments) {
+            try { $tool->run(new FakeGateway([]), $arguments); self::fail('Bad range should be rejected.'); }
+            catch (ToolError $error) { self::assertSame('invalid_input', $error->kind); }
+        }
+        $this->expectException(\InvalidArgumentException::class);
+        new GetAgenda('Mars/Olympus');
+    }
+
+    public function testSetReminderUsesConfiguredZoneAndStableKey(): void
+    {
+        $reminder = ['id' => 'r1', 'title' => 'Dentist', 'occurrence' => 'o1'];
+        $gateway = new FakeGateway(['createAutomationReminder' => ['reminder' => $reminder, 'userErrors' => []]]);
+        self::assertSame(['reminder' => $reminder], (new SetReminder('Europe/Budapest'))->run($gateway, ['title' => ' Dentist ', 'date' => '2027-01-15', 'time' => '09:30', 'key' => 'dentist-appointment']));
+        self::assertSame('SetReminder', $gateway->operation);
+        self::assertSame(['definition' => ['title' => 'Dentist', 'date' => '2027-01-15', 'zone' => 'Europe/Budapest', 'time' => '09:30'], 'key' => 'dentist-appointment'], $gateway->variables);
+    }
+
+    public function testCompleteReminderRequiresCurrentOccurrenceAndMapsStaleToken(): void
+    {
+        $gateway = new FakeGateway(['doneAutomationReminder' => ['reminder' => null, 'userErrors' => [['code' => 'STALE_OCCURRENCE']]]]);
+        try {
+            (new CompleteReminder('Europe/Budapest'))->run($gateway, ['id' => 'r1', 'occurrence' => 'old']);
+            self::fail('Stale token should be refused.');
+        } catch (ToolError $error) {
+            self::assertSame('conflict', $error->kind);
+            self::assertStringContainsString('current occurrence token', $error->getMessage());
+        }
+        self::assertSame(['id' => 'r1', 'occurrence' => 'old'], $gateway->variables);
+    }
+
+    public function testSnoozeRequiresExplicitOffsetAndSendsNormalizedInstant(): void
+    {
+        $reminder = ['id' => 'r1', 'snoozedUntil' => '2027-03-15T10:00:00+00:00'];
+        $gateway = new FakeGateway(['snoozeAutomationReminder' => ['reminder' => $reminder, 'userErrors' => []]]);
+        self::assertSame(['reminder' => $reminder], (new SnoozeReminder('Europe/Budapest'))->run($gateway, ['id' => 'r1', 'occurrence' => 'o1', 'until' => '2027-03-15T10:00:00Z']));
+        self::assertSame(['id' => 'r1', 'occurrence' => 'o1', 'until' => '2027-03-15T10:00:00+00:00'], $gateway->variables);
+        try {
+            (new SnoozeReminder('Europe/Budapest'))->run(new FakeGateway([]), ['id' => 'r1', 'occurrence' => 'o1', 'until' => '2027-03-15T10:00:00']);
+            self::fail('Offset-free datetime should be rejected.');
+        } catch (ToolError $error) { self::assertSame('invalid_input', $error->kind); }
+    }
+
     public function testSearchReturnsRankedCardsAndPassesFilters(): void
     {
         $expected = ['nodes' => [['service' => 'files', 'documentId' => 'f-1']], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null], 'totalCount' => 1];
