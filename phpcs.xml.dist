@@ -4,7 +4,7 @@
     120-character line length (a warning, but phpcs still exits non-zero): wrap those by hand.
     Style rules only: checks that aren't about style belong in PHPStan.
 -->
-<ruleset name="turnout-skeleton">
+<ruleset name="admin-mcp">
     <file>behat.php</file>
     <file>config</file>
     <file>public</file>

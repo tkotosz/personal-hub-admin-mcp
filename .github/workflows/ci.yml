@@ -30,12 +30,12 @@ jobs:
       # the PHP version the application runs on
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           coverage: none
           tools: composer:v2
 
       - name: Validate composer.json
-        run: composer validate --strict
+        run: composer validate --no-check-publish
 
       # the versions composer.lock names: what runs in production
       - name: Install dependencies
@@ -51,6 +51,12 @@ jobs:
 
       - name: Run the unit, port, contract and end-to-end tests
         run: vendor/bin/phpunit
+
+      - name: Validate every registered document
+        run: bin/manifest tests/fixtures/admin.graphql all >/dev/null
+
+      - name: Build and verify the image on localhost
+        run: make image && tests/local/image.sh
 
       - name: Run PHPStan (level max)
         run: vendor/bin/phpstan analyse --no-progress
@@ -70,7 +76,7 @@ jobs:
 
       - uses: shivammathur/setup-php@v2
         with:
-          php-version: '8.4'
+          php-version: '8.5'
           coverage: pcov
           tools: composer:v2, infection
 

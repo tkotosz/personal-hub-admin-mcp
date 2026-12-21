@@ -1,0 +1,74 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Infrastructure;
+
+use App\Domain\Gateway;
+use App\Domain\Problem;
+use App\Domain\Reply;
+use SensitiveParameter;
+use Symfony\Contracts\HttpClient\Exception\ExceptionInterface;
+use Symfony\Contracts\HttpClient\HttpClientInterface;
+
+final readonly class RegisteredGateway implements Gateway
+{
+    public function __construct(
+        private HttpClientInterface $http,
+        private string $url,
+        #[SensitiveParameter] private string $secret,
+        private Correlation $correlation,
+        private Operations $operations,
+    ) {
+    }
+
+    public function configured(): bool
+    {
+        return strlen($this->secret) >= 32 && str_ends_with($this->url, '/internal/admin-mcp/graphql');
+    }
+
+    public function execute(string $operation, array $variables): Reply|Problem
+    {
+        $document = Operations::document($operation);
+        $id = 'sha256:' . hash('sha256', $document);
+        if (!$this->configured() || ($this->operations->documents()[$id] ?? null) !== $document) {
+            return new Problem('unavailable', 'Operation is not enabled.');
+        }
+        // Only a positively identified query may be retried.
+        $read = str_starts_with(ltrim($document), 'query ');
+        for ($attempt = 0; $attempt < ($read ? 2 : 1); ++$attempt) {
+            try {
+                $response = $this->http->request('POST', $this->url, [
+                    'auth_bearer' => $this->secret,
+                    'headers' => ['X-Correlation-Id' => $this->correlation->id],
+                    'json' => ['id' => $id, 'variables' => (object)$variables],
+                    'max_redirects' => 0, 'timeout' => 3, 'max_duration' => 4,
+                ]);
+                $status = $response->getStatusCode();
+                if (in_array($status, [502,503,504], true)) {
+                    continue;
+                }
+                if ($status !== 200) {
+                    break;
+                }
+                $payload = $response->toArray();
+                $data = $payload['data'] ?? null;
+                if (($payload['errors'] ?? []) !== [] || !is_array($data) || $data === []) {
+                    break;
+                }
+                foreach (array_keys($data) as $field) {
+                    if (!is_string($field)) {
+                        break 2;
+                    }
+                }
+                /** @var array<string,mixed> $data */
+                return new Reply($data);
+            } catch (ExceptionInterface) {
+                continue;
+            }
+        }
+        return $read
+            ? new Problem('unavailable', 'Hub could not complete this read. Try again later.')
+            : new Problem('uncertain', 'Check the target before retrying. The change may already be saved.');
+    }
+}

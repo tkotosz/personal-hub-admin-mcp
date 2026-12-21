@@ -23,7 +23,7 @@ use function Safe\unlink;
  * run, kept by the test container's `Traces` (tests/services.php) to replay in the viewer. A shared
  * context with no steps, only hooks: before the suite, the folder emptied, so it holds the examples
  * of the last run only; before each scenario, its title written in CurrentExample, the label of the
- * runs it gives (`Visit › Each visit is counted`). Without TURNOUT_EXAMPLES, nothing is kept and
+ * runs it gives (`Search › Repeated matches appear once`). Without TURNOUT_EXAMPLES, nothing is kept and
  * the label is never read.
  */
 final class ExampleContext implements Context
@@ -65,7 +65,7 @@ final class ExampleContext implements Context
     }
 
     /**
-     * `Visit › Each visit is counted`; for a row of a scenario outline, the outline's title and the
+     * `Search › Repeated matches appear once`; for a row of a scenario outline, the outline's title and the
      * row's values: `Visit › A name that is not 1 to 50 letters is refused (name: "r2d2")`.
      */
     private static function label(FeatureNode $feature, ScenarioInterface $scenario): string

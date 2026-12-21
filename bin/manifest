@@ -2,7 +2,7 @@
 <?php
 declare(strict_types=1);
 
-use App\Catalog;
+use App\Presentation\Http\Mcp\Catalog;
 use GraphQL\Language\Parser;
 use GraphQL\Utils\BuildSchema;
 use GraphQL\Validator\DocumentValidator;
@@ -13,7 +13,7 @@ if ($argc < 3) {
     exit(2);
 }
 $schema = BuildSchema::build(file_get_contents($argv[1]));
-$tools = Catalog::tools('UTC');
+$tools = Catalog::tools();
 $selected = $argv[2] === 'all' ? array_keys($tools) : array_slice($argv,2);
 $operations = [];
 foreach ($selected as $name) {

@@ -2,6 +2,9 @@
 /.env
 /var/
 /.phpunit.cache/
+/.infection*/
+/infection.log
+/.phpunit.cache/
 /node_modules/
 /.phpunit.result.cache
 __pycache__/

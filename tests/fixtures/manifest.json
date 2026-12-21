@@ -1,0 +1,7 @@
+{
+  "version": 1,
+  "operations": {
+    "sha256:062eb1a75f817cc54f54d630c482545a23b2a6beb7bf9059e28f2a13e1de7333": "query Search($query: String!, $services: [String!], $types: [String!], $first: Int = 20, $after: String) {\n  search(query: $query, services: $services, types: $types, first: $first, after: $after) {\n    nodes { service type documentId title titleParts { text match } snippet { text match } link date }\n    pageInfo { hasNextPage endCursor }\n    totalCount\n  }\n}\n",
+    "sha256:eca2a9b0a0524f5a543e76adf933990a50b81fb1053ee22f7056d2802529de9d": "mutation SetReminder($definition: JSON!, $key: String) {\n  createAutomationReminder(definition: $definition, key: $key) {\n    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source definition }\n    userErrors { path code message }\n  }\n}\n"
+  }
+}

@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
-use App\Presentation\Cli\Cli;
 use App\Presentation\Http\Api;
 use Behat\Config\Config;
 use PHPUnit\Framework\TestCase;
@@ -111,30 +110,12 @@ final class ConventionsTest extends TestCase
         self::assertSame([], $missing);
     }
 
-    public function testEveryCommandIsListedInCli(): void
-    {
-        $listed = new Cli()->commands();
-        $missing = [];
-        foreach (self::files('src/Presentation/Cli', 'Command.php') as $file) {
-            $command = self::classOf($file);
-            if (!in_array($command, $listed, true)) {
-                $missing[] = "{$file} is not a command yet: add " . self::shortName($command) . '::class to'
-                    . ' commands() in src/Presentation/Cli/Cli.php';
-            }
-        }
-
-        self::assertSame([], $missing);
-    }
 
     public function testEveryEndpointHasAPortTest(): void
     {
         self::assertSame([], self::withoutPortTest('src/Presentation/Http', 'Endpoint.php', 'tests/Ports/Http'));
     }
 
-    public function testEveryCommandHasAPortTest(): void
-    {
-        self::assertSame([], self::withoutPortTest('src/Presentation/Cli', 'Command.php', 'tests/Ports/Cli'));
-    }
 
     /**
      * An interface the application tests fake (tests/services.php swaps in an adapter of

@@ -25,7 +25,7 @@ final class TestContainer
     }
 
     /** @return array<string, string|object|null> tests/services.php's definitions */
-    private static function services(): array
+    public static function services(): array
     {
         /** @var array<string, string|object|null> */
         return require __DIR__ . '/services.php';

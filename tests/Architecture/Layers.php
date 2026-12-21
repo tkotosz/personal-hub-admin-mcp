@@ -4,10 +4,16 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use DateTimeImmutable;
+use DateTimeZone;
+use InvalidArgumentException;
 use PHPat\Selector\Selector;
 use PHPat\Test\Builder\Rule;
 use PHPat\Test\PHPat;
+use Psr\Clock\ClockInterface;
 use RuntimeException;
+use SensitiveParameter;
+use Throwable;
 use Turnout\Pipeline\DomainError;
 
 /**
@@ -45,9 +51,9 @@ final class Layers
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('App\Application'),
                 Selector::inNamespace("Safe"),
-                Selector::classname(\DateTimeImmutable::class),
-                Selector::classname(\DateTimeZone::class),
-                Selector::classname(\Psr\Clock\ClockInterface::class),
+                Selector::classname(DateTimeImmutable::class),
+                Selector::classname(DateTimeZone::class),
+                Selector::classname(ClockInterface::class),
                 Selector::inNamespace('Turnout\Pipeline'),
                 Selector::inNamespace('Tkotosz\NoThrow'),
                 // a read model's store can be down, as the domain's
@@ -65,7 +71,11 @@ final class Layers
             ->classes(
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('App\Infrastructure'),
-                // the read models they implement, each listed
+                Selector::inNamespace("Firebase\JWT"),
+                Selector::inNamespace("Symfony\Contracts\HttpClient"),
+                Selector::classname(InvalidArgumentException::class),
+                Selector::classname(SensitiveParameter::class),
+                Selector::classname(Throwable::class),
                 Selector::inNamespace('Safe'),
                 Selector::classname(RuntimeException::class),
             )

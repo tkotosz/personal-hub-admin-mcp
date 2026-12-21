@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use App\Infrastructure\InMemoryGateway;
 use App\Tests\Application\ExampleContext;
 use App\Tests\TestContainer;
 use Closure;
@@ -33,6 +34,7 @@ final class TestKinds
             ->dependOn()
             ->classes(
                 Selector::inNamespace('App\Domain'),
+                Selector::classname(InMemoryGateway::class),
                 Selector::inNamespace('App\Application'),
                 // the contexts, the state they share, and helpers; services come as typed parameters
                 Selector::AllOf(

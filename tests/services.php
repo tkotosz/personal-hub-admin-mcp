@@ -3,8 +3,12 @@
 declare(strict_types=1);
 
 use App\Domain\Gateway;
+use App\Infrastructure\Auth\Guard;
 use App\Infrastructure\InMemoryGateway;
+use App\Infrastructure\Operations;
+use App\Presentation\Http\Mcp\Login;
 use App\Tests\Application\CurrentExample;
+use Symfony\Component\HttpClient\MockHttpClient;
 use Tkotosz\Container\Container;
 use Turnout\Trace\Keep;
 use Turnout\Trace\Traces;
@@ -23,11 +27,21 @@ $folder = match ($examples) {
 };
 
 return [
+    DateTimeZone::class => new DateTimeZone("Europe/Budapest"),
+    Login::class => new Login(
+        static fn(): Guard => new Guard(
+            "https://issuer.example.test",
+            "https://admin.example.test/mcp",
+            "owner@example.test",
+            new MockHttpClient(),
+        ),
+    ),
+    Operations::class => new Operations(__DIR__ . "/fixtures/manifest.json"),
     Gateway::class => InMemoryGateway::class,
 
     // no runs kept, unless TURNOUT_EXAMPLES asks for the example runs: every run of a use case
     // the scenarios run, with its values (test data), labeled with the scenario running
-    // (`Visit › Each visit is counted`: ExampleContext writes it in CurrentExample). The folder is
+    // (`Search › Repeated matches appear once`: ExampleContext writes it in CurrentExample). The folder is
     // emptied before the suite, so `most` only has to be more than one suite's runs
     Traces::class => $folder === null ? null : static fn (Container $c): Traces => new Traces(
         $folder,

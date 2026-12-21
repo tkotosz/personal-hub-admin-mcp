@@ -2,10 +2,16 @@
 
 declare(strict_types=1);
 
+use App\Tests\Application\ActivityStatisticsContext;
+use App\Tests\Application\CompleteReminderContext;
 use App\Tests\Application\ExampleContext;
-use App\Tests\Application\VisitContext;
-use App\Tests\Application\VisitsContext;
-use App\Tests\Application\VisitsOfContext;
+use App\Tests\Application\GetAgendaContext;
+use App\Tests\Application\GetContextContext;
+use App\Tests\Application\GetSpendingContext;
+use App\Tests\Application\RememberContext;
+use App\Tests\Application\SearchContext;
+use App\Tests\Application\SetReminderContext;
+use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -24,9 +30,15 @@ return new Config()->withProfile(
             'autowire' => true,
         ])->withContexts(
             ExampleContext::class,
-            VisitsContext::class,
-            VisitContext::class,
-            VisitsOfContext::class,
+            SearchContext::class,
+            ActivityStatisticsContext::class,
+            GetSpendingContext::class,
+            GetAgendaContext::class,
+            SetReminderContext::class,
+            CompleteReminderContext::class,
+            SnoozeReminderContext::class,
+            GetContextContext::class,
+            RememberContext::class,
         ),
     ),
 );

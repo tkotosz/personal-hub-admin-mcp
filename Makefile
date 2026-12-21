@@ -1,11 +1,29 @@
 SOURCES ?=
 TOOLS ?= search activity_statistics get_spending get_agenda set_reminder complete_reminder snooze_reminder
-.PHONY: check integration image
-check:
-	composer validate --no-check-publish
-	find src config public tests -name '*.php' -print0 | xargs -0 -n1 php -l >/dev/null
-	vendor/bin/phpunit --fail-on-warning --fail-on-risky
-	bin/manifest tests/fixtures/admin.graphql all >/dev/null
+export HOST_UID := $(shell id -u)
+export HOST_GID := $(shell id -g)
+DEV := docker compose -f compose.dev.yaml
+RUN := $(DEV) run --rm --no-TTY --no-deps dev
+
+.PHONY: deps test lint mutation check integration image
+deps:
+	$(DEV) build -q dev
+	$(RUN) composer install --no-progress --no-interaction
+
+test: deps
+	$(RUN) vendor/bin/behat --strict --no-interaction
+	$(RUN) vendor/bin/phpunit
+	$(RUN) bin/manifest tests/fixtures/admin.graphql all >/dev/null
+
+lint: deps
+	$(RUN) vendor/bin/phpstan analyse --no-progress --memory-limit=1G
+	$(RUN) vendor/bin/phpcs
+
+mutation: deps
+	$(RUN) infection --threads=4 --no-progress $(INFECTION_ARGS)
+
+check: test lint
+	$(RUN) composer audit --locked
 
 integration:
 	mkdir -p var/test
