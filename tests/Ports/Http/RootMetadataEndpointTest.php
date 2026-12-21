@@ -22,7 +22,12 @@ final class RootMetadataEndpointTest extends TestCase
         $result = $pipelines->run(RootMetadataEndpoint::class, $request);
         self::assertInstanceOf(ResponseInterface::class, $result);
         self::assertSame(200, $result->getStatusCode());
-        self::assertSame(['https://issuer.example.test'], Responses::json($result)['authorization_servers']);
-        self::assertInstanceOf(NotAccepted::class, $pipelines->run(RootMetadataEndpoint::class, Requests::get('/other')));
+        $data = Responses::json($result);
+        self::assertIsArray($data);
+        self::assertSame(['https://issuer.example.test'], $data['authorization_servers']);
+        self::assertInstanceOf(
+            NotAccepted::class,
+            $pipelines->run(RootMetadataEndpoint::class, Requests::get('/other'))
+        );
     }
 }

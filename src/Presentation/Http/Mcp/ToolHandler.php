@@ -16,7 +16,7 @@ use App\Application\SnoozeReminder\SnoozeReminder;
 use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
-use App\Infrastructure\Metrics;
+use Closure;
 use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\ClientGateway;
@@ -24,13 +24,13 @@ use Mcp\Server\Handler\ToolHandlerInterface;
 use Throwable;
 use Turnout\Pipelines;
 
-use function Safe\error_log;
 use function Safe\hrtime;
 use function Safe\json_encode;
 
 final readonly class ToolHandler implements ToolHandlerInterface
 {
-    public function __construct(private Tool $tool, private Pipelines $pipelines, private string $correlation)
+    /** @param Closure(string,string,float):void $observe */
+    public function __construct(private Tool $tool, private Pipelines $pipelines, private Closure $observe)
     {
     }
 
@@ -54,9 +54,7 @@ final readonly class ToolHandler implements ToolHandlerInterface
             return $this->failure($outcome);
         } finally {
             $ms = (hrtime(true) - $start) / 1000000;
-            Metrics::observe($this->tool->name(), $outcome, $ms);
-            error_log(json_encode(['correlation' => $this->correlation, 'tool' => $this->tool->name(),
-                'outcome' => $outcome, 'duration_ms' => $ms]));
+            ($this->observe)($this->tool->name(), $outcome, $ms);
         }
     }
 
@@ -77,8 +75,8 @@ final readonly class ToolHandler implements ToolHandlerInterface
             'CompleteReminder' => $this->pipelines->run(CompleteReminder::class, $input),
             'SnoozeReminder' => $this->pipelines->run(SnoozeReminder::class, $input),
             'GetContext' => $this->pipelines->run(GetContext::class, $input),
-            default => new Problem('unavailable', 'Unknown operation.'),
             'Remember' => $this->pipelines->run(Remember::class, $input),
+            default => new Problem('unavailable', 'Unknown operation.'),
         };
     }
 }

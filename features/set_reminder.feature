@@ -8,4 +8,4 @@ Feature: Set reminder
 
   Scenario: A reused key with different values is a conflict
     When the owner retries a reminder key with changed details
-    Then the reminder request is refused as a conflict
+    Then the reused reminder key is refused as a conflict

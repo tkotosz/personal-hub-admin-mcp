@@ -47,7 +47,10 @@ final class GatewayTest extends TestCase
     #[DataProvider('gateways')]
     public function testReadAndUncertainWrite(Gateway $gateway): void
     {
-        self::assertEquals(new Reply(['search' => ['totalCount' => 3]]), $gateway->execute('Search', ['query' => 'bike']));
+        self::assertEquals(
+            new Reply(['search' => ['totalCount' => 3]]),
+            $gateway->execute('Search', ['query' => 'bike'])
+        );
         $problem = $gateway->execute('SetReminder', []);
         self::assertInstanceOf(Problem::class, $problem);
         self::assertSame('uncertain', $problem->kind);

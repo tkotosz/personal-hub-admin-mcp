@@ -96,7 +96,7 @@ final class GetSpendingContext implements Context
         Assert::isInstanceOf($this->lastResult->value, Problem::class);
         Assert::eq($this->lastResult->value->kind, 'invalid_input');
     }
-    #[Then('spending is unavailable')]
+    #[Then('the spending report is unavailable')]
     public function unavailableResult(): void
     {
         Assert::isInstanceOf($this->lastResult->value, Problem::class);

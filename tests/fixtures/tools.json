@@ -1,0 +1,966 @@
+{
+    "search": [
+        "Find matching records across Hub services. Use filters to narrow results and page with the returned cursor.",
+        {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "services": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "types": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50
+                },
+                "after": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "query"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "service": {
+                                "type": "string"
+                            },
+                            "type": {
+                                "type": "string"
+                            },
+                            "documentId": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "titleParts": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "text": {
+                                            "type": "string"
+                                        },
+                                        "match": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "text",
+                                        "match"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "snippet": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "text": {
+                                            "type": "string"
+                                        },
+                                        "match": {
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "required": [
+                                        "text",
+                                        "match"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            },
+                            "link": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "date": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "format": "date-time"
+                            }
+                        },
+                        "required": [
+                            "service",
+                            "type",
+                            "documentId",
+                            "title",
+                            "titleParts",
+                            "snippet",
+                            "link",
+                            "date"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "pageInfo": {
+                    "type": "object",
+                    "properties": {
+                        "hasNextPage": {
+                            "type": "boolean"
+                        },
+                        "endCursor": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "hasNextPage",
+                        "endCursor"
+                    ],
+                    "additionalProperties": false
+                },
+                "totalCount": {
+                    "type": "integer"
+                }
+            },
+            "required": [
+                "nodes",
+                "pageInfo",
+                "totalCount"
+            ]
+        },
+        "Search",
+        true
+    ],
+    "activity_statistics": [
+        "Get activity totals grouped by period or sport; distances and climbing are meters, durations are seconds, and periods use UTC.",
+        {
+            "type": "object",
+            "properties": {
+                "groupBy": {
+                    "type": "string",
+                    "enum": [
+                        "YEAR",
+                        "MONTH",
+                        "WEEK",
+                        "SPORT",
+                        "ALL"
+                    ]
+                },
+                "from": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "to": {
+                    "type": "string",
+                    "format": "date-time"
+                },
+                "sport": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "groupBy"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "filters": {
+                    "type": "object",
+                    "properties": {
+                        "groupBy": {
+                            "type": "string",
+                            "enum": [
+                                "YEAR",
+                                "MONTH",
+                                "WEEK",
+                                "SPORT",
+                                "ALL"
+                            ]
+                        },
+                        "from": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        },
+                        "to": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date-time"
+                        },
+                        "sport": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "groupBy",
+                        "from",
+                        "to",
+                        "sport"
+                    ],
+                    "additionalProperties": false
+                },
+                "units": {
+                    "type": "object",
+                    "properties": {
+                        "distance": {
+                            "const": "meters"
+                        },
+                        "duration": {
+                            "const": "seconds"
+                        },
+                        "elevationGain": {
+                            "const": "meters"
+                        },
+                        "periodTimeZone": {
+                            "const": "UTC"
+                        }
+                    },
+                    "required": [
+                        "distance",
+                        "duration",
+                        "elevationGain",
+                        "periodTimeZone"
+                    ],
+                    "additionalProperties": false
+                },
+                "activityTotals": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "key": {
+                                "type": "string"
+                            },
+                            "count": {
+                                "type": "integer"
+                            },
+                            "distanceMeters": {
+                                "type": "number"
+                            },
+                            "durationSeconds": {
+                                "type": "integer"
+                            },
+                            "elevationGainMeters": {
+                                "type": "number"
+                            }
+                        },
+                        "required": [
+                            "key",
+                            "count",
+                            "distanceMeters",
+                            "durationSeconds",
+                            "elevationGainMeters"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "filters",
+                "units",
+                "activityTotals"
+            ],
+            "additionalProperties": false
+        },
+        "ActivityStatistics",
+        true
+    ],
+    "get_spending": [
+        "Summarize item prices less refunds, grouped by category or year. Totals remain separate by currency; shipping is excluded.",
+        {
+            "type": "object",
+            "properties": {
+                "groupBy": {
+                    "type": "string",
+                    "enum": [
+                        "CATEGORY",
+                        "YEAR"
+                    ]
+                },
+                "from": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "to": {
+                    "type": "string",
+                    "format": "date"
+                }
+            },
+            "required": [
+                "groupBy"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "filters": {
+                    "type": "object",
+                    "properties": {
+                        "groupBy": {
+                            "type": "string",
+                            "enum": [
+                                "CATEGORY",
+                                "YEAR"
+                            ]
+                        },
+                        "from": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        },
+                        "to": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "format": "date"
+                        }
+                    },
+                    "required": [
+                        "groupBy",
+                        "from",
+                        "to"
+                    ],
+                    "additionalProperties": false
+                },
+                "currencyPolicy": {
+                    "const": "separate; no conversion; item prices less refunds; shipping excluded"
+                },
+                "itemSpending": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "category": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "required": [
+                                            "name"
+                                        ],
+                                        "additionalProperties": false
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "year": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "itemCount": {
+                                "type": "integer"
+                            },
+                            "totals": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": "string"
+                                        },
+                                        "currency": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ],
+                                    "additionalProperties": false
+                                }
+                            }
+                        },
+                        "required": [
+                            "category",
+                            "year",
+                            "itemCount",
+                            "totals"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "filters",
+                "currencyPolicy",
+                "itemSpending"
+            ],
+            "additionalProperties": false
+        },
+        "GetSpending",
+        true
+    ],
+    "get_agenda": [
+        "List reminders due in local dates, including open overdue items. Use the owner’s local date range.",
+        {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "to": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100
+                },
+                "after": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "from",
+                "to"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string"
+                },
+                "to": {
+                    "type": "string"
+                },
+                "zone": {
+                    "type": "string"
+                },
+                "nodes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "status": {
+                                "type": "string"
+                            },
+                            "occurrence": {
+                                "type": "string"
+                            },
+                            "date": {
+                                "type": "string"
+                            },
+                            "dueAt": {
+                                "type": "string"
+                            },
+                            "source": {
+                                "type": "string"
+                            },
+                            "revision": {
+                                "type": "integer"
+                            },
+                            "snoozedUntil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "nextAlert": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "overdue": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "title",
+                            "status",
+                            "occurrence",
+                            "date",
+                            "dueAt",
+                            "source",
+                            "revision",
+                            "snoozedUntil",
+                            "nextAlert",
+                            "overdue"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "pageInfo": {
+                    "type": "object",
+                    "properties": {
+                        "hasNextPage": {
+                            "type": "boolean"
+                        },
+                        "endCursor": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "hasNextPage",
+                        "endCursor"
+                    ]
+                }
+            },
+            "required": [
+                "from",
+                "to",
+                "zone",
+                "nodes",
+                "totalCount",
+                "pageInfo"
+            ]
+        },
+        "GetAgenda",
+        true
+    ],
+    "set_reminder": [
+        "Create a reminder for a local date and time in the configured owner time zone. Reuse key to make a retry safe.",
+        {
+            "type": "object",
+            "properties": {
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "date": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "time": {
+                    "type": "string",
+                    "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "at",
+                        "event",
+                        "deadline"
+                    ]
+                },
+                "repeat": {
+                    "type": "string",
+                    "description": "Cron day, month and weekday, for example * * 1-5"
+                },
+                "context": {
+                    "type": "string",
+                    "description": "Optional explicit subject reference"
+                },
+                "sticky": {
+                    "type": "boolean"
+                },
+                "key": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            },
+            "required": [
+                "title",
+                "date",
+                "key"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "reminder": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "title": {
+                            "type": "string"
+                        },
+                        "status": {
+                            "type": "string"
+                        },
+                        "occurrence": {
+                            "type": "string"
+                        },
+                        "date": {
+                            "type": "string"
+                        },
+                        "dueAt": {
+                            "type": "string"
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "integer"
+                        },
+                        "snoozedUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "nextAlert": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "title",
+                        "status",
+                        "occurrence",
+                        "date",
+                        "dueAt",
+                        "source",
+                        "revision",
+                        "snoozedUntil",
+                        "nextAlert"
+                    ]
+                }
+            },
+            "required": [
+                "reminder"
+            ]
+        },
+        "SetReminder",
+        false
+    ],
+    "complete_reminder": [
+        "Complete only the current reminder occurrence. Read the reminder first and pass its latest occurrence token.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "occurrence": {
+                    "type": "string",
+                    "minLength": 1
+                }
+            },
+            "required": [
+                "id",
+                "occurrence"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "reminder": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "title": {
+                            "type": "string"
+                        },
+                        "status": {
+                            "type": "string"
+                        },
+                        "occurrence": {
+                            "type": "string"
+                        },
+                        "date": {
+                            "type": "string"
+                        },
+                        "dueAt": {
+                            "type": "string"
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "integer"
+                        },
+                        "snoozedUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "nextAlert": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "title",
+                        "status",
+                        "occurrence",
+                        "date",
+                        "dueAt",
+                        "source",
+                        "revision",
+                        "snoozedUntil",
+                        "nextAlert"
+                    ]
+                }
+            },
+            "required": [
+                "reminder"
+            ]
+        },
+        "CompleteReminder",
+        false
+    ],
+    "snooze_reminder": [
+        "Snooze the current reminder occurrence to an ISO 8601 instant with an explicit offset. Read the reminder first.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "occurrence": {
+                    "type": "string",
+                    "minLength": 1
+                },
+                "until": {
+                    "type": "string",
+                    "format": "date-time"
+                }
+            },
+            "required": [
+                "id",
+                "occurrence",
+                "until"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "reminder": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "title": {
+                            "type": "string"
+                        },
+                        "status": {
+                            "type": "string"
+                        },
+                        "occurrence": {
+                            "type": "string"
+                        },
+                        "date": {
+                            "type": "string"
+                        },
+                        "dueAt": {
+                            "type": "string"
+                        },
+                        "source": {
+                            "type": "string"
+                        },
+                        "revision": {
+                            "type": "integer"
+                        },
+                        "snoozedUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "nextAlert": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "title",
+                        "status",
+                        "occurrence",
+                        "date",
+                        "dueAt",
+                        "source",
+                        "revision",
+                        "snoozedUntil",
+                        "nextAlert"
+                    ]
+                }
+            },
+            "required": [
+                "reminder"
+            ]
+        },
+        "SnoozeReminder",
+        false
+    ],
+    "get_context": [
+        "Read a summary of one known owner Brain memory and its recorded place, when available. Use search to resolve an ambiguous name before requesting context.",
+        {
+            "type": "object",
+            "properties": {
+                "memoryId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                }
+            },
+            "required": [
+                "memoryId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "memoryId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "kind": {
+                    "type": "string"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "happenedFrom": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "happenedTo": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "happenedIn": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "properties": {
+                        "memoryId": {
+                            "type": "string",
+                            "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "kind": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "memoryId",
+                        "kind"
+                    ]
+                }
+            },
+            "required": [
+                "memoryId",
+                "kind",
+                "title",
+                "happenedFrom",
+                "happenedTo",
+                "happenedIn"
+            ]
+        },
+        "GetContext",
+        true
+    ],
+    "remember": [
+        "Save a note on a known owner Brain memory when the owner explicitly asks to remember it. Supply the selected memory ID and the intended note text.",
+        {
+            "type": "object",
+            "properties": {
+                "memoryId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 4000
+                }
+            },
+            "required": [
+                "memoryId",
+                "text"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "memoryId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "actionId": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "memoryId",
+                "actionId"
+            ]
+        },
+        "Remember",
+        false
+    ]
+}

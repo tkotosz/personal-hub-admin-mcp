@@ -8,5 +8,6 @@ services:
     environment:
       APP_ENV: test
       HOME: /tmp
+      COMPOSER_HOME: /tmp/dev-composer
     volumes:
       - .:/app

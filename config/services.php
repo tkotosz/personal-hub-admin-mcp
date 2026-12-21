@@ -27,7 +27,9 @@ return [
     HttpClientInterface::class => static fn(): HttpClientInterface =>
         HttpClient::create(['timeout' => 2, 'max_duration' => 3, 'max_redirects' => 0]),
     Operations::class => static fn(Container $c): Operations =>
-        new Operations($c->get(Environment::class)->variable('MCP_MANIFEST') ?: dirname(__DIR__) . '/var/manifest.json'),
+        new Operations(
+            $c->get(Environment::class)->variable('MCP_MANIFEST') ?: dirname(__DIR__) . '/var/manifest.json'
+        ),
     Gateway::class => RegisteredGateway::class,
     RegisteredGateway::class => static function (Container $c): RegisteredGateway {
         $env = $c->get(Environment::class);

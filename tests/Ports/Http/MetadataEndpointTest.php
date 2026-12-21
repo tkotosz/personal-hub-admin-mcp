@@ -22,7 +22,9 @@ final class MetadataEndpointTest extends TestCase
         $result = $pipelines->run(MetadataEndpoint::class, $request);
         self::assertInstanceOf(ResponseInterface::class, $result);
         self::assertSame(200, $result->getStatusCode());
-        self::assertSame('https://admin.example.test/mcp', Responses::json($result)['resource']);
+        $data = Responses::json($result);
+        self::assertIsArray($data);
+        self::assertSame('https://admin.example.test/mcp', $data['resource']);
         self::assertInstanceOf(NotAccepted::class, $pipelines->run(MetadataEndpoint::class, Requests::get('/other')));
     }
 }

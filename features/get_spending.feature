@@ -25,4 +25,4 @@ Feature: Get spending
   Scenario: Spending outage is surfaced
     Given spending is unavailable
     When the owner asks for yearly spending
-    Then spending is unavailable
+    Then the spending report is unavailable

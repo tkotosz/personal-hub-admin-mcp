@@ -6,6 +6,7 @@ namespace App\Presentation\Http\Mcp;
 
 use App\Infrastructure\Auth\AuthenticationFailed;
 use App\Infrastructure\Correlation;
+use App\Infrastructure\Metrics;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Server;
@@ -18,6 +19,7 @@ use Turnout\Http\Routing\Matched;
 use Turnout\Pipelines;
 
 use function Safe\error_log;
+use function Safe\json_encode;
 
 final readonly class ServeMcp
 {
@@ -64,7 +66,7 @@ final readonly class ServeMcp
                         openWorldHint: false,
                     ),
                     outputSchema: $tool->outputSchema(),
-                ), new ToolHandler($tool, $this->pipelines, $this->correlation->id));
+                ), new ToolHandler($tool, $this->pipelines, $this->observe(...)));
             }
             $factory = new Psr17Factory();
             $response = $builder->build()->run(new StreamableHttpTransport($request, $factory, $factory));
@@ -74,5 +76,12 @@ final readonly class ServeMcp
             error_log('MCP request ' . $this->correlation->id . ' failed: ' . $e::class);
             return new Response(503);
         }
+    }
+
+    private function observe(string $tool, string $outcome, float $ms): void
+    {
+        Metrics::observe($tool, $outcome, $ms);
+        error_log(json_encode(['correlation' => $this->correlation->id, 'tool' => $tool,
+            'outcome' => $outcome, 'duration_ms' => $ms]));
     }
 }

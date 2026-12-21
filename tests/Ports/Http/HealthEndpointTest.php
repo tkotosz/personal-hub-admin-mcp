@@ -11,7 +11,6 @@ use Psr\Http\Message\ResponseInterface;
 use Turnout\Pipeline\NotAccepted;
 use Turnout\Pipelines;
 use Turnout\Testing\Requests;
-use Turnout\Testing\Responses;
 
 final class HealthEndpointTest extends TestCase
 {
