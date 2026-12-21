@@ -1,0 +1,9 @@
+query DryRunProposal($input: ProposeBrainMemoryInput!) {
+  brainDryRunProposal(input: $input) {
+    dryRun {
+      outcome reasons memoryId
+      choices { index outcome memoryId reasons }
+    }
+    userErrors { path code message }
+  }
+}

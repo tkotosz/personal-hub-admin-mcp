@@ -1,0 +1,49 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\CreateMemory\Component;
+
+use App\Application\CreateMemory\Data\NewMemory;
+use App\Application\Shared\MemoryFields;
+use App\Domain\Input;
+use App\Domain\Problem;
+
+final readonly class PrepareMemory
+{
+    public function __invoke(Input $input): NewMemory|Problem
+    {
+        $data = $input->data;
+        $kind = $data['kind'] ?? null;
+        $mind = $data['mind'] ?? 'OWNER';
+        if (!is_string($kind) || !in_array($kind, MemoryFields::KINDS, true)) {
+            return new Problem('invalid_input', 'kind must be one of ' . implode(', ', MemoryFields::KINDS) . '.');
+        }
+        if (!in_array($mind, ['OWNER', 'CLAUDE'], true)) {
+            return new Problem('invalid_input', 'mind must be OWNER or CLAUDE.');
+        }
+        $fields = [
+            'title' => MemoryFields::text($data['title'] ?? null, 'title', MemoryFields::MAX_TITLE),
+            'origin' => MemoryFields::text($data['origin'] ?? null, 'origin', MemoryFields::MAX_ORIGIN),
+        ];
+        foreach (['happenedFrom', 'happenedTo'] as $name) {
+            if (isset($data[$name])) {
+                $fields[$name] = MemoryFields::moment($data[$name], $name);
+            }
+        }
+        if (isset($data['properties'])) {
+            $fields['properties'] = MemoryFields::properties($data['properties']);
+        }
+        $aliases = MemoryFields::aliases($data['aliases'] ?? [], 'aliases');
+        $links = MemoryFields::links($data['linkTo'] ?? [], 'linkTo');
+        foreach ([...$fields, $aliases, $links] as $checked) {
+            if ($checked instanceof Problem) {
+                return $checked;
+            }
+        }
+        /** @var list<string> $aliases */
+        /** @var list<array{memoryId: string, type: string}> $links */
+
+        return new NewMemory(['mind' => $mind, 'kind' => $kind] + $fields, $aliases, $links);
+    }
+}

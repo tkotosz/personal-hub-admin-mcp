@@ -1,0 +1,5 @@
+query FilterRules($service: String) {
+  brainFilterRules(service: $service) {
+    id service kind sender subject keep reason madeBy madeAt
+  }
+}

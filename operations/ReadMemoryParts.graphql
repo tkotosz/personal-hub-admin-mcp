@@ -1,0 +1,8 @@
+query ReadMemoryParts($id: ID!) {
+  brainMemory(id: $id) {
+    id
+    deletedAt
+    aliases { id name }
+    links { id type outgoing other { id } }
+  }
+}

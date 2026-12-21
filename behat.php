@@ -3,15 +3,24 @@
 declare(strict_types=1);
 
 use App\Tests\Application\ActivityStatisticsContext;
+use App\Tests\Application\AddFilterRuleContext;
+use App\Tests\Application\AnswerReviewContext;
+use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\CompleteReminderContext;
+use App\Tests\Application\CreateMemoryContext;
+use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
+use App\Tests\Application\FilterRulesContext;
 use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetContextContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\RememberContext;
+use App\Tests\Application\RemoveFilterRuleContext;
+use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\SnoozeReminderContext;
+use App\Tests\Application\UndoMemoryChangeContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -39,6 +48,15 @@ return new Config()->withProfile(
             SnoozeReminderContext::class,
             GetContextContext::class,
             RememberContext::class,
+            CreateMemoryContext::class,
+            ChangeMemoryContext::class,
+            UndoMemoryChangeContext::class,
+            ReviewPileContext::class,
+            AnswerReviewContext::class,
+            FilterRulesContext::class,
+            AddFilterRuleContext::class,
+            RemoveFilterRuleContext::class,
+            DryRunProposalContext::class,
         ),
     ),
 );

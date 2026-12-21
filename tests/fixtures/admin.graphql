@@ -68,6 +68,8 @@ type BrainMemory {
   happenedTo: DateTime
   deletedAt: DateTime
   happenedIn: BrainMemorySummary
+  aliases: [BrainAlias!]!
+  links: [BrainLink!]!
 }
 
 input AddBrainNoteInput {
@@ -85,3 +87,137 @@ type BrainMemoryPayload {
 
 extend type Query { brainMemory(id: ID!): BrainMemory }
 extend type Mutation { addBrainNote(input: AddBrainNoteInput!): BrainMemoryPayload! }
+
+# The brain's memory changes, as personal-hub-brain's schema/admin.graphql has them.
+enum BrainMaker { OWNER CLAUDE AUTOMATIONS SYSTEM }
+enum BrainLinkType { RELATED PART_OF REPLACED_BY CAME_FROM ABOUT MERGED_INTO WITH }
+enum BrainLinkStatus { CONFIRMED PROPOSED }
+type BrainAlias { id: ID!, name: String!, madeBy: BrainMaker! }
+type BrainLink { id: ID!, type: BrainLinkType!, status: BrainLinkStatus!, outgoing: Boolean!, other: BrainMemorySummary!, madeBy: BrainMaker!, madeAt: DateTime! }
+type BrainAction { id: ID!, madeBy: BrainMaker!, reason: String!, context: String, at: DateTime!, undoes: ID, undoneBy: ID, changedRows: Int! }
+type BrainUndoPayload { actionId: ID, undone: BrainAction, userErrors: [UserError!]! }
+
+input CreateBrainMemoryInput {
+  mind: BrainMind = OWNER
+  kind: BrainKind!
+  title: String!
+  origin: String!
+  originMemoryId: ID
+  evidence: String
+  why: String
+  appliesWhen: String
+  happenedFrom: String
+  happenedTo: String
+  happenedInId: ID
+  happenedShape: JSON
+  recordedInId: ID
+  recordedShape: JSON
+  properties: JSON
+  context: String
+  reason: String
+}
+input ChangeBrainMemoryInput {
+  memoryId: ID!
+  title: String
+  why: String
+  appliesWhen: String
+  origin: String
+  originMemoryId: ID
+  evidence: String
+  happenedFrom: String
+  happenedTo: String
+  happenedInId: ID
+  happenedShape: JSON
+  recordedInId: ID
+  recordedShape: JSON
+  properties: JSON
+  context: String
+  reason: String
+}
+input AddBrainAliasInput { memoryId: ID!, alias: String!, context: String, reason: String }
+input RemoveBrainAliasInput { aliasId: ID!, context: String, reason: String }
+input LinkBrainMemoriesInput { fromId: ID!, toId: ID!, type: BrainLinkType!, status: BrainLinkStatus = CONFIRMED, context: String, reason: String }
+input UnlinkBrainMemoriesInput { linkId: ID!, context: String, reason: String }
+input UndoBrainActionInput { actionId: ID!, context: String, reason: String }
+
+extend type Mutation {
+  createBrainMemory(input: CreateBrainMemoryInput!): BrainMemoryPayload!
+  changeBrainMemory(input: ChangeBrainMemoryInput!): BrainMemoryPayload!
+  addBrainAlias(input: AddBrainAliasInput!): BrainMemoryPayload!
+  removeBrainAlias(input: RemoveBrainAliasInput!): BrainMemoryPayload!
+  linkBrainMemories(input: LinkBrainMemoriesInput!): BrainMemoryPayload!
+  unlinkBrainMemories(input: UnlinkBrainMemoriesInput!): BrainMemoryPayload!
+  undoBrainAction(input: UndoBrainActionInput!): BrainUndoPayload!
+}
+
+# The brain's intake (review pile, filter rules, dry run), as plans/brain-m2-schema.graphql has it.
+# These types are a copy of that contract, which the brain is building: replace them with the
+# composed schema's when it has them.
+enum BrainProposalChange { OBSERVED DELETED }
+enum BrainProposalStatus { WAITING DECIDED HELD FAILED }
+enum BrainProposalOutcome { UPDATE MARK_GONE KEEP FORGET HOLD }
+enum BrainRememberBy { SENDER DOMAIN }
+input BrainProposalSourceInput { service: String!, recordId: String! }
+input ProposeBrainMemoryInput {
+  proposalId: String!
+  source: BrainProposalSourceInput!
+  change: BrainProposalChange!
+  kind: BrainKind!
+  title: String
+  happenedFrom: String
+  happenedTo: String
+  happenedShape: JSON
+  properties: JSON
+  smallCopy: JSON
+  aliases: [String!]
+  evidence: String
+}
+type BrainProposalChoice { index: Int!, outcome: BrainProposalOutcome!, memoryId: ID, reasons: [String!]! }
+type BrainProposal {
+  proposalId: String!
+  address: String!
+  service: String!
+  recordId: String!
+  change: BrainProposalChange!
+  kind: BrainKind!
+  title: String!
+  sender: String
+  status: BrainProposalStatus!
+  outcome: BrainProposalOutcome
+  reasons: [String!]!
+  memoryId: ID
+  choices: [BrainProposalChoice!]!
+  arrivedAt: DateTime!
+  decidedAt: DateTime
+  error: String
+}
+type BrainProposalConnection { nodes: [BrainProposal!]!, pageInfo: PageInfo!, totalCount: Int! }
+type BrainDryRun { outcome: BrainProposalOutcome!, reasons: [String!]!, memoryId: ID, choices: [BrainProposalChoice!]! }
+type BrainDryRunPayload { dryRun: BrainDryRun, userErrors: [UserError!]! }
+type BrainFilterRule {
+  id: ID!
+  service: String!
+  kind: BrainKind!
+  sender: String
+  subject: String
+  keep: Boolean!
+  reason: String!
+  madeBy: BrainMaker!
+  madeAt: DateTime!
+}
+type BrainFilterRulePayload { rule: BrainFilterRule, actionId: ID, settled: Int!, userErrors: [UserError!]! }
+input AddBrainFilterRuleInput { service: String!, kind: BrainKind!, sender: String, subject: String, keep: Boolean!, reason: String! }
+input RemoveBrainFilterRuleInput { id: ID! }
+input AnswerBrainProposalInput { proposalId: String!, choice: Int!, remember: BrainRememberBy, subject: String }
+type BrainAnswerPayload { proposal: BrainProposal, rule: BrainFilterRule, settled: Int!, userErrors: [UserError!]! }
+
+extend type Query {
+  brainReviewPile(service: String, first: Int, after: String): BrainProposalConnection!
+  brainFilterRules(service: String): [BrainFilterRule!]!
+  brainDryRunProposal(input: ProposeBrainMemoryInput!): BrainDryRunPayload!
+}
+extend type Mutation {
+  answerBrainProposal(input: AnswerBrainProposalInput!): BrainAnswerPayload!
+  addBrainFilterRule(input: AddBrainFilterRuleInput!): BrainFilterRulePayload!
+  removeBrainFilterRule(input: RemoveBrainFilterRuleInput!): BrainFilterRulePayload!
+}

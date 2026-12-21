@@ -1,0 +1,6 @@
+mutation LinkMemories($input: LinkBrainMemoriesInput!) {
+  linkBrainMemories(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

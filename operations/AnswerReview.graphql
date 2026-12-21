@@ -1,0 +1,8 @@
+mutation AnswerReview($input: AnswerBrainProposalInput!) {
+  answerBrainProposal(input: $input) {
+    proposal { proposalId service recordId kind title sender status outcome reasons memoryId decidedAt error }
+    rule { id service kind sender subject keep reason madeBy madeAt }
+    settled
+    userErrors { path code message }
+  }
+}

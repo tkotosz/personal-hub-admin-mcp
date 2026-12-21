@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Tests\Ports\Http;
 
 use App\Presentation\Http\Mcp\Catalog;
+use App\Presentation\Http\Mcp\MoreOperations;
 use PHPUnit\Framework\TestCase;
 
 use function Safe\file_get_contents;
@@ -18,6 +19,7 @@ final class CatalogTest extends TestCase
         $expected = json_decode(file_get_contents(__DIR__ . '/../../fixtures/tools.json'), true);
         $contracts = [];
         foreach (Catalog::tools() as $name => $tool) {
+            // a tool that calls other operations lists them as well
             $contracts[$name] = [
                 $tool->description(),
                 $tool->inputSchema(),
@@ -26,6 +28,7 @@ final class CatalogTest extends TestCase
                 $tool->readOnly(),
                 $tool->destructive(),
                 $tool->idempotent(),
+                ...($tool instanceof MoreOperations ? [$tool->moreOperations()] : []),
             ];
         }
         self::assertSame($expected, $contracts);

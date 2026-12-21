@@ -20,6 +20,9 @@ final readonly class Catalog
             new Tools\Search(), new Tools\ActivityStatistics(), new Tools\GetSpending(),
             new Tools\GetAgenda(), new Tools\SetReminder(), new Tools\CompleteReminder(), new Tools\SnoozeReminder(),
             new Tools\GetContext(), new Tools\Remember(),
+            new Tools\CreateMemory(), new Tools\ChangeMemory(), new Tools\UndoMemoryChange(),
+            new Tools\ReviewPile(), new Tools\AnswerReview(), new Tools\FilterRules(),
+            new Tools\AddFilterRule(), new Tools\RemoveFilterRule(), new Tools\DryRunProposal(),
         ];
         $byName = [];
         foreach ($tools as $tool) {
@@ -38,12 +41,34 @@ final readonly class Catalog
         return 'sha256:' . hash('sha256', self::document($tool));
     }
 
+    /**
+     * Every operation of a tool, its own first: its documents by their IDs.
+     *
+     * @return array<string, string>
+     */
+    public static function documents(Tool $tool): array
+    {
+        $names = $tool instanceof MoreOperations ? [$tool->operation(),
+            ...$tool->moreOperations()] : [$tool->operation()];
+        $documents = [];
+        foreach ($names as $name) {
+            $document = Operations::document($name);
+            $documents['sha256:' . hash('sha256', $document)] = $document;
+        }
+        return $documents;
+    }
+
     /** @return non-empty-array<string, Tool> */
     public function enabled(): array
     {
         $documents = $this->operations->documents();
         $enabled = array_filter(self::tools(), static fn(Tool $tool) => isset($documents[self::id($tool)]));
-        if ($enabled === [] || count($enabled) !== count($documents)) {
+        $known = [];
+        foreach ($enabled as $tool) {
+            $known += self::documents($tool);
+        }
+        // a tool needs every operation it calls registered, and every registered one belongs to a tool
+        if ($enabled === [] || array_diff_key($known, $documents) !== [] || count($known) !== count($documents)) {
             throw new RuntimeException('Manifest mismatch');
         }
         return $enabled;

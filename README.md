@@ -104,26 +104,53 @@ fetches the keys.
 | complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
 | get_context | `{"memoryId":"owner/<uuid>"}` | Optional owner memory summary and explicit place |
 | remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Optional authored note on an existing owner memory |
+| create_memory | `{"kind":"NOTE","title":"Water meter","origin":"the owner said so","aliases":["Meter"],"linkTo":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Make a memory (owner's, or Claude's own with `mind`), then add each alias and link, reporting every action |
+| change_memory | `{"memoryId":"owner/<uuid>","title":"…","addAliases":["…"],"removeAliases":["Old"],"unlink":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Change fields, aliases and links of one memory step by step; the first refusal stops the rest and the problem lists what was done |
+| undo_memory_change | `{"actionId":"<uuid>"}` | Take one change back as a whole (reverts) |
+| review_pile | `{"service":"gmail","first":20}` | Held intake proposals with sender, reasons and choices, paged |
+| answer_review | `{"proposalId":"…","choice":1,"remember":"DOMAIN","subject":"invoice"}` | Answer a held proposal; optionally remember it as a filter rule, which settles other held mail |
+| filter_rules | `{"service":"gmail"}` | The intake's filter rules, newest first (at most 100) |
+| add_filter_rule | `{"service":"gmail","kind":"MAIL","sender":"@shop.example","keep":false,"reason":"promotions"}` | Add a filter rule; says how many held proposals it settled |
+| remove_filter_rule | `{"id":"…"}` | Remove a filter rule (what it decided stays decided) |
+| dry_run_proposal | `{"service":"gmail","recordId":"…","kind":"MAIL","properties":{"from":"…"}}` | What the intake would decide for a record; nothing is written |
 
-The seven non-Brain tools are exercised by the integration profile. Keep Brain
-disabled pending a bounded resolver and attribution review. Brain note creation
-does not have an idempotency key. For any uncertain write, check the target in
-Admin before trying again. Resolve ambiguous names with the owner before writes.
-No tool publishes, sends mail, deletes records or accepts general GraphQL.
+The seven non-Brain tools are exercised by the integration profile. The Brain
+tools are ready for the manifest: attribution is settled on the hub side, since
+gateway-admin sends `x-hub-client: claude` for this server's private entry and the
+brain records Claude as the maker of every change. The intake tools (`review_pile`
+to `dry_run_proposal`) are written against the brain's M2 contract
+(`brain-m2-schema.graphql`); a manifest names them only once the composed schema
+has those fields. Brain writes have no idempotency key. For any uncertain write,
+check the target in Admin before trying again. Resolve ambiguous names with the
+owner before writes. No tool publishes, sends mail, deletes records or accepts
+general GraphQL.
 
-Each tool's MCP annotations follow the specification's meaning: the five reads
-are read-only; `set_reminder` and `remember` only add (not destructive);
-`snooze_reminder` and `complete_reminder` change an existing reminder
-(destructive). `set_reminder` is idempotent through its key, and snooze and
-complete through the occurrence token (a repeat is refused as a conflict);
-`remember` is not idempotent.
+`create_memory` and `change_memory` carry out one request as several registered
+mutations, one after the other (a memory, then each alias and link). Each step is
+reported with its action ID, the first refusal stops the rest, and the problem names
+what was done before it, so that `undo_memory_change` can take it back. The extra
+operations (`AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemories`,
+`ReadMemoryParts`) belong to those two tools: their manifest lists all of them.
+
+Each tool's MCP annotations follow the specification's meaning: the reads
+(`search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
+`review_pile`, `filter_rules`, `dry_run_proposal`) are read-only; `set_reminder`,
+`remember`, `create_memory` and `add_filter_rule` only add (not destructive);
+`snooze_reminder`, `complete_reminder`, `change_memory`, `undo_memory_change`,
+`answer_review` and `remove_filter_rule` change or end what is there (destructive).
+`set_reminder` is idempotent through its key, snooze and complete through the
+occurrence token, and `undo_memory_change`, `answer_review` and `remove_filter_rule`
+because a repeat is refused (the action is undone, the proposal decided, the rule
+gone); `remember`, `create_memory`, `change_memory` and `add_filter_rule` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`
 and its context in `tests/Application/`), one same-named GraphQL operation in
 `operations/`, and a class implementing `App\Presentation\Http\Mcp\Tool` in
 `src/Presentation/Http/Mcp/Tools/` that names both, with typed schemas and its
-effect (`readOnly()`, `destructive()`, `idempotent()`). Register the class explicitly in
+effect (`readOnly()`, `destructive()`, `idempotent()`). A tool that must call
+more than one mutation also implements `MoreOperations`, naming the others.
+Register the class explicitly in
 Catalog, update `tests/fixtures/tools.json`, and validate against the composed
 API before adding the tool to a manifest. Changes to automation actions have no
 input into discovery. Update exact package pins and lockfiles together.
