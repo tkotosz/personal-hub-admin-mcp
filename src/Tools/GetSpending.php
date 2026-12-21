@@ -21,7 +21,15 @@ final class GetSpending implements Tool
     }
     public function outputSchema(): array
     {
-        return ['type' => 'object', 'properties' => ['itemSpending' => ['type' => 'array', 'items' => ['type' => 'object']]], 'required' => ['itemSpending']];
+        return ['type' => 'object', 'properties' => [
+            'filters' => ['type' => 'object', 'properties' => ['groupBy' => ['type' => 'string', 'enum' => ['CATEGORY', 'YEAR']], 'from' => ['type' => ['string', 'null'], 'format' => 'date'], 'to' => ['type' => ['string', 'null'], 'format' => 'date']], 'required' => ['groupBy', 'from', 'to'], 'additionalProperties' => false],
+            'currencyPolicy' => ['const' => 'separate; no conversion; item prices less refunds; shipping excluded'],
+            'itemSpending' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => [
+                'category' => ['anyOf' => [['type' => 'object', 'properties' => ['name' => ['type' => 'string']], 'required' => ['name'], 'additionalProperties' => false], ['type' => 'null']]],
+                'year' => ['type' => ['integer', 'null']], 'itemCount' => ['type' => 'integer'],
+                'totals' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['amount' => ['type' => 'string'], 'currency' => ['type' => 'string']], 'required' => ['amount', 'currency'], 'additionalProperties' => false]],
+            ], 'required' => ['category', 'year', 'itemCount', 'totals'], 'additionalProperties' => false]],
+        ], 'required' => ['filters', 'currencyPolicy', 'itemSpending'], 'additionalProperties' => false];
     }
     public function readOnly(): bool { return true; }
     public function operation(): string { return 'GetSpending'; }
@@ -39,6 +47,6 @@ final class GetSpending implements Tool
         if (!isset($data['itemSpending']) || !is_array($data['itemSpending'])) {
             throw new ToolError('unavailable', 'Spending totals are unavailable. Try again shortly.');
         }
-        return ['itemSpending' => $data['itemSpending']];
+        return ['filters' => ['groupBy' => $arguments['groupBy'], 'from' => $arguments['from'] ?? null, 'to' => $arguments['to'] ?? null], 'currencyPolicy' => 'separate; no conversion; item prices less refunds; shipping excluded', 'itemSpending' => $data['itemSpending']];
     }
 }

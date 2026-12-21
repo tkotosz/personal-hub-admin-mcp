@@ -22,7 +22,11 @@ final class ActivityStatistics implements Tool
     }
     public function outputSchema(): array
     {
-        return ['type' => 'object', 'properties' => ['activityTotals' => ['type' => 'array', 'items' => ['type' => 'object']]], 'required' => ['activityTotals']];
+        return ['type' => 'object', 'properties' => [
+            'filters' => ['type' => 'object', 'properties' => ['groupBy' => ['type' => 'string', 'enum' => ['YEAR', 'MONTH', 'WEEK', 'SPORT', 'ALL']], 'from' => ['type' => ['string', 'null'], 'format' => 'date-time'], 'to' => ['type' => ['string', 'null'], 'format' => 'date-time'], 'sport' => ['type' => ['string', 'null']]], 'required' => ['groupBy', 'from', 'to', 'sport'], 'additionalProperties' => false],
+            'units' => ['type' => 'object', 'properties' => ['distance' => ['const' => 'meters'], 'duration' => ['const' => 'seconds'], 'elevationGain' => ['const' => 'meters'], 'periodTimeZone' => ['const' => 'UTC']], 'required' => ['distance', 'duration', 'elevationGain', 'periodTimeZone'], 'additionalProperties' => false],
+            'activityTotals' => ['type' => 'array', 'items' => ['type' => 'object', 'properties' => ['key' => ['type' => 'string'], 'count' => ['type' => 'integer'], 'distanceMeters' => ['type' => 'number'], 'durationSeconds' => ['type' => 'integer'], 'elevationGainMeters' => ['type' => 'number']], 'required' => ['key', 'count', 'distanceMeters', 'durationSeconds', 'elevationGainMeters'], 'additionalProperties' => false]],
+        ], 'required' => ['filters', 'units', 'activityTotals'], 'additionalProperties' => false];
     }
     public function readOnly(): bool { return true; }
     public function operation(): string { return 'ActivityStatistics'; }
@@ -35,6 +39,6 @@ final class ActivityStatistics implements Tool
         if (!isset($data['activityTotals']) || !is_array($data['activityTotals'])) {
             throw new ToolError('unavailable', 'Activity totals are unavailable. Try again shortly.');
         }
-        return ['activityTotals' => $data['activityTotals']];
+        return ['filters' => ['groupBy' => $arguments['groupBy'], 'from' => $arguments['from'] ?? null, 'to' => $arguments['to'] ?? null, 'sport' => $arguments['sport'] ?? null], 'units' => ['distance' => 'meters', 'duration' => 'seconds', 'elevationGain' => 'meters', 'periodTimeZone' => 'UTC'], 'activityTotals' => $data['activityTotals']];
     }
 }

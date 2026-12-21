@@ -73,11 +73,22 @@ final class ReadToolsTest extends TestCase
 
     public function testSearchReturnsRankedCardsAndPassesFilters(): void
     {
-        $expected = ['nodes' => [['service' => 'files', 'documentId' => 'f-1']], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null], 'totalCount' => 1];
+        $expected = ['nodes' => [['service' => 'files', 'type' => 'file', 'documentId' => 'f-1', 'title' => 'Invoice', 'titleParts' => [['text' => 'Invoice', 'match' => true]], 'snippet' => [], 'link' => '/files/1', 'date' => null]], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null], 'totalCount' => 1];
         $gateway = new FakeGateway(['search' => $expected]);
         self::assertSame($expected, (new Search())->run($gateway, ['query' => 'invoice', 'services' => ['files'], 'first' => 10]));
         self::assertSame('Search', $gateway->operation);
         self::assertSame(['query' => 'invoice', 'services' => ['files'], 'first' => 10], $gateway->variables);
+    }
+
+
+    public function testSearchDeduplicatesAndDropsUnsafeAdminLinks(): void
+    {
+        $card = ['service' => 'files', 'type' => 'file', 'documentId' => 'f-2', 'title' => 'Invoice', 'titleParts' => [], 'snippet' => [], 'link' => '//evil.example/path', 'date' => null];
+        $gateway = new FakeGateway(['search' => ['nodes' => [$card, $card, [...$card, 'documentId' => 'f-3', 'link' => "/ok\\\r\nHeader: x"]], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null], 'totalCount' => 3]]);
+        $result = (new Search())->run($gateway, ['query' => 'invoice']);
+        self::assertCount(2, $result['nodes']);
+        self::assertNull($result['nodes'][0]['link']);
+        self::assertNull($result['nodes'][1]['link']);
     }
 
     public function testSearchRejectsBlankQueryAndInvalidPageSize(): void
@@ -101,7 +112,7 @@ final class ReadToolsTest extends TestCase
     {
         $rows = [['key' => '2026', 'count' => 3, 'distanceMeters' => 12000, 'durationSeconds' => 3600, 'elevationGainMeters' => 100]];
         $gateway = new FakeGateway(['activityTotals' => $rows]);
-        self::assertSame(['activityTotals' => $rows], (new ActivityStatistics())->run($gateway, ['groupBy' => 'YEAR', 'sport' => 'cycling']));
+        self::assertSame(['filters' => ['groupBy' => 'YEAR', 'from' => null, 'to' => null, 'sport' => 'cycling'], 'units' => ['distance' => 'meters', 'duration' => 'seconds', 'elevationGain' => 'meters', 'periodTimeZone' => 'UTC'], 'activityTotals' => $rows], (new ActivityStatistics())->run($gateway, ['groupBy' => 'YEAR', 'sport' => 'cycling']));
         self::assertSame('ActivityStatistics', $gateway->operation);
         self::assertSame(['groupBy' => 'YEAR', 'sport' => 'cycling'], $gateway->variables);
     }
@@ -120,7 +131,7 @@ final class ReadToolsTest extends TestCase
     {
         $rows = [['category' => ['name' => 'Gear'], 'year' => null, 'itemCount' => 2, 'totals' => [['amount' => '120.00', 'currency' => 'EUR'], ['amount' => '1000.00', 'currency' => 'HUF']]]];
         $gateway = new FakeGateway(['itemSpending' => $rows]);
-        self::assertSame(['itemSpending' => $rows], (new GetSpending())->run($gateway, ['groupBy' => 'CATEGORY', 'from' => '2026-01-01']));
+        self::assertSame(['filters' => ['groupBy' => 'CATEGORY', 'from' => '2026-01-01', 'to' => null], 'currencyPolicy' => 'separate; no conversion; item prices less refunds; shipping excluded', 'itemSpending' => $rows], (new GetSpending())->run($gateway, ['groupBy' => 'CATEGORY', 'from' => '2026-01-01']));
         self::assertSame('GetSpending', $gateway->operation);
     }
 
