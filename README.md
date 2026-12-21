@@ -48,7 +48,12 @@ gateway-admin's browser audience list to Admin, so neither token works at the
 other door. IDENTITY_JWKS_URL, when set, is where the issuer's keys are
 fetched (its internal address), instead of discovering them from the issuer's
 public URL. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
-trusted origins separated by commas. Keep the configured owner time zone in
+trusted origins separated by commas. Browser-based clients send one, so each needs listing:
+claude.ai's connector calls come from `https://claude.ai` (list `https://claude.com` too),
+and ChatGPT's will need its own; Claude Code and desktop clients send none. Requests must
+also name MCP_RESOURCE's host in `Host` (the SDK's DNS-rebinding check, which on its own
+defaults allows only localhost). Local tests on loopback send neither a browser Origin nor a
+public host, so check a new client against the deployed server. Keep the configured owner time zone in
 sync with Automations. The example uses Budapest.
 
 Validate and generate the manifest before enabling tools. For example, from a
