@@ -1,0 +1,13 @@
+{
+    admin off
+    auto_https off
+    frankenphp
+}
+:8080 {
+    root * /app/public
+    request_body {
+        max_size 64KB
+    }
+    rewrite * /index.php
+    php_server
+}

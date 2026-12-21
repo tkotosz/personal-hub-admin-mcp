@@ -27,6 +27,7 @@ final class Guard
                 throw new \InvalidArgumentException('Issuer and resource must use HTTPS, except on loopback.');
             }
         }
+        if (parse_url($resource, PHP_URL_PATH) !== '/mcp') throw new \InvalidArgumentException('Resource must identify /mcp.');
         if ($owner === '') throw new \InvalidArgumentException('Owner must not be empty.');
     }
 
@@ -40,13 +41,7 @@ final class Guard
             throw new AuthenticationFailed('Bearer token required.');
         }
         try {
-            $oldLeeway = JWT::$leeway;
-            try {
-                JWT::$leeway = 0;
-                $claims = (array) JWT::decode($match[1], $this->keys());
-            } finally {
-                JWT::$leeway = $oldLeeway;
-            }
+            $claims = (array) JWT::decode($match[1], $this->keys());
         } catch (\Throwable $e) {
             throw new AuthenticationFailed('Invalid access token.', 0, $e);
         }
@@ -54,7 +49,7 @@ final class Guard
         if (!$this->hasAudience($claims['aud'] ?? null, $this->resource)) throw new AuthenticationFailed('Wrong token resource.');
         $tokenOwner = $claims['email'] ?? null;
         if (($claims['email_verified'] ?? false) !== true || !is_string($tokenOwner) || !hash_equals($this->owner, $tokenOwner)) throw new AuthenticationFailed('Wrong or unverified token owner.');
-        if (!isset($claims['exp'], $claims['iat']) || !is_numeric($claims['exp']) || !is_numeric($claims['iat'])) throw new AuthenticationFailed('Token lifetime claims required.');
+        if (!isset($claims['exp'], $claims['iat']) || !is_int($claims['exp']) || !is_int($claims['iat']) || $claims['iat'] > time() || $claims['exp'] <= time()) throw new AuthenticationFailed('Token lifetime claims required.');
         $subject = $claims['sub'] ?? null;
         if (!is_string($subject) || $subject === '') throw new AuthenticationFailed('Missing token subject.');
         return new AuthenticatedPrincipal($subject, $tokenOwner, $claims);
@@ -91,7 +86,9 @@ final class Guard
             if ($response->getStatusCode() !== 200) throw new \RuntimeException('JWKS unavailable.');
             $document = $response->toArray(false);
             if (!isset($document['keys']) || !is_array($document['keys'])) throw new \RuntimeException('Invalid JWKS.');
-            return $this->keys = JWK::parseKeySet($document, 'RS256');
+            $keys = array_filter($document['keys'], static fn(array $key) =>
+                ($key['kty'] ?? null) === 'RSA' && ($key['alg'] ?? null) === 'RS256' && ($key['use'] ?? 'sig') === 'sig');
+            return $this->keys = JWK::parseKeySet(['keys' => array_values($keys)]);
         } catch (\Throwable $e) {
             throw new AuthenticationFailed('Issuer key discovery failed.', 0, $e);
         }

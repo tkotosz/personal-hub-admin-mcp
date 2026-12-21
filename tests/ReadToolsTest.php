@@ -21,7 +21,7 @@ final class ReadToolsTest extends TestCase
     {
         $agenda = ['nodes' => [], 'totalCount' => 0, 'pageInfo' => ['endCursor' => null, 'hasNextPage' => false]];
         $gateway = new FakeGateway(['automationAgenda' => $agenda]);
-        self::assertSame($agenda, (new GetAgenda('Europe/Budapest'))->run($gateway, ['from' => '2026-12-21', 'to' => '2026-12-28', 'first' => 20]));
+        self::assertSame(['from'=>'2026-12-21','to'=>'2026-12-28','zone'=>'Europe/Budapest'] + $agenda, (new GetAgenda('Europe/Budapest'))->run($gateway, ['from' => '2026-12-21', 'to' => '2026-12-28', 'first' => 20]));
         self::assertSame('GetAgenda', $gateway->operation);
         self::assertSame(['from' => '2026-12-21', 'to' => '2026-12-28', 'first' => 20, 'after' => null], $gateway->variables);
     }
@@ -48,7 +48,7 @@ final class ReadToolsTest extends TestCase
 
     public function testCompleteReminderRequiresCurrentOccurrenceAndMapsStaleToken(): void
     {
-        $gateway = new FakeGateway(['doneAutomationReminder' => ['reminder' => null, 'userErrors' => [['code' => 'STALE_OCCURRENCE']]]]);
+        $gateway = new FakeGateway(['doneAutomationReminder' => ['reminder' => null, 'userErrors' => [['code' => 'INVALID_REMINDER', 'path'=>['occurrence']]]]]);
         try {
             (new CompleteReminder('Europe/Budapest'))->run($gateway, ['id' => 'r1', 'occurrence' => 'old']);
             self::fail('Stale token should be refused.');

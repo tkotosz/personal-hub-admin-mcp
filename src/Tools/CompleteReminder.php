@@ -14,7 +14,6 @@ final class CompleteReminder extends ReminderTool implements Tool
     {
         return ['type' => 'object', 'properties' => ['id' => ['type' => 'string', 'minLength' => 1], 'occurrence' => ['type' => 'string', 'minLength' => 1]], 'required' => ['id', 'occurrence'], 'additionalProperties' => false];
     }
-    public function outputSchema(): array { return ['type' => 'object', 'properties' => ['reminder' => ['type' => 'object']], 'required' => ['reminder']]; }
     public function readOnly(): bool { return false; }
     public function operation(): string { return 'CompleteReminder'; }
     public function run(Gateway $gateway, array $arguments): array

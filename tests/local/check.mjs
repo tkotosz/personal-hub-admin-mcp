@@ -1,6 +1,7 @@
 import {createServer} from 'node:http';
 import {generateKeyPairSync,sign,randomBytes} from 'node:crypto';
 import {execFileSync,spawn} from 'node:child_process';
+import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import assert from 'node:assert/strict';
@@ -22,11 +23,11 @@ function token(aud){
   const payload=b64({alg:'RS256',kid:'k'})+'.'+b64({iss:issuer,aud,iat:now,exp:now+120,email:'owner@example.org',email_verified:true,sub:'one'});
   return payload+'.'+sign('RSA-SHA256',Buffer.from(payload),privateKey).toString('base64url');
 }
-const auth='Bearer '+token(resource);
-const env={...process.env,HUB_GATEWAY_CONFIG:resolve(process.env.HUB_DIR??'../hub-mcp-integration','platform/gateways/admin/gateway.config.ts'),
-  MCP_RESOURCE:resource,IDENTITY_ISSUER:issuer,ADMIN_EMAIL:'owner@example.org',OWNER_ZONE:'Europe/Budapest',
+const auth='Bearer '+(process.env.ADAPTER_ISSUER ? readFileSync(0,'utf8') : token(resource));
+const env={...process.env,HUB_GATEWAY_CONFIG:resolve(process.env.HUB_DIR??'../personal-hub','platform/gateways/admin/gateway.config.ts'),
+  MCP_RESOURCE:resource,IDENTITY_ISSUER:process.env.ADAPTER_ISSUER??issuer,ADMIN_EMAIL:'owner@example.org',OWNER_ZONE:'Europe/Budapest',
   GATEWAY_SECRET:randomBytes(32).toString('hex'),MCP_MANIFEST:resolve('var/test/manifest.json')};
-const compose=(...args)=>execFileSync('docker',['compose','-p','admin-mcp-check-'+process.pid,'-f','tests/local/compose.yaml',...args],{env,encoding:'utf8'}).trim();
+const compose=(...args)=>execFileSync('docker',['compose','-p','admin-mcp-check-'+process.pid,'-f','tests/local/compose.yaml',...(env.REAL_AUTOMATIONS?['-f','tests/local/automations.yaml']:[]),...args],{env,encoding:'utf8'}).trim();
 const wait=async url=>{
   for(let i=0;i<80;i++){
     if((await fetch(url,{signal:AbortSignal.timeout(800)}).catch(()=>null))?.ok) return;
@@ -59,6 +60,11 @@ try {
     const reply=await r.text();
     assert.ok(reply.includes(protocolVersion),reply);
   }
+  const version='2026-07-28';
+  const modern=await post(auth,{method:'tools/list',params:{_meta:{'io.modelcontextprotocol/protocolVersion':version,'io.modelcontextprotocol/clientCapabilities':{}}}},
+    {'Mcp-Method':'tools/list','MCP-Protocol-Version':version});
+  const body=await modern.text();
+  assert.ok(body.includes('"search"'),body.slice(0,200));
   const client=new Client({name:'hub-test',version:'1.0'});
   await client.connect(new StreamableHTTPClientTransport(new URL(resource),{requestInit:{headers:{Authorization:auth}}}));
   const listed=await client.listTools();
@@ -76,13 +82,20 @@ try {
   const [a,b]=await Promise.all([call('activity_statistics',{groupBy:'YEAR'}),call('get_spending',{groupBy:'YEAR'})]);
   assert.equal(a.activityTotals[0].distanceMeters,1234.5);
   assert.equal(b.itemSpending[0].totals[0].amount,'1.20');
-  const record=await call('set_reminder',{title:'Dentist',date:'2027-01-15',time:'09:00',key:'first'});
+  const record=await call('set_reminder',{title:'Dentist',date:'2090-01-15',time:'09:00',key:'first'});
+  const replay=await call('set_reminder',{title:'Dentist',date:'2090-01-15',time:'09:00',key:'first'});
+  assert.equal(replay.reminder.id,record.reminder.id);
   const target={id:record.reminder.id,occurrence:record.reminder.occurrence};
-  await call('get_agenda',{from:'2027-01-01',to:'2027-01-31'});
-  await call('snooze_reminder',{...target,until:'2027-01-15T11:00:00Z'});
-  await call('complete_reminder',target);
+  const agenda=await call('get_agenda',{from:'2090-01-01',to:'2090-01-31'});
+  assert.equal(agenda.nodes[0].id,target.id);
+  const snoozed=await call('snooze_reminder',{...target,until:'2090-01-15T11:00:00Z'});
+  await call('complete_reminder',{...target,occurrence:snoozed.reminder.occurrence});
   const stale=await client.callTool({name:'complete_reminder',arguments:{...target,occurrence:'old'}});
   assert.equal(stale.isError,true);
+  assert.match(stale.content[0].text,/conflict/);
+  const metrics=await (await fetch(new URL('/metrics',resource))).text();
+  assert.match(metrics,/admin_mcp_calls_total\{tool="complete_reminder",outcome="conflict"\}/);
+  await assert.rejects(client.callTool({name:'search',arguments:{query:'any',graphql:'{foo}'}}));
   await client.close();
   for(const sensitive of [auth,env.GATEWAY_SECRET,'fixture-bike','Dentist']) assert.ok(!logs.includes(sensitive));
   console.log('Authenticated MCP client through Hive passed');
@@ -92,5 +105,5 @@ try {
 } finally {
   php?.kill();
   identity.close();
-  compose('down','-v');
+  compose('down','-t','1','-v');
 }

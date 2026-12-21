@@ -12,7 +12,8 @@ final class Catalog
     {
         new \DateTimeZone($zone);
         $tools = [new Search(), new ActivityStatistics(), new GetSpending(),
-            new GetAgenda($zone), new SetReminder($zone), new CompleteReminder($zone), new SnoozeReminder($zone)];
+            new GetAgenda($zone), new SetReminder($zone), new CompleteReminder($zone), new SnoozeReminder($zone),
+            new Tools\GetContext(), new Tools\Remember()];
         $byName = [];
         foreach ($tools as $tool) {
             $byName[$tool->name()] = $tool;

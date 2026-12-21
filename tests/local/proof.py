@@ -34,13 +34,19 @@ def run():
         assert callback['state'][0]==state
         token=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'authorization_code','code':callback['code'][0],'redirect_uri':adapter.CALLBACK,'code_verifier':verifier,'resource':adapter.RESOURCE}).json()
         assert token['token_type']=='Bearer' and token['scope']=='openid email offline_access'
+        assert session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':'https://other.invalid/mcp'}).status_code==400
         refresh=session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':adapter.RESOURCE}).json()
-        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Auth\\Guard('http://127.0.0.1:33418','http://127.0.0.1:33418/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create()); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
+        assert refresh.get('access_token') and refresh['refresh_token'] != token['refresh_token']
+        assert session.post(base+'/token',data={'client_id':adapter.CLIENT,'grant_type':'refresh_token','refresh_token':token['refresh_token'],'resource':adapter.RESOURCE}).status_code==400
+        cmd=['php','-r',"require 'vendor/autoload.php'; $g=new App\\Auth\\Guard('http://127.0.0.1:33418','http://127.0.0.1:55387/mcp','owner@example.org',Symfony\\Component\\HttpClient\\HttpClient::create()); $p=$g->authenticate('Bearer '.getenv('TEST_TOKEN')); echo $p->owner; "]
         import os
         env=dict(os.environ,TEST_TOKEN=refresh['access_token'])
         checked=subprocess.run(cmd,capture_output=True,text=True,env=env)
         if checked.returncode: raise RuntimeError('PHP Guard rejected adapter token: '+next((line for line in checked.stderr.splitlines() if 'Exception' in line), 'unknown exception'))
         assert checked.stdout=='owner@example.org'
+        if '--integration' in sys.argv:
+            subprocess.run(['node','tests/local/check.mjs'],input=refresh['access_token'],text=True,check=True,
+                           env=dict(os.environ,ADAPTER_ISSUER=base))
         print('Dex authorization + PKCE: PASS')
         print('Adapter resource-bound access token + refresh: PASS')
         print('PHP Guard accepted adapter token for configured owner/resource: PASS')

@@ -1,6 +1,6 @@
 query GetAgenda($from: String!, $to: String!, $first: Int, $after: String) {
   automationAgenda(from: $from, to: $to, first: $first, after: $after) {
-    nodes { id title status occurrence date dueAt nextAlert snoozedUntil link revision source sourceRevision key definition }
+    nodes { id title status occurrence date dueAt nextAlert snoozedUntil revision source }
     totalCount
     pageInfo { endCursor hasNextPage }
     userErrors { path code message }

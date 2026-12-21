@@ -27,6 +27,7 @@ final readonly class ToolHandler implements ToolHandlerInterface
             $outcome = $this->tool->readOnly() ? 'unavailable' : 'uncertain';
             return CallToolResult::error([new TextContent($outcome.': Verify the record in Admin before retrying.')]);
         } finally {
+            Metrics::observe($this->tool->name(), $outcome, (hrtime(true)-$start)/1000000);
             error_log(json_encode(['correlation'=>$this->correlation,'tool'=>$this->tool->name(),
                 'outcome'=>$outcome,'duration_ms'=>(hrtime(true)-$start)/1000000]));
         }

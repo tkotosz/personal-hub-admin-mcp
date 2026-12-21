@@ -14,7 +14,6 @@ final class SnoozeReminder extends ReminderTool implements Tool
     {
         return ['type' => 'object', 'properties' => ['id' => ['type' => 'string', 'minLength' => 1], 'occurrence' => ['type' => 'string', 'minLength' => 1], 'until' => ['type' => 'string', 'format' => 'date-time']], 'required' => ['id', 'occurrence', 'until'], 'additionalProperties' => false];
     }
-    public function outputSchema(): array { return ['type' => 'object', 'properties' => ['reminder' => ['type' => 'object']], 'required' => ['reminder']]; }
     public function readOnly(): bool { return false; }
     public function operation(): string { return 'SnoozeReminder'; }
     public function run(Gateway $gateway, array $arguments): array

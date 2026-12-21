@@ -1,0 +1,13 @@
+**
+!src/
+!src/**
+!bin/manifest
+!config/
+!config/**
+!public/
+!public/**
+!operations/
+!operations/**
+!composer.json
+!composer.lock
+!Caddyfile

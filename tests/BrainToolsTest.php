@@ -21,8 +21,7 @@ final class BrainToolsTest extends TestCase
     public function testDocumentsValidateAgainstBrainFixture(): void
     {
         $schema = BuildSchema::build(
-            file_get_contents(__DIR__.'/fixtures/admin.graphql')."\n".
-            file_get_contents(__DIR__.'/fixtures/brain.graphql'),
+            file_get_contents(__DIR__.'/fixtures/admin.graphql'),
         );
         foreach ([new GetContext(), new Remember()] as $tool) {
             $document = file_get_contents(dirname(__DIR__).'/operations/'.$tool->operation().'.graphql');

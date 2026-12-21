@@ -14,15 +14,11 @@ final class SetReminder extends ReminderTool implements Tool
     public function inputSchema(): array
     {
         return ['type' => 'object', 'properties' => [
-            'title' => ['type' => 'string', 'minLength' => 1], 'date' => ['type' => 'string', 'format' => 'date'],
+            'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => 100], 'date' => ['type' => 'string', 'format' => 'date'],
             'time' => ['type' => 'string', 'pattern' => '^([01][0-9]|2[0-3]):[0-5][0-9]$'],
-            'type' => ['type' => 'string', 'enum' => ['at', 'event', 'deadline']], 'repeat' => ['type' => 'string'],
-            'link' => ['type' => 'string'], 'sticky' => ['type' => 'boolean'], 'key' => ['type' => 'string', 'minLength' => 1],
+            'type' => ['type' => 'string', 'enum' => ['at', 'event', 'deadline']], 'repeat' => ['type' => 'string', 'description' => 'Cron day, month and weekday, for example * * 1-5'],
+            'context' => ['type' => 'string', 'description' => 'Optional explicit subject reference'], 'sticky' => ['type' => 'boolean'], 'key' => ['type' => 'string', 'minLength' => 1],
         ], 'required' => ['title', 'date', 'key'], 'additionalProperties' => false];
-    }
-    public function outputSchema(): array
-    {
-        return ['type' => 'object', 'properties' => ['reminder' => ['type' => 'object']], 'required' => ['reminder']];
     }
     public function readOnly(): bool { return false; }
     public function operation(): string { return 'SetReminder'; }
@@ -36,7 +32,7 @@ final class SetReminder extends ReminderTool implements Tool
         }
         if (isset($arguments['type']) && !in_array($arguments['type'], ['at', 'event', 'deadline'], true)) throw new ToolError('invalid_input', 'type must be at, event or deadline.');
         $definition = ['title' => $title, 'date' => $date, 'zone' => $this->zone];
-        foreach (['time', 'type', 'repeat', 'link', 'sticky'] as $field) if (array_key_exists($field, $arguments)) $definition[$field] = $arguments[$field];
+        foreach (['time', 'type', 'repeat', 'context', 'sticky'] as $field) if (array_key_exists($field, $arguments)) $definition[$field] = $arguments[$field];
         return $this->reminderResult($gateway, $this->operation(), ['definition' => $definition, 'key' => $key], 'createAutomationReminder');
     }
 }

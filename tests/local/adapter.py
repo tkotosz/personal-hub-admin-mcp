@@ -8,33 +8,42 @@ from cryptography.hazmat.primitives.asymmetric import rsa
 
 HOST, PORT = '127.0.0.1', 33418
 CLIENT, CALLBACK = 'admin-mcp-local', 'http://127.0.0.1:33419/callback'
-UPSTREAM_CB = f'http://localhost:{PORT}/callback'
+UPSTREAM_CB = f'http://127.0.0.1:{PORT}/callback'
 ISSUER = 'http://127.0.0.1:55386/dex'
-RESOURCE = 'http://127.0.0.1:33418/mcp'
+RESOURCE = 'http://127.0.0.1:55387/mcp'
 KEY = rsa.generate_private_key(public_exponent=65537, key_size=2048)
 KID = secrets.token_hex(8)
 codes, pending, refreshes = {}, {}, {}
 
 def b64(data): return base64.urlsafe_b64encode(data).decode().rstrip('=')
-def origin(value):
-    p = urlsplit(value)
-    return f'{p.scheme}://{p.hostname}:{p.port}' if p.port else f'{p.scheme}://{p.hostname}'
 def metadata():
     return {'issuer': 'http://127.0.0.1:33418', 'authorization_endpoint': 'http://127.0.0.1:33418/authorize',
             'token_endpoint': 'http://127.0.0.1:33418/token', 'jwks_uri': 'http://127.0.0.1:33418/keys',
             'response_types_supported': ['code'], 'grant_types_supported': ['authorization_code', 'refresh_token'],
             'code_challenge_methods_supported': ['S256'], 'scopes_supported': ['openid', 'email', 'offline_access']}
 
-def access(email):
+def exchange(params):
+    response=requests.post(ISSUER+'/token', data={'client_id':'local-adapter','resource':RESOURCE,**params},timeout=12,allow_redirects=False)
+    response.raise_for_status()
+    tokens=response.json()
+    jwks=requests.get(ISSUER+'/keys',timeout=3).json()
+    kid=jwt.get_unverified_header(tokens['id_token'])['kid']
+    key=next(jwt.PyJWK.from_dict(k) for k in jwks['keys'] if k.get('kid')==kid).key
+    claims=jwt.decode(tokens['id_token'],key,algorithms=['RS256'],audience='local-adapter',issuer=ISSUER,
+                      options={'require':['exp','iat','sub','email']})
+    if claims.get('email_verified') is not True: raise ValueError('unverified')
+    return claims['email'],claims['sub'],tokens['refresh_token']
+
+def access(email,subject):
     now = int(time.time())
-    return jwt.encode({'iss': metadata()['issuer'], 'aud': RESOURCE, 'sub': 'dex-local-owner', 'email': email,
+    return jwt.encode({'iss': metadata()['issuer'], 'aud': RESOURCE, 'sub': subject, 'email': email,
         'email_verified': True, 'iat': now, 'exp': now + 300}, KEY, algorithm='RS256', headers={'kid': KID})
 
 class Handler(BaseHTTPRequestHandler):
     def log_message(self, *_): pass
     def send(self, status, body, content='application/json'):
         raw = body if isinstance(body, bytes) else (json.dumps(body).encode() if content == 'application/json' else body.encode())
-        self.send_response(status); self.send_header('Content-Type', content); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw)
+        self.send_response(status); self.send_header('Cache-Control','no-store'); self.send_header('Content-Type', content); self.send_header('Content-Length', str(len(raw))); self.end_headers(); self.wfile.write(raw)
     def query(self): return {k: v[0] for k, v in parse_qs(urlsplit(self.path).query).items()}
     def do_GET(self):
         if self.path.startswith('/.well-known/openid-configuration'):
@@ -49,25 +58,19 @@ class Handler(BaseHTTPRequestHandler):
             state=secrets.token_urlsafe(24); pending[state]=q
             verifier=secrets.token_urlsafe(48); pending[state]['_up_verifier']=verifier
             challenge=b64(hashlib.sha256(verifier.encode()).digest())
-            params={'client_id':'claude','redirect_uri':UPSTREAM_CB,'response_type':'code','scope':'openid email profile offline_access','state':state,'code_challenge':challenge,'code_challenge_method':'S256','resource':RESOURCE}
+            params={'client_id':'local-adapter','redirect_uri':UPSTREAM_CB,'response_type':'code','scope':'openid email profile offline_access','state':state,'code_challenge':challenge,'code_challenge_method':'S256','resource':RESOURCE}
             self.send_response(302); self.send_header('Location',ISSUER+'/auth?'+urlencode(params)); self.end_headers(); return
         if self.path.startswith('/callback'):
             q=self.query(); outer=pending.pop(q.get('state',''),None)
             if not outer or not q.get('code'):
                 self.send(400, {'error':'invalid_grant','state_received':bool(q.get('state')),'state_known':bool(outer),'code_received':bool(q.get('code'))}); return
-            discovery=requests.get(ISSUER+'/.well-known/openid-configuration', timeout=3).json()
-            stage='upstream token exchange'
             try:
-                up=requests.post(discovery['token_endpoint'],data={'client_id':'claude','redirect_uri':UPSTREAM_CB,'grant_type':'authorization_code','code':q['code'],'code_verifier':outer['_up_verifier'],'resource':RESOURCE},timeout=3).json()
-                stage='ID token validation'
-                jwks=requests.get(discovery['jwks_uri'],timeout=3).json()
-                kid=jwt.get_unverified_header(up['id_token'])['kid']
-                id_key=next(jwt.PyJWK.from_dict(k) for k in jwks['keys'] if k.get('kid')==kid).key
-                idclaims=jwt.decode(up['id_token'],id_key,algorithms=['RS256'],audience='claude',issuer=ISSUER)
-                if idclaims.get('email_verified') is not True: raise ValueError('unverified')
-            except Exception as exc:
-                self.send(401, {'error':'upstream_auth_failed','stage':stage,'reason':type(exc).__name__}); return
-            code=secrets.token_urlsafe(32); codes[code]=(outer,idclaims['email']);
+                identity=exchange({'grant_type':'authorization_code','redirect_uri':UPSTREAM_CB,
+                                   'code':q['code'],'code_verifier':outer['_up_verifier']})
+            except Exception:
+                self.send(401, {'error':'upstream_auth_failed'}); return
+            code=secrets.token_urlsafe(32)
+            codes[code]=(outer,identity,time.monotonic()+60)
             target=outer['redirect_uri']+'?'+urlencode({'code':code,'state':outer['state']})
             self.send_response(302); self.send_header('Location',target); self.end_headers(); return
         self.send(404, {'error':'not_found'})
@@ -79,16 +82,24 @@ class Handler(BaseHTTPRequestHandler):
         if p.get('grant_type') == 'authorization_code':
             item=codes.pop(p.get('code',''),None)
             if not item: self.send(400, {'error':'invalid_grant'}); return
-            outer,email=item
-            if p.get('redirect_uri') != CALLBACK or not secrets.compare_digest(b64(hashlib.sha256(p.get('code_verifier','').encode()).digest()),outer['code_challenge']):
+            outer,(email,subject,upstream),expires=item
+            if expires < time.monotonic() or p.get('redirect_uri') != CALLBACK or not secrets.compare_digest(b64(hashlib.sha256(p.get('code_verifier','').encode()).digest()),outer['code_challenge']):
                 self.send(400, {'error':'invalid_grant'}); return
-            rt=secrets.token_urlsafe(32); refreshes[rt]=email
+            deadline=time.monotonic()+3600
         elif p.get('grant_type') == 'refresh_token':
-            email=refreshes.get(p.get('refresh_token',''))
-            if not email: self.send(400, {'error':'invalid_grant'}); return
-            rt=p['refresh_token']
+            item=refreshes.pop(p.get('refresh_token',''),None)
+            if not item or item[2] < time.monotonic():
+                self.send(400, {'error':'invalid_grant'}); return
+            previous,upstream,deadline=item
+            try:
+                email,subject,upstream=exchange({'grant_type':'refresh_token','refresh_token':upstream})
+                if subject != previous: raise ValueError('wrong subject')
+            except Exception:
+                self.send(400, {'error':'invalid_grant'}); return
         else: self.send(400, {'error':'unsupported_grant_type'}); return
-        self.send(200, {'access_token':access(email),'token_type':'Bearer','expires_in':300,'refresh_token':rt,'scope':'openid email offline_access'})
+        rt=secrets.token_urlsafe(32)
+        refreshes[rt]=(subject,upstream,deadline)
+        self.send(200, {'access_token':access(email,subject),'token_type':'Bearer','expires_in':300,'refresh_token':rt,'scope':'openid email offline_access'})
 
 def serve(): HTTPServer((HOST, PORT), Handler).serve_forever()
 if __name__ == '__main__': serve()

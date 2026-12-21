@@ -17,6 +17,7 @@ final class Endpoint
     public function __invoke(ServerRequestInterface $request): ResponseInterface
     {
         $path = $request->getUri()->getPath();
+        if ($path === '/metrics') return new Response(200, ['Content-Type'=>'text/plain; version=0.0.4'], Metrics::render());
         if ($path === '/health') return new Response(200, [], 'ok');
         $correlation = bin2hex(random_bytes(16));
         try {

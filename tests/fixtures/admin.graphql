@@ -5,7 +5,7 @@ type UserError { path: [String!], code: String!, message: String! }
 type SearchHitConnection { nodes: [SearchHit!]!, pageInfo: PageInfo!, totalCount: Int! }
 type TextPart { text: String!, match: Boolean! }
 type SearchHit {
-  service: String!, type: String!, documentId: String!, title: String!, snippet: [TextPart!]!, link: String!, date: DateTime
+  service: String!, type: String!, documentId: String!, title: String!, titleParts: [TextPart!]!, snippet: [TextPart!]!, link: String!, date: DateTime
 }
 enum TotalsGroup { YEAR MONTH WEEK SPORT ALL }
 type ActivityTotals { key: String!, count: Int!, distanceMeters: Float!, durationSeconds: Int!, elevationGainMeters: Float! }
@@ -53,3 +53,35 @@ type Mutation {
   doneAutomationReminder(id: ID!, occurrence: String!): AutomationReminderPayload!
   snoozeAutomationReminder(id: ID!, occurrence: String!, until: String!): AutomationReminderPayload!
 }
+# Synthetic composed schema fragment for the Brain capabilities. Append to admin.graphql.
+enum BrainMind { OWNER CLAUDE }
+enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION }
+
+type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, deleted: Boolean! }
+
+type BrainMemory {
+  id: ID!
+  mind: BrainMind!
+  kind: BrainKind!
+  title: String!
+  happenedFrom: DateTime
+  happenedTo: DateTime
+  deletedAt: DateTime
+  happenedIn: BrainMemorySummary
+}
+
+input AddBrainNoteInput {
+  memoryId: ID!
+  text: String!
+  context: String
+  reason: String
+}
+
+type BrainMemoryPayload {
+  memory: BrainMemory
+  actionId: ID
+  userErrors: [UserError!]!
+}
+
+extend type Query { brainMemory(id: ID!): BrainMemory }
+extend type Mutation { addBrainNote(input: AddBrainNoteInput!): BrainMemoryPayload! }

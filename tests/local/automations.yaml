@@ -1,0 +1,30 @@
+services:
+  database:
+    image: postgres:18.7-alpine
+    environment: {POSTGRES_USER: automations, POSTGRES_DB: automations, POSTGRES_PASSWORD: test}
+    tmpfs: [/var/lib/postgresql]
+    volumes:
+      - ../../var/test/migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: pg_isready -h 127.0.0.1 -U automations
+      interval: 1s
+      retries: 30
+  automations:
+    image: personal-hub/automations-dev
+    command: php -S 0.0.0.0:8080 public/index.php
+    working_dir: /app
+    environment:
+      APP_ENV: test
+      SERVICE_NAME: automations
+      AUTOMATIONS_TIME_ZONE: Europe/Budapest
+      OWNER_TOKEN: fake-fixture-owner
+      DATABASE_URL: postgresql://automations:test@database:5432/automations
+      OTEL_PHP_AUTOLOAD_ENABLED: 'false'
+    volumes:
+      - ../../../personal-hub-automations/public:/app/public:ro
+      - ../../../personal-hub-automations/src:/app/src:ro
+      - ../../../personal-hub-automations/config:/app/config:ro
+      - ../../../personal-hub-automations/schema:/app/schema:ro
+      - ../../../personal-hub-automations/vendor:/app/vendor:ro
+    depends_on:
+      database: {condition: service_healthy}

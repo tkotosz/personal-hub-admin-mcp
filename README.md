@@ -1,0 +1,115 @@
+# Hub Admin MCP
+
+A stateless PHP 8.5 and Turnout client of the private Hub GraphQL gateway.
+The official MCP SDK serves Streamable HTTP. A build manifest selects reviewed tools.
+The normal Hub connector stays in service during local testing.
+
+## Checks
+
+Install the locked dependencies with `composer install` and `npm ci --ignore-scripts`.
+Use PHP 8.5, Composer 2, Node 26 and Docker Compose. Only integration checks need
+the sibling Hub checkout containing the gateway prototype. Set `HUB_DIR` to
+choose another checkout.
+
+- `make check` lints PHP, runs PHPUnit and validates all documents against the
+  committed representative API in `tests/fixtures/admin.graphql`.
+- `make image && tests/local/image.sh` builds a local FrankenPHP image, mounts a
+  test manifest and checks health, readiness, discovery and the login challenge.
+- `make integration` composes the fixture API and starts isolated Hive and synthetic
+  subgraph containers plus PHP and a test identity service on loopback. It uses
+  the official TypeScript client, synthetic signatures and no external providers.
+- `make integration-automations` uses the sibling Activities, Inventory, Search
+  and Automations schemas and runs real Automations code with temporary PostgreSQL.
+  It expects the Automations dev image and vendor dependencies from that repo's
+  standalone setup. The other three services still use synthetic data.
+  No worker, provider, shared database, personal data or production credentials are used.
+- To include isolated Dex, create a Python virtual environment with
+  `python3 -m venv var/venv`, then `var/venv/bin/pip install -r tests/local/requirements.txt`.
+  Run `var/venv/bin/python tests/local/dex.py` to inspect claim names and audience.
+  Run `make integration-automations DEX_PYTHON=var/venv/bin/python` for the
+  code flow, S256, refresh and authenticated tool calls. Keep loopback ports
+  33418, 55386 and 55387 free. The local adapter and its in-memory grants are
+  test fixtures, excluded from the image.
+
+## Configuration and registration
+
+Supply the environment variables in `.env.example` to the process. Use a
+dedicated random 32-byte secret encoded in hex. The issuer must issue signed
+RS256 access tokens with the exact MCP URL as the sole audience, a verified
+owner email, subject and lifetime. Keep the browser audience restricted to
+Admin. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
+trusted origins separated by commas. Keep the configured owner time zone in
+sync with Automations. The example uses Budapest.
+
+Validate and generate the manifest before enabling tools. For example, from a
+checkout with Search in its composed admin API, run
+
+```sh
+mkdir -p var
+bin/manifest ../personal-hub/var/supergraph/admin.schema.graphql search >var/candidate.json &&
+  mv var/candidate.json var/manifest.json
+```
+
+Name every selected tool explicitly. Reserve `all` for contract checks.
+Mount the manifest read-only at /app/var/manifest.json. Register its operations
+and service credential on the gateway using Hub's docs/admin-mcp-gateway.md.
+Gateway rollback overlap uses the union of both manifests. Each client uses
+only its exact version. Rotate by accepting two secrets in Hive, switching the
+client, then retiring the old one. A manifest mismatch fails readiness. A
+gateway outage leaves discovery stable and returns an error on calls.
+
+Expose only /mcp and /.well-known/oauth-protected-resource/mcp (plus the root
+metadata alias) on the configured HTTPS host. Keep /metrics, /health and /ready
+internal. Readiness checks local configuration, without querying any service.
+Prometheus counters use tool and outcome labels, with elapsed seconds. The
+counters reset with the container. Logs contain generated correlation IDs,
+latency and outcomes. Never enable SDK request logging. No access token,
+GraphQL text or arbitrary headers are forwarded from the caller to Hive.
+
+## Catalog
+
+| Tool | Example arguments | Effect |
+| --- | --- | --- |
+| search | `{"query":"invoice","first":5}` | Ranked Hub matches, source IDs, title and snippet match flags, Admin paths and cursor |
+| activity_statistics | `{"groupBy":"YEAR","sport":"cycling"}` | Read grouped service totals in meters and seconds |
+| get_spending | `{"groupBy":"CATEGORY","from":"2026-01-01"}` | Read Inventory totals in separate currencies |
+| get_agenda | `{"from":"2027-01-01","to":"2027-01-07"}` | Read occurrences including overdue items |
+| set_reminder | `{"title":"Dentist","date":"2027-01-15","time":"09:00","key":"dentist-jan"}` | Create one reminder, preserving the key for redelivery |
+| snooze_reminder | `{"id":"…","occurrence":"…","until":"2027-01-15T10:00:00Z"}` | Reschedule an occurrence |
+| complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
+| get_context | `{"memoryId":"owner/<uuid>"}` | Optional owner memory summary and explicit place |
+| remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Optional authored note on an existing owner memory |
+
+The seven non-Brain tools are exercised by the integration profile. Keep Brain
+disabled pending a bounded resolver and attribution review. Brain note creation
+does not have an idempotency key. For any uncertain write, check the target in
+Admin before trying again. Resolve ambiguous names with the owner before writes.
+No tool publishes, sends mail, deletes records or accepts general GraphQL.
+
+Add a class implementing `App\Tool`, one same-named GraphQL operation matching
+its operation() value, typed schemas, effect classification, examples and tests.
+Register the class explicitly in Catalog and validate against the composed API
+before adding the tool to a manifest. Changes to automation actions have no
+input into discovery. Update exact package pins and lockfiles together.
+
+## Client compatibility and release
+
+The SDK accepts handshake revisions 2024-11-05, 2025-03-26, 2025-06-18 and
+2025-11-25 and per-request 2026-07-28 metadata. Local tests exercise initialization
+for the four older revisions, a modern list request and the TypeScript client's
+full tool flow. No hosted client has been tested with this server.
+
+Dex 2.46.1 in the isolated test returns the client ID as the audience even when
+the MCP resource is requested. Refresh retains that audience. The test adapter
+uses its own Dex registration and issues a new resource-bound token. It is
+loopback-only and has no persistent signing keys or grant store. A reviewed
+authorization service is required before switching the connector. Retain the
+existing Claude callback. Register ChatGPT independently using the exact URI
+shown in its connection settings. Do not guess its callback ID.
+
+See the [authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization),
+[tools specification](https://modelcontextprotocol.io/specification/latest/server/tools)
+and [ChatGPT authorization guide](https://developers.openai.com/apps-sdk/build/auth/).
+Keep old private routing and metadata together until client and workflow review,
+then switch both together with an approved versioned image. Roll back both routes
+and the image together. Preserve public MCP, its loaders and the Automations catalog.

@@ -1,6 +1,6 @@
 mutation SetReminder($definition: JSON!, $key: String) {
   createAutomationReminder(definition: $definition, key: $key) {
-    reminder { id title status occurrence date dueAt nextAlert snoozedUntil link revision source sourceRevision key definition }
+    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source definition }
     userErrors { path code message }
   }
 }

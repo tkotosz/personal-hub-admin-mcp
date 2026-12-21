@@ -1,6 +1,6 @@
 mutation CompleteReminder($id: ID!, $occurrence: String!) {
   doneAutomationReminder(id: $id, occurrence: $occurrence) {
-    reminder { id title status occurrence date dueAt nextAlert snoozedUntil link revision source sourceRevision key definition }
+    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source }
     userErrors { path code message }
   }
 }
