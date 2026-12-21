@@ -10,6 +10,8 @@ use App\Infrastructure\Metrics;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
 use Mcp\Server\Server;
+use Mcp\Server\Transport\Http\Middleware\CorsMiddleware;
+use Mcp\Server\Transport\Http\Middleware\DnsRebindingProtectionMiddleware;
 use Mcp\Server\Transport\StreamableHttpTransport;
 use Nyholm\Psr7\Factory\Psr17Factory;
 use Nyholm\Psr7\Response;
@@ -70,7 +72,17 @@ final readonly class ServeMcp
                 ), new ToolHandler($tool, $this->pipelines, $this->observe(...)));
             }
             $factory = new Psr17Factory();
-            $response = $builder->build()->run(new StreamableHttpTransport($request, $factory, $factory));
+            $transport = new StreamableHttpTransport(
+                $request,
+                $factory,
+                $factory,
+                // the SDK's defaults allow only localhost and no origin: give them this server's host and origins
+                middleware: [
+                    new CorsMiddleware($guard->trustedOrigins()),
+                    new DnsRebindingProtectionMiddleware([$guard->resourceHost()], $guard->trustedOrigins()),
+                ],
+            );
+            $response = $builder->build()->run($transport);
             return $response->withHeader('X-Correlation-Id', $this->correlation->id)
                 ->withHeader('Cache-Control', 'no-store');
         } catch (Throwable $e) {

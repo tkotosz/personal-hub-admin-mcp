@@ -1,0 +1,89 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Tests\EndToEnd;
+
+use App\Infrastructure\Auth\Guard;
+use App\Presentation\Http\Mcp\Login;
+use App\Tests\TestContainer;
+use Firebase\JWT\JWT;
+use PHPUnit\Framework\Attributes\DataProvider;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpClient\MockHttpClient;
+use Symfony\Component\HttpClient\Response\MockResponse;
+use Turnout\Kernel;
+use Turnout\Testing\Requests;
+
+use function Safe\json_encode;
+use function Safe\openssl_pkey_get_details;
+use function Safe\openssl_pkey_new;
+use function Safe\tempnam;
+
+/**
+ * A signed-in request reaches the MCP server when it names the resource's host (as it does behind
+ * the proxy) and comes from a trusted origin; the MCP SDK's own check refuses any other.
+ */
+final class McpHostTest extends TestCase
+{
+    /** @return iterable<string, array{array<string,string>, int}> */
+    public static function requests(): iterable
+    {
+        yield 'the resource host' => [['Host' => 'admin.example.test'], 200];
+        yield 'the resource host and a trusted origin' => [
+            ['Host' => 'admin.example.test', 'Origin' => 'https://client.example.test'],
+            200,
+        ];
+        yield 'another host' => [['Host' => 'evil.example.test'], 403];
+        yield 'localhost' => [['Host' => 'localhost'], 403];
+    }
+
+    /** @param array<string,string> $headers */
+    #[DataProvider('requests')]
+    public function testASignedInRequestReachesTheServerOnlyOnTheResourceHost(array $headers, int $status): void
+    {
+        $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
+        $rsa = openssl_pkey_get_details($key)['rsa'];
+        self::assertIsArray($rsa);
+        self::assertIsString($rsa['n']);
+        self::assertIsString($rsa['e']);
+        $b64 = static fn(string $bytes): string => rtrim(strtr(base64_encode($bytes), '+/', '-_'), '=');
+        $keys = ['keys' => [[
+            'kty' => 'RSA', 'use' => 'sig', 'alg' => 'RS256', 'kid' => 'test-key',
+            'n' => $b64($rsa['n']), 'e' => $b64($rsa['e']),
+        ]]];
+        $issuer = 'https://issuer.example.test';
+        $token = JWT::encode([
+            'iss' => $issuer, 'aud' => 'claude', 'sub' => 'agent-1', 'email' => 'owner@example.test',
+            'email_verified' => true, 'iat' => time(), 'exp' => time() + 300,
+        ], $key, 'RS256', 'test-key');
+        $login = new Login(static fn(): Guard => new Guard(
+            $issuer,
+            'https://admin.example.test/mcp',
+            'owner@example.test',
+            new MockHttpClient(new MockResponse(json_encode($keys))),
+            tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-keys'),
+            ['claude'],
+            ['https://client.example.test'],
+            'http://identity.example.test/keys',
+        ));
+        $kernel = Kernel::boot(dirname(__DIR__, 2), [...TestContainer::services(), Login::class => $login]);
+
+        $request = Requests::json('/mcp', [
+            'jsonrpc' => '2.0', 'id' => 1, 'method' => 'initialize', 'params' => [
+                'protocolVersion' => '2025-06-18', 'capabilities' => [],
+                'clientInfo' => ['name' => 'test', 'version' => '1'],
+            ],
+        ])->withHeader('Authorization', 'Bearer ' . $token)
+            ->withHeader('Accept', 'application/json, text/event-stream');
+        foreach ($headers as $name => $value) {
+            $request = $request->withHeader($name, $value);
+        }
+        $response = $kernel->handle($request);
+
+        self::assertSame($status, $response->getStatusCode(), (string) $response->getBody());
+        if (isset($headers['Origin']) && $status === 200) {
+            self::assertSame($headers['Origin'], $response->getHeaderLine('Access-Control-Allow-Origin'));
+        }
+    }
+}
