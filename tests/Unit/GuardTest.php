@@ -252,6 +252,21 @@ final class GuardTest extends TestCase
         }
     }
 
+    public function testReportsTheResourceHostAndTheTrustedOrigins(): void
+    {
+        $guard = new Guard(
+            self::ISSUER,
+            'https://MCP.example.test:8443/mcp',
+            self::OWNER,
+            new MockHttpClient(),
+            $this->cache,
+            self::CLIENTS,
+            ['https://client.example.test'],
+        );
+        self::assertSame('mcp.example.test', $guard->resourceHost());
+        self::assertSame(['https://client.example.test'], $guard->trustedOrigins());
+    }
+
     public function testLoopbackOriginIsAcceptedWithAPort(): void
     {
         $guard = new Guard(

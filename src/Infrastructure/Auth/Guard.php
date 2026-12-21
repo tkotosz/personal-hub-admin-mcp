@@ -129,6 +129,18 @@ final class Guard
         return new AuthenticatedPrincipal($subject, $tokenOwner);
     }
 
+    /** The host requests must name: the resource's (lowercase). */
+    public function resourceHost(): string
+    {
+        return strtolower((string) parse_url($this->resource, PHP_URL_HOST));
+    }
+
+    /** @return list<string> the origins a request may come from */
+    public function trustedOrigins(): array
+    {
+        return $this->allowedOrigins;
+    }
+
     /** @return array<string,string|list<string>> OAuth protected-resource metadata (RFC 9728). */
     public function protectedResourceMetadata(): array
     {
