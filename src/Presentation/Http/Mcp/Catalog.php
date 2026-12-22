@@ -37,6 +37,7 @@ final readonly class Catalog
             new Tools\FindItems(), new Tools\GetItem(), new Tools\ListItemCategories(),
             new Tools\AddPurchase(), new Tools\AddItem(), new Tools\UpdateItem(), new Tools\MarkItemGone(),
             new Tools\AddItemNote(), new Tools\RemoveItemEntry(),
+            new Tools\GetUploadUrl(), new Tools\MoveFile(), new Tools\AttachFile(),
             new Tools\FindPhotos(), new Tools\GetPhoto(),
         ];
         $byName = [];

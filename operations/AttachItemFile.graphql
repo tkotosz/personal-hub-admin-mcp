@@ -1,0 +1,7 @@
+mutation AttachItemFile($input: AddItemFileInput!) {
+  addItemFile(input: $input) {
+    entry { id }
+    item { id name }
+    userErrors { path code message }
+  }
+}

@@ -10728,6 +10728,243 @@
         true,
         true
     ],
+    "get_upload_url": [
+        "Put a file into the hub: one the owner attached to the chat, or one on the computer you work on. Gives a one-use address (url), valid for 15 minutes, and the path the file will have in inbox/. Then send the file yourself, with your shell or code tool: curl -sS -w '\\n%{http_code}\\n' -T '<file>' -H 'Content-Type: <mediaType>' '<url>'. 201 means it is in the hub; that answer has its id, for move_file, which puts it where it belongs. Whoever has the address can use it: never repeat it to the owner or write it down. One file and one try per address: after a failure ask for a new one. A 403 or a failed connection that is not the hub's own JSON comes from the proxy of your sandbox: the owner can allow the address's host (in claude.ai: Settings, Capabilities, Allowed websites) or upload the file in Admin at /browse?path=inbox&upload. In claude.ai attached files are in /mnt/user-data/uploads/, with a random prefix before their name (7ec794c3-invoice.pdf).",
+        {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The file's own name, without such a prefix. A pasted picture has none: say in a few words what it shows, with the day (boiler-label-2026-12-14.png), never image.png."
+                },
+                "mediaType": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Such as application/pdf."
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "url": {
+                    "type": "string"
+                },
+                "path": {
+                    "type": "string"
+                },
+                "expiresAt": {
+                    "type": "string"
+                }
+            },
+            "required": [
+                "url",
+                "path",
+                "expiresAt"
+            ]
+        },
+        "GetUploadUrl",
+        false,
+        false,
+        false
+    ],
+    "move_file": [
+        "Put a file where it belongs, or rename it: from inbox/ after an upload, or from anywhere. It keeps its id, and missing folders are made. A path that is taken is refused; nothing is ever overwritten. Where files go: inventory/<item id>/<name> for an item, inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service then reads in by itself, documents/<year>/<name> for other papers. Find a file's id with search (services: files): it is the documentId.",
+        {
+            "type": "object",
+            "properties": {
+                "fileId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From the upload's answer, or from search."
+                },
+                "to": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 1024,
+                    "description": "The full new path with its name: documents/2026/invoice.pdf."
+                }
+            },
+            "required": [
+                "fileId",
+                "to"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "file": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "path": {
+                            "type": "string"
+                        },
+                        "adminPath": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "path",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "file"
+            ]
+        },
+        "MoveFile",
+        false,
+        true,
+        true
+    ],
+    "attach_file": [
+        "Record a file of the hub on one of the owner's things, on a purchase or on a memory: exactly one of itemId, purchaseId and memoryId. The invoice of an order goes on the purchase, so all its items have it. Move the file to its place first (move_file): the record keeps its path, so a file still in inbox/ is refused. Find a file's id with search (services: files): it is the documentId. A repeat records it a second time on an item or a purchase. Taken off an item with remove_item_entry (entryId), off a memory with undo_memory_change (actionId), off a purchase only in Admin.",
+        {
+            "type": "object",
+            "properties": {
+                "fileId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items."
+                },
+                "purchaseId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From get_item."
+                },
+                "memoryId": {
+                    "type": "string",
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "role": {
+                    "type": "string",
+                    "enum": [
+                        "RECEIPT",
+                        "WARRANTY",
+                        "MANUAL",
+                        "PHOTO",
+                        "OTHER"
+                    ],
+                    "description": "What it is to the item or the purchase. When left out: OTHER on an item, RECEIPT on a purchase. Not for a memory."
+                }
+            },
+            "required": [
+                "fileId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "attachedTo": {
+                    "type": "object",
+                    "properties": {
+                        "kind": {
+                            "type": "string",
+                            "enum": [
+                                "ITEM",
+                                "PURCHASE",
+                                "MEMORY"
+                            ]
+                        },
+                        "id": {
+                            "type": "string"
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "kind",
+                        "id",
+                        "name",
+                        "adminPath"
+                    ]
+                },
+                "file": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": "string"
+                        },
+                        "name": {
+                            "type": "string"
+                        },
+                        "path": {
+                            "type": "string"
+                        },
+                        "adminPath": {
+                            "type": "string"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "path",
+                        "adminPath"
+                    ]
+                },
+                "entryId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "actionId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "attachedTo",
+                "file",
+                "entryId",
+                "actionId"
+            ]
+        },
+        "AttachItemFile",
+        false,
+        false,
+        false,
+        [
+            "ReadFile",
+            "AttachPurchaseFile",
+            "AttachMemoryFile"
+        ]
+    ],
     "find_photos": [
         "Find the owner's photos and videos in Google Photos by when, where, who is on them or words, the latest taken first, a page at a time. Everything given has to hold. link opens the photo in Google Photos: give it to the owner. get_photo shows the picture. text looks only in the caption and the file's name, not at what is on the picture; people are the names Google recognized. For the photos of an activity or a trip, give its start and end. New photos arrive about once a month.",
         {

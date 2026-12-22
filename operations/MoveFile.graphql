@@ -1,0 +1,6 @@
+mutation MoveFile($id: ID!, $to: String!) {
+  moveFile(id: $id, to: $to) {
+    file { id path name }
+    userErrors { path code message }
+  }
+}

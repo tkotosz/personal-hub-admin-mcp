@@ -1,0 +1,7 @@
+mutation AttachMemoryFile($input: AttachBrainFileInput!) {
+  attachBrainFile(input: $input) {
+    memory { id title }
+    actionId
+    userErrors { path code message }
+  }
+}
