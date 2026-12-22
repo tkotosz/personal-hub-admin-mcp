@@ -1,6 +1,6 @@
 Feature: Remember
   Rules:
-    - Save the intended note as written when it identifies an owner memory.
+    - Save the intended note as written on a memory of either mind.
     - Give the owner the saved action's receipt.
     - If saving the note cannot be confirmed, identify the uncertain result before trying again.
 
@@ -10,8 +10,13 @@ Feature: Remember
     Then I receive the note receipt for the owner bicycle memory
     And the bicycle note was saved as "The new tire is 32 millimeters wide."
 
-  Scenario: Keep private memories outside this workflow
-    When I ask to remember "A private preference." on a private memory
+  Scenario: Record a note on a memory of Claude's own
+    Given Brain confirms the note was saved
+    When I ask to remember "Ask before deploying." on a memory of Claude's own
+    Then the note was saved on that memory of Claude's own
+
+  Scenario: The memory is named wrongly
+    When I ask to remember "A note." on a memory named by its title
     Then the note is refused as "invalid_input"
     And Brain received no note
 

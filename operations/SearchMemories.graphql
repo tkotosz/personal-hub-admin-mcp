@@ -1,0 +1,7 @@
+query SearchMemories($words: String!, $mind: BrainSearchMind, $kind: BrainKind, $happenedFrom: DateTime, $happenedTo: DateTime, $deleted: Boolean, $first: Int) {
+  brainSearch(words: $words, mind: $mind, kind: $kind, happenedFrom: $happenedFrom, happenedTo: $happenedTo, deleted: $deleted, first: $first) {
+    hits { memory { id kind title happenedFrom deleted } matchedIn }
+    total
+    meaningSkipped
+  }
+}

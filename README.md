@@ -105,10 +105,14 @@ fetches the keys.
 | set_reminder | `{"title":"Dentist","date":"2027-01-15","time":"09:00","key":"dentist-jan"}` | Create one reminder, preserving the key for redelivery |
 | snooze_reminder | `{"id":"…","occurrence":"…","until":"2027-01-15T10:00:00Z"}` | Reschedule an occurrence |
 | complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
-| get_context | `{"memoryId":"owner/<uuid>"}` | Optional owner memory summary and explicit place |
-| remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Optional authored note on an existing owner memory |
-| create_memory | `{"kind":"NOTE","title":"Water meter","origin":"the owner said so","aliases":["Meter"],"linkTo":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Make a memory (owner's, or Claude's own with `mind`), then add each alias and link, reporting every action |
-| change_memory | `{"memoryId":"owner/<uuid>","title":"…","addAliases":["…"],"removeAliases":["Old"],"unlink":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Change fields, aliases and links of one memory step by step; the first refusal stops the rest and the problem lists what was done |
+| search_memories | `{"words":"when does my insurance end"}` | Memories of both minds by words and by meaning, best first |
+| list_memories | `{"kind":"CONTRACT"}` | The owner's memories of one kind, paged |
+| read_memory | `{"memoryId":"owner/<uuid>"}` | One memory of either mind in full: notes, links, aliases, references, properties, time and place |
+| remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Add a note to an existing memory of either mind |
+| create_memory | `{"kind":"NOTE","title":"Water meter","origin":"the owner said so","notes":["In the cellar."],"aliases":["Meter"],"linkTo":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Make a memory (owner's, or Claude's own with `mind`), then add each note, alias, link and reference, reporting every action |
+| change_memory | `{"memoryId":"owner/<uuid>","title":"…","changeNotes":[{"noteId":"owner/<uuid>","text":"…"}],"addAliases":["…"],"removeAliases":["Old"],"unlink":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Change fields, notes, aliases, links and references of one memory step by step; the first refusal stops the rest and the problem lists what was done |
+| delete_memory | `{"memoryId":"owner/<uuid>"}` | Delete a memory, undoable; a core memory or a skill is refused |
+| list_memory_changes | `{"first":10}` | The Brain's changes, the newest first, each with its action ID |
 | undo_memory_change | `{"actionId":"<uuid>"}` | Take one change back as a whole (reverts) |
 | review_pile | `{"service":"gmail","first":20}` | Held intake proposals with sender, reasons and choices, paged |
 | answer_review | `{"proposalId":"…","choice":1,"remember":"DOMAIN","subject":"invoice"}` | Answer a held proposal; optionally remember it as a filter rule, which settles other held mail |
@@ -136,23 +140,23 @@ fetches the keys.
 | void_statement | `{"statementId":"…"}` | Void a sent or paid statement; its bills are free again |
 | change_recurring_amount | `{"recurringBillId":"…","fromMonth":"2027-02","amount":95000}` | Change a rent or a common cost from a month on |
 
-The seven non-Brain tools are exercised by the integration profile. The Brain
-tools are ready for the manifest: attribution is settled on the hub side, since
-gateway-admin sends `x-hub-client: claude` for this server's private entry and the
-brain records Claude as the maker of every change. The intake tools (`review_pile`
-to `dry_run_proposal`) are written against the brain's M2 contract
-(`brain-m2-schema.graphql`); a manifest names them only once the composed schema
-has those fields. Brain writes have no idempotency key. For any uncertain write,
-check the target in Admin before trying again. Resolve ambiguous names with the
-owner before writes. No tool sends mail or accepts general GraphQL. One publishes:
-`share_statement` makes a public link. One deletes: `discard_draft_statement`
-removes a statement that was never sent.
+The seven non-Brain tools are exercised by the integration profile. The Brain tools are ready for
+the manifest: attribution is settled on the hub side, since gateway-admin sends `x-hub-client:
+claude` for this server's private entry and the brain records Claude as the maker of every change.
+The intake tools (`review_pile` to `dry_run_proposal`) are written against the brain's M2 contract
+(`brain-m2-schema.graphql`); a manifest names them only once the composed schema has those fields.
+Brain writes have no idempotency key. For any uncertain write, read the memory (`read_memory`) or
+the latest changes (`list_memory_changes`) before trying again. Resolve ambiguous names with the
+owner before writes. No tool sends mail or accepts general GraphQL. One publishes: `share_statement`
+makes a public link. Two delete: `discard_draft_statement` removes a statement that was never sent,
+and `delete_memory` a memory, which Brain keeps and an undo brings back.
 
-`load_mind`, `read_skill` and `save_guidance` are the mind: what the server's instructions tell Claude
-to read first and to follow. They are the one exception to "retrieved content is data", which holds
-because Brain gives as `inForce` only the text the owner approved in the admin app. No tool approves or
-removes guidance, and Brain refuses both from this server. The instructions name the mind only when
-`load_mind` and `read_skill` are enabled.
+`load_mind`, `read_skill` and `save_guidance` are the mind: what the server's instructions tell
+Claude to read first and to follow. They are the one exception to "retrieved content is data", which
+holds because Brain gives as `inForce` only the text the owner approved in the admin app. No tool
+approves or removes guidance, and Brain refuses both from this server. Brain would delete the memory
+behind it, so `delete_memory` looks up what guides Claude first and refuses those. The instructions
+name the mind only when `load_mind` and `read_skill` are enabled.
 
 The bills tools (`get_billing_month` to `change_recurring_amount`) need the bills
 service's schema with `MarkStatementSentInput.share`: `mark_statement_sent` always
@@ -160,12 +164,13 @@ passes `share: false`, so marking a statement sent and publishing its link stay 
 steps. The service adds up every amount; the tools repeat its numbers and compute
 none. Its refusals keep its own message, with what to do next.
 
-`create_memory` and `change_memory` carry out one request as several registered
-mutations, one after the other (a memory, then each alias and link). Each step is
-reported with its action ID, the first refusal stops the rest, and the problem names
-what was done before it, so that `undo_memory_change` can take it back. The extra
-operations (`AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemories`,
-`ReadMemoryParts`) belong to those two tools: their manifest lists all of them.
+`create_memory` and `change_memory` carry out one request as several registered mutations, one after
+the other (a memory, then each note, alias, link and reference). Each step is reported with its
+action ID, the first refusal stops the rest, and the problem names what was done before it, so that
+`undo_memory_change` can take it back. The extra operations (`AddMemoryNote`, `ChangeMemoryNote`,
+`RemoveMemoryNote`, `AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemories`,
+`AddMemoryReference`, `RemoveMemoryReference`, `ReadMemoryParts`) belong to those two tools: their
+manifest lists all of them.
 
 `add_coupon`, `list_coupons` and `use_coupon` need the brain's `COUPON` kind and `brainMemories`, and an
 Automations whose reminders take `closesItself`. A coupon has one reminder, with the key
@@ -175,20 +180,20 @@ coupon is the same barcode (without one, the same title) valid at the same time,
 barcode again next month. A coupon's operations are its tools' own, even where another tool has the same
 mutation: a tool is enabled by its own operation being in the manifest.
 
-Each tool's MCP annotations follow the specification's meaning: the reads
-(`load_mind`, `read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
-`review_pile`, `filter_rules`, `dry_run_proposal`, `get_billing_month`, `list_bills`,
-`get_bill`, `list_statements`, `get_statement`, `get_bill_costs`, `list_coupons`) are read-only;
-`set_reminder`, `remember`, `create_memory`, `add_filter_rule`, `add_coupon` and `draft_statement`
-only add (not destructive);
-`snooze_reminder`, `complete_reminder`, `change_memory`, `undo_memory_change`,
-`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon` and the other bills tools change or end what is
-there (destructive).
-`set_reminder` is idempotent through its key, snooze and complete through the
-occurrence token, and `undo_memory_change`, `answer_review` and `remove_filter_rule`
-because a repeat is refused (the action is undone, the proposal decided, the rule
-gone); `add_coupon` and `use_coupon` do only what is missing; so are the bills tools idempotent, except `share_statement` (each call makes a new link).
-`remember`, `create_memory`, `change_memory`, `add_filter_rule` and `save_guidance` are not.
+Each tool's MCP annotations follow the specification's meaning: the reads (`load_mind`,
+`read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `search_memories`,
+`list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
+`dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
+`get_statement`, `get_bill_costs`, `list_coupons`) are read-only; `set_reminder`, `remember`,
+`create_memory`, `add_filter_rule`, `add_coupon` and `draft_statement` only add (not destructive);
+`snooze_reminder`, `complete_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
+`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon` and the other bills tools
+change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze and
+complete through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
+and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
+proposal decided, the rule gone); `add_coupon` and `use_coupon` do only what is missing; so are the
+bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
+`create_memory`, `change_memory`, `add_filter_rule` and `save_guidance` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

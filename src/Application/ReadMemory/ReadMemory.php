@@ -2,23 +2,22 @@
 
 declare(strict_types=1);
 
-namespace App\Application\GetContext;
+namespace App\Application\ReadMemory;
 
-use App\Application\GetContext\Component\FindMemory;
-use App\Application\GetContext\Component\SelectOwnerMemory;
+use App\Application\ReadMemory\Component\FindMemory;
 use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-final readonly class GetContext
+/** One memory of either mind in full: its notes, links and everything else it has. */
+final readonly class ReadMemory
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */
     public function __invoke(): Pipeline
     {
-        return Pipeline::for(Input::class, 'Get context')
-            ->pipe(SelectOwnerMemory::class)
+        return Pipeline::for(Input::class, 'Read a memory')
             ->pipe(FindMemory::class);
     }
 }

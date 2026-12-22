@@ -4,5 +4,7 @@ query ReadMemoryParts($id: ID!) {
     deletedAt
     aliases { id name }
     links { id type outgoing other { id } }
+    notes { id }
+    references { id address }
   }
 }

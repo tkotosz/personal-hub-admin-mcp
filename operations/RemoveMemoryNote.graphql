@@ -1,0 +1,6 @@
+mutation RemoveMemoryNote($input: RemoveBrainNoteInput!) {
+  removeBrainNote(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

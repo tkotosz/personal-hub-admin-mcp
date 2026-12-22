@@ -35,8 +35,7 @@ final readonly class MakeMemory
         return new Created(
             $id,
             new Applied("created memory {$id->asString()}", $applied->actionId, $applied->payload),
-            $new->aliases,
-            $new->links,
+            $new->additions,
         );
     }
 }

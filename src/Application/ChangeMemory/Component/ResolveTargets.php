@@ -5,16 +5,16 @@ declare(strict_types=1);
 namespace App\Application\ChangeMemory\Component;
 
 use App\Application\ChangeMemory\Data\Changes;
+use App\Application\ChangeMemory\Data\Parts;
 use App\Application\ChangeMemory\Data\Plan;
 use App\Application\Shared\BrainPayload;
-use App\Application\Shared\MemoryFields;
 use App\Application\Shared\MemoryStep;
 use App\Domain\Gateway;
 use App\Domain\Problem;
 
 /**
- * Turns the changes into steps. An alias given by its text and a link to take away are found on
- * the memory first, so that one that is not there is refused before anything is changed.
+ * Turns the changes into steps. An alias given by its text, and a link, a reference and a note, are
+ * found on the memory first, so that one that is not there is refused before anything is changed.
  */
 final readonly class ResolveTargets
 {
@@ -24,27 +24,31 @@ final readonly class ResolveTargets
 
     public function __invoke(Changes $changes): Plan|Problem
     {
-        $aliases = [];
-        $links = [];
-        if ($changes->needsLookup()) {
-            $parts = $this->parts($changes);
-            if ($parts instanceof Problem) {
-                return $parts;
-            }
-            [$aliases, $links] = $parts;
+        $parts = $changes->needsLookup() ? $this->parts($changes) : Parts::none();
+        if ($parts instanceof Problem) {
+            return $parts;
+        }
+        $removals = self::removals($changes, $parts);
+        if ($removals instanceof Problem) {
+            return $removals;
         }
         $id = $changes->memory->asString();
+        $fields = $changes->fields === [] ? [] : [new MemoryStep(
+            'ChangeMemory',
+            'changeBrainMemory',
+            ['memoryId' => $id] + $changes->fields,
+            'changed ' . implode(', ', array_keys($changes->fields)),
+        )];
+
+        return new Plan($changes->memory, [...$fields, ...$removals, ...$changes->additions->steps($changes->memory)]);
+    }
+
+    /** @return list<MemoryStep>|Problem what goes, then the notes rewritten */
+    private static function removals(Changes $changes, Parts $parts): array|Problem
+    {
         $steps = [];
-        if ($changes->fields !== []) {
-            $steps[] = new MemoryStep(
-                'ChangeMemory',
-                'changeBrainMemory',
-                ['memoryId' => $id] + $changes->fields,
-                'changed ' . implode(', ', array_keys($changes->fields)),
-            );
-        }
         foreach ($changes->unlink as $unlink) {
-            $found = $links[$unlink['memoryId'] . ' ' . $unlink['type']] ?? [];
+            $found = $parts->links($unlink['memoryId'], $unlink['type']);
             if ($found === []) {
                 return new Problem('not_found', "The memory has no {$unlink['type']} link with {$unlink['memoryId']}.");
             }
@@ -58,7 +62,7 @@ final readonly class ResolveTargets
             }
         }
         foreach ($changes->removeAliases as $alias) {
-            $aliasId = Changes::isText($alias) ? $aliases[mb_strtolower($alias, 'UTF-8')] ?? null : strtolower($alias);
+            $aliasId = Changes::isText($alias) ? $parts->alias($alias) : strtolower($alias);
             if ($aliasId === null) {
                 return new Problem('not_found', "The memory has no alias \"$alias\".");
             }
@@ -69,20 +73,50 @@ final readonly class ResolveTargets
                 "removed alias \"$alias\""
             );
         }
+        foreach ($changes->removeReferences as $given) {
+            $referenceId = $parts->reference($given);
+            if ($referenceId === null) {
+                return new Problem('not_found', "The memory has no reference $given.");
+            }
+            $steps[] = new MemoryStep(
+                'RemoveMemoryReference',
+                'removeBrainReference',
+                ['referenceId' => $referenceId],
+                "removed reference $given",
+            );
+        }
+        foreach ($changes->removeNotes as $noteId) {
+            if (!$parts->hasNote($noteId)) {
+                return self::noSuchNote($noteId);
+            }
+            $steps[] = new MemoryStep(
+                'RemoveMemoryNote',
+                'removeBrainNote',
+                ['noteId' => $noteId],
+                "removed note $noteId",
+            );
+        }
+        foreach ($changes->changeNotes as $note) {
+            if (!$parts->hasNote($note['noteId'])) {
+                return self::noSuchNote($note['noteId']);
+            }
+            $steps[] = new MemoryStep(
+                'ChangeMemoryNote',
+                'changeBrainNote',
+                $note,
+                "changed note {$note['noteId']}",
+            );
+        }
 
-        return new Plan($changes->memory, [...$steps, ...MemoryFields::extensions(
-            $changes->memory,
-            $changes->addAliases,
-            $changes->link
-        )]);
+        return $steps;
     }
 
-    /**
-     * Alias IDs by lower-case text, and link IDs by "<other memory> <type>".
-     *
-     * @return array{array<string, string>, array<string, list<string>>}|Problem
-     */
-    private function parts(Changes $changes): array|Problem
+    private static function noSuchNote(string $noteId): Problem
+    {
+        return new Problem('not_found', "The memory has no note $noteId. read_memory gives the IDs of its notes.");
+    }
+
+    private function parts(Changes $changes): Parts|Problem
     {
         $result = $this->gateway->execute('ReadMemoryParts', ['id' => $changes->memory->asString()]);
         if ($result instanceof Problem) {
@@ -92,26 +126,7 @@ final readonly class ResolveTargets
         if (!is_array($memory) || ($memory['deletedAt'] ?? null) !== null) {
             return new Problem('not_found', 'The memory is missing or deleted. Verify the memory ID in Brain.');
         }
-        if (!is_array($memory['aliases'] ?? null) || !is_array($memory['links'] ?? null)) {
-            return BrainPayload::unconfirmed(false);
-        }
-        $aliases = [];
-        foreach ($memory['aliases'] as $alias) {
-            if (is_array($alias) && is_string($alias['id'] ?? null) && is_string($alias['name'] ?? null)) {
-                $aliases[mb_strtolower($alias['name'], 'UTF-8')] = $alias['id'];
-            }
-        }
-        $links = [];
-        foreach ($memory['links'] as $link) {
-            $other = is_array($link) && is_array($link['other'] ?? null) ? $link['other']['id'] ?? null : null;
-            if (
-                is_array($link) && is_string($link['id'] ?? null) && is_string($link['type'] ?? null)
-                && is_string($other)
-            ) {
-                $links[strtolower($other) . ' ' . $link['type']][] = $link['id'];
-            }
-        }
 
-        return [$aliases, $links];
+        return Parts::of($memory) ?? BrainPayload::unconfirmed(false);
     }
 }

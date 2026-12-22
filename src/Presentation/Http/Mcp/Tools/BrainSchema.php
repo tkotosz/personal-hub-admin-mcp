@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\Shared\MemoryFields;
+use App\Application\Shared\MemoryFilters;
 use App\Domain\BrainMemoryId;
 
 /** The schemas the brain tools share. */
@@ -53,6 +54,97 @@ final class BrainSchema
             ],
             'maxItems' => MemoryFields::MAX_ITEMS,
             'description' => $description,
+        ];
+    }
+
+    /** @return array<string, mixed> texts to add, each at most so long */
+    public static function texts(string $description, int $max): array
+    {
+        return [
+            'type' => 'array',
+            'items' => ['type' => 'string', 'minLength' => 1, 'maxLength' => $max],
+            'maxItems' => MemoryFields::MAX_ITEMS,
+            'description' => $description,
+        ];
+    }
+
+    /** @return array<string, mixed> */
+    public static function kind(): array
+    {
+        return ['type' => 'string', 'enum' => MemoryFilters::KINDS];
+    }
+
+    /** @return array<string, mixed> */
+    public static function first(): array
+    {
+        return ['type' => 'integer', 'minimum' => 1, 'maximum' => MemoryFilters::MAX_FIRST, 'default' => 20];
+    }
+
+    /** @return array<string, mixed> */
+    public static function after(): array
+    {
+        return [
+            'type' => 'string',
+            'maxLength' => MemoryFilters::MAX_CURSOR,
+            'description' => 'The endCursor of the previous page.',
+        ];
+    }
+
+    /**
+     * A memory as another answer names it, with what is said beside it.
+     *
+     * @param array<string, mixed> $more
+     * @return array<string, mixed>
+     */
+    public static function memory(array $more = []): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => $more + [
+                'memoryId' => self::memoryId(),
+                'kind' => ['type' => 'string'],
+                'title' => ['type' => 'string'],
+                'happenedFrom' => ['type' => ['string', 'null']],
+                'happenedTo' => ['type' => ['string', 'null']],
+                'deleted' => ['type' => 'boolean'],
+            ],
+            'required' => ['memoryId', 'kind', 'title', ...array_keys($more)],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $properties all of them always given
+     * @return array<string, mixed>
+     */
+    public static function listOf(array $properties): array
+    {
+        return [
+            'type' => 'array',
+            'items' => ['type' => 'object', 'properties' => $properties, 'required' => array_keys($properties)],
+        ];
+    }
+
+    /**
+     * @param array<string, mixed> $item
+     * @return array<string, mixed>
+     */
+    public static function page(string $name, array $item): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => [
+                $name => ['type' => 'array', 'items' => $item],
+                'pageInfo' => [
+                    'type' => 'object',
+                    'properties' => [
+                        'hasNextPage' => ['type' => 'boolean'],
+                        'endCursor' => ['type' => ['string', 'null']],
+                    ],
+                    'required' => ['hasNextPage', 'endCursor'],
+                ],
+                'totalCount' => ['type' => 'integer'],
+            ],
+            'required' => [$name, 'pageInfo', 'totalCount'],
         ];
     }
 

@@ -6,7 +6,6 @@ namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\Remember\Data\AuthoredNote;
 use App\Application\Remember\Remember as RememberUseCase;
-use App\Domain\BrainMemoryId;
 use App\Presentation\Http\Mcp\Tool;
 
 final class Remember implements Tool
@@ -18,8 +17,10 @@ final class Remember implements Tool
 
     public function description(): string
     {
-        return 'Save a note on a known owner Brain memory when the owner explicitly asks to remember it.'
-            . ' Supply the selected memory ID and the intended note text.';
+        return 'Add a note to a known Brain memory of either mind: what the owner asks to remember about it, or '
+            . 'what work on it should leave for later (its state, a decision, a lesson). The text is kept as '
+            . 'given. Read the memory first (read_memory): when a note there is outdated, rewrite that one with '
+            . 'change_memory instead of adding another. Not for a core memory or a skill: use save_guidance.';
     }
 
     /** @return array<string, mixed> */
@@ -28,7 +29,7 @@ final class Remember implements Tool
         return [
             'type' => 'object',
             'properties' => [
-                'memoryId' => ['type' => 'string', 'pattern' => BrainMemoryId::OWNER_PATTERN],
+                'memoryId' => BrainSchema::memoryId(),
                 'text' => ['type' => 'string', 'minLength' => 1, 'maxLength' => AuthoredNote::MAX_TEXT_LENGTH],
             ],
             'required' => ['memoryId', 'text'],
@@ -42,7 +43,7 @@ final class Remember implements Tool
         return [
             'type' => 'object',
             'properties' => [
-                'memoryId' => ['type' => 'string', 'pattern' => BrainMemoryId::OWNER_PATTERN],
+                'memoryId' => BrainSchema::memoryId(),
                 'actionId' => ['type' => 'string'],
             ],
             'required' => ['memoryId', 'actionId'],

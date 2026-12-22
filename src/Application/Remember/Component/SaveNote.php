@@ -46,7 +46,7 @@ final readonly class SaveNote
         return match (is_array($error) ? $error['code'] ?? null : null) {
             'NOT_FOUND', 'MEMORY_DELETED' => new Problem(
                 'not_found',
-                'The owner memory is missing or deleted. Verify the memory ID in Brain.',
+                'The memory is missing or deleted. Verify the memory ID in Brain.',
             ),
             'CHANGED_MEANWHILE' => new Problem(
                 'conflict',

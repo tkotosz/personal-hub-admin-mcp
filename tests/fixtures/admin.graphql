@@ -57,23 +57,31 @@ type Mutation {
 enum BrainMind { OWNER CLAUDE }
 enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION COUPON }
 
-type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, deleted: Boolean! }
+type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, deleted: Boolean! }
 
 type BrainMemory {
   id: ID!
   mind: BrainMind!
   kind: BrainKind!
   title: String!
+  why: String
+  appliesWhen: String
+  origin: String!
+  evidence: String
   happenedFrom: DateTime
   happenedTo: DateTime
   deletedAt: DateTime
   happenedIn: BrainMemorySummary
+  happenedHere: [BrainMemorySummary!]!
+  happenedHereCount: Int!
+  references: [BrainReference!]!
   aliases: [BrainAlias!]!
   links: [BrainLink!]!
   notes: [BrainNote!]!
   properties: JSON!
 }
-type BrainNote { id: ID!, text: String! }
+type BrainNote { id: ID!, text: String!, madeBy: BrainMaker!, writtenAt: DateTime! }
+type BrainReference { id: ID!, address: String!, smallCopy: JSON!, goneAt: DateTime, brokenAt: DateTime, madeBy: BrainMaker!, addedAt: DateTime! }
 
 input AddBrainNoteInput {
   memoryId: ID!
@@ -143,7 +151,20 @@ input LinkBrainMemoriesInput { fromId: ID!, toId: ID!, type: BrainLinkType!, sta
 input UnlinkBrainMemoriesInput { linkId: ID!, context: String, reason: String }
 input UndoBrainActionInput { actionId: ID!, context: String, reason: String }
 
+input DeleteBrainMemoryInput { memoryId: ID!, context: String, reason: String }
+input ChangeBrainNoteInput { noteId: ID!, text: String!, context: String, reason: String }
+input RemoveBrainNoteInput { noteId: ID!, context: String, reason: String }
+input AddBrainReferenceInput { memoryId: ID!, address: String!, smallCopy: JSON, context: String, reason: String }
+input RemoveBrainReferenceInput { referenceId: ID!, context: String, reason: String }
+type BrainActionConnection { nodes: [BrainAction!]!, pageInfo: PageInfo!, totalCount: Int! }
+
+extend type Query { brainActions(first: Int, after: String): BrainActionConnection! }
 extend type Mutation {
+  deleteBrainMemory(input: DeleteBrainMemoryInput!): BrainMemoryPayload!
+  changeBrainNote(input: ChangeBrainNoteInput!): BrainMemoryPayload!
+  removeBrainNote(input: RemoveBrainNoteInput!): BrainMemoryPayload!
+  addBrainReference(input: AddBrainReferenceInput!): BrainMemoryPayload!
+  removeBrainReference(input: RemoveBrainReferenceInput!): BrainMemoryPayload!
   createBrainMemory(input: CreateBrainMemoryInput!): BrainMemoryPayload!
   changeBrainMemory(input: ChangeBrainMemoryInput!): BrainMemoryPayload!
   addBrainAlias(input: AddBrainAliasInput!): BrainMemoryPayload!
@@ -569,10 +590,11 @@ extend type Mutation {
 # Coupons: memories of a kind listed without words, a search for the store, a reminder withdrawn by its key.
 type BrainListedMemory { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, happenedTo: DateTime, properties: JSON! }
 type BrainMemoryConnection { nodes: [BrainListedMemory!]!, pageInfo: PageInfo!, totalCount: Int! }
+enum BrainSearchMind { OWNER CLAUDE BOTH }
 type BrainSearchHit { memory: BrainMemorySummary!, matchedIn: [String!]! }
 type BrainSearchResult { hits: [BrainSearchHit!]!, total: Int!, meaningSkipped: Boolean! }
 extend type Query {
   brainMemories(kind: BrainKind!, happenedFrom: DateTime, happenedTo: DateTime, first: Int, after: String): BrainMemoryConnection!
-  brainSearch(words: String!, kind: BrainKind, happenedFrom: DateTime, happenedTo: DateTime, deleted: Boolean, first: Int): BrainSearchResult!
+  brainSearch(words: String!, mind: BrainSearchMind, kind: BrainKind, happenedFrom: DateTime, happenedTo: DateTime, deleted: Boolean, first: Int): BrainSearchResult!
 }
 extend type Mutation { withdrawAutomationReminder(key: String!, sourceRevision: Int!): AutomationReminderPayload! }

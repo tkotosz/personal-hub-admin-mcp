@@ -1,0 +1,6 @@
+mutation RemoveMemoryReference($input: RemoveBrainReferenceInput!) {
+  removeBrainReference(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

@@ -26,6 +26,8 @@ final readonly class MemoryFields
     public const int MAX_TITLE = 500;
     public const int MAX_ORIGIN = 1000;
     public const int MAX_ALIAS = 200;
+    public const int MAX_NOTE = 4000;
+    public const int MAX_ADDRESS = 2000;
     public const int MAX_ITEMS = 10;
     public const int MAX_PROPERTIES = 10000;
 
@@ -70,12 +72,18 @@ final readonly class MemoryFields
     /** @return list<string>|Problem */
     public static function aliases(mixed $value, string $name): array|Problem
     {
+        return self::texts($value, $name, self::MAX_ALIAS);
+    }
+
+    /** @return list<string>|Problem a list of texts, each at most so long */
+    public static function texts(mixed $value, string $name, int $max): array|Problem
+    {
         if (!is_array($value) || !array_is_list($value) || count($value) > self::MAX_ITEMS) {
             return new Problem('invalid_input', "$name must be a list of at most " . self::MAX_ITEMS . ' texts.');
         }
         $texts = [];
         foreach ($value as $text) {
-            $checked = self::text($text, "each of $name", self::MAX_ALIAS);
+            $checked = self::text($text, "each of $name", $max);
             if ($checked instanceof Problem) {
                 return $checked;
             }
@@ -83,6 +91,59 @@ final readonly class MemoryFields
         }
 
         return $texts;
+    }
+
+    /** @return string|Problem the ID of a memory that something happened in */
+    public static function place(mixed $value): string|Problem
+    {
+        $memory = BrainMemoryId::fromAnyMind($value);
+
+        return $memory instanceof Problem ? $memory : $memory->asString();
+    }
+
+    /** @return list<string>|Problem IDs of a memory's notes */
+    public static function noteIds(mixed $value, string $name): array|Problem
+    {
+        if (!is_array($value) || !array_is_list($value) || count($value) > self::MAX_ITEMS) {
+            return new Problem('invalid_input', "$name must be a list of at most " . self::MAX_ITEMS . ' note IDs.');
+        }
+        $ids = [];
+        foreach ($value as $given) {
+            // a note's ID is written as its memory's: the mind and a UUID
+            $id = BrainMemoryId::fromAnyMind($given);
+            if ($id instanceof Problem) {
+                return new Problem('invalid_input', "Each of $name needs a note ID as read_memory gives it.");
+            }
+            $ids[] = $id->asString();
+        }
+
+        return $ids;
+    }
+
+    /** @return list<array{noteId: string, text: string}>|Problem notes with their new text */
+    public static function noteTexts(mixed $value, string $name): array|Problem
+    {
+        if (!is_array($value) || !array_is_list($value)) {
+            return new Problem('invalid_input', "$name must be a list of notes, each with noteId and text.");
+        }
+        $field = static fn(string $name): array => array_map(
+            static fn(mixed $row): mixed => is_array($row) ? $row[$name] ?? null : null,
+            $value,
+        );
+        $ids = self::noteIds($field('noteId'), $name);
+        $texts = self::texts($field('text'), $name, self::MAX_NOTE);
+        if ($ids instanceof Problem) {
+            return $ids;
+        }
+        if ($texts instanceof Problem) {
+            return $texts;
+        }
+
+        return array_map(
+            static fn(string $id, string $text): array => ['noteId' => $id, 'text' => $text],
+            $ids,
+            $texts,
+        );
     }
 
     /** @return list<array{memoryId: string, type: string}>|Problem */
@@ -106,35 +167,5 @@ final readonly class MemoryFields
         }
 
         return $links;
-    }
-
-    /**
-     * The steps adding the aliases and linking the memory, each a mutation of its own.
-     *
-     * @param list<string> $aliases
-     * @param list<array{memoryId: string, type: string}> $links
-     * @return list<MemoryStep>
-     */
-    public static function extensions(BrainMemoryId $memory, array $aliases, array $links): array
-    {
-        $steps = [];
-        foreach ($aliases as $alias) {
-            $steps[] = new MemoryStep(
-                'AddMemoryAlias',
-                'addBrainAlias',
-                ['memoryId' => $memory->asString(), 'alias' => $alias],
-                "added alias \"$alias\"",
-            );
-        }
-        foreach ($links as $link) {
-            $steps[] = new MemoryStep(
-                'LinkMemories',
-                'linkBrainMemories',
-                ['fromId' => $memory->asString(), 'toId' => $link['memoryId'], 'type' => $link['type']],
-                "linked to {$link['memoryId']} as {$link['type']}",
-            );
-        }
-
-        return $steps;
     }
 }

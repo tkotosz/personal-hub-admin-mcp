@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Application\CreateMemory\Component;
 
 use App\Application\CreateMemory\Data\NewMemory;
+use App\Application\Shared\Additions;
 use App\Application\Shared\MemoryFields;
 use App\Domain\Input;
 use App\Domain\Problem;
@@ -31,19 +32,29 @@ final readonly class PrepareMemory
                 $fields[$name] = MemoryFields::moment($data[$name], $name);
             }
         }
+        if (isset($data['happenedIn'])) {
+            $fields['happenedInId'] = MemoryFields::place($data['happenedIn']);
+        }
         if (isset($data['properties'])) {
             $fields['properties'] = MemoryFields::properties($data['properties']);
         }
         $aliases = MemoryFields::aliases($data['aliases'] ?? [], 'aliases');
         $links = MemoryFields::links($data['linkTo'] ?? [], 'linkTo');
-        foreach ([...$fields, $aliases, $links] as $checked) {
+        $notes = MemoryFields::texts($data['notes'] ?? [], 'notes', MemoryFields::MAX_NOTE);
+        $references = MemoryFields::texts($data['references'] ?? [], 'references', MemoryFields::MAX_ADDRESS);
+        foreach ([...$fields, $aliases, $links, $notes, $references] as $checked) {
             if ($checked instanceof Problem) {
                 return $checked;
             }
         }
         /** @var list<string> $aliases */
         /** @var list<array{memoryId: string, type: string}> $links */
+        /** @var list<string> $notes */
+        /** @var list<string> $references */
 
-        return new NewMemory(['mind' => $mind, 'kind' => $kind] + $fields, $aliases, $links);
+        return new NewMemory(
+            ['mind' => $mind, 'kind' => $kind] + $fields,
+            new Additions($notes, $aliases, $links, $references),
+        );
     }
 }

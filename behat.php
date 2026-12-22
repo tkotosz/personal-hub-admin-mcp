@@ -14,6 +14,7 @@ use App\Tests\Application\CompleteReminderContext;
 use App\Tests\Application\CorrectBillContext;
 use App\Tests\Application\CouponsContext;
 use App\Tests\Application\CreateMemoryContext;
+use App\Tests\Application\DeleteMemoryContext;
 use App\Tests\Application\DiscardDraftStatementContext;
 use App\Tests\Application\DraftStatementContext;
 use App\Tests\Application\DryRunProposalContext;
@@ -23,15 +24,17 @@ use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
 use App\Tests\Application\GetBillCostsContext;
 use App\Tests\Application\GetBillingMonthContext;
-use App\Tests\Application\GetContextContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
+use App\Tests\Application\ListMemoriesContext;
+use App\Tests\Application\ListMemoryChangesContext;
 use App\Tests\Application\ListStatementsContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
+use App\Tests\Application\ReadMemoryContext;
 use App\Tests\Application\ReadSkillContext;
 use App\Tests\Application\RememberContext;
 use App\Tests\Application\RemoveFilterRuleContext;
@@ -39,6 +42,7 @@ use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\ReviseStatementContext;
 use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SearchContext;
+use App\Tests\Application\SearchMemoriesContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
@@ -71,7 +75,11 @@ return new Config()->withProfile(
             SetReminderContext::class,
             CompleteReminderContext::class,
             SnoozeReminderContext::class,
-            GetContextContext::class,
+            DeleteMemoryContext::class,
+            ListMemoriesContext::class,
+            ListMemoryChangesContext::class,
+            ReadMemoryContext::class,
+            SearchMemoriesContext::class,
             RememberContext::class,
             CreateMemoryContext::class,
             ChangeMemoryContext::class,

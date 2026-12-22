@@ -1,0 +1,7 @@
+query ListMemoryChanges($first: Int, $after: String) {
+  brainActions(first: $first, after: $after) {
+    nodes { id madeBy reason context at undoes undoneBy changedRows }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
