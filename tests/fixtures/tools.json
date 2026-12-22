@@ -10727,5 +10727,326 @@
         false,
         true,
         true
+    ],
+    "find_photos": [
+        "Find the owner's photos and videos in Google Photos by when, where, who is on them or words, the latest taken first, a page at a time. Everything given has to hold. link opens the photo in Google Photos: give it to the owner. get_photo shows the picture. text looks only in the caption and the file's name, not at what is on the picture; people are the names Google recognized. For the photos of an activity or a trip, give its start and end. New photos arrive about once a month.",
+        {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$",
+                    "description": "Taken then or later: a day (it starts at midnight UTC) or a moment."
+                },
+                "to": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$",
+                    "description": "Taken before then: for a whole day give the next one."
+                },
+                "near": {
+                    "type": "object",
+                    "properties": {
+                        "latitude": {
+                            "type": "number",
+                            "minimum": -90,
+                            "maximum": 90
+                        },
+                        "longitude": {
+                            "type": "number",
+                            "minimum": -180,
+                            "maximum": 180
+                        },
+                        "meters": {
+                            "type": "number",
+                            "minimum": 1,
+                            "maximum": 1000000,
+                            "default": 1000,
+                            "description": "At most so far from it."
+                        }
+                    },
+                    "required": [
+                        "latitude",
+                        "longitude"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Taken around a point. A photo without a position is not found by it."
+                },
+                "person": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A name, or a part of it."
+                },
+                "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A part of the caption or the file's name."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "PHOTO",
+                        "VIDEO"
+                    ]
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                },
+                "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The previous page's nextCursor."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "photos": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "link": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fileName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "takenAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "position": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number"
+                                    },
+                                    "longitude": {
+                                        "type": "number"
+                                    }
+                                }
+                            },
+                            "description": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "people": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "durationSeconds": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "link",
+                            "fileName",
+                            "kind",
+                            "takenAt",
+                            "position",
+                            "description",
+                            "people",
+                            "durationSeconds"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "nextCursor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "photos",
+                "totalCount",
+                "nextCursor"
+            ]
+        },
+        "FindPhotos",
+        true,
+        false,
+        true
+    ],
+    "get_photo": [
+        "See one of the owner's photos: a small picture of it (of a video, one frame) and everything known of it. pictureShown false: there is no small picture. The full size is only in Google Photos, at link.",
+        {
+            "type": "object",
+            "properties": {
+                "photoId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_photos."
+                }
+            },
+            "required": [
+                "photoId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "photo": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "link": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "fileName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "takenAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "position": {
+                            "type": [
+                                "object",
+                                "null"
+                            ],
+                            "properties": {
+                                "latitude": {
+                                    "type": "number"
+                                },
+                                "longitude": {
+                                    "type": "number"
+                                }
+                            }
+                        },
+                        "description": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "people": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "durationSeconds": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "width": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "height": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "camera": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "pictureShown": {
+                            "type": "boolean"
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "link",
+                        "fileName",
+                        "kind",
+                        "takenAt",
+                        "position",
+                        "description",
+                        "people",
+                        "durationSeconds",
+                        "width",
+                        "height",
+                        "camera",
+                        "pictureShown"
+                    ]
+                }
+            },
+            "required": [
+                "photo"
+            ]
+        },
+        "GetPhoto",
+        true,
+        false,
+        true
     ]
 }

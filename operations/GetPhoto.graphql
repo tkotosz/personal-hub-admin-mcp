@@ -1,0 +1,6 @@
+query GetPhoto($id: ID!) {
+  photo(id: $id) {
+    id link fileName kind takenAt position { latitude longitude } description people durationSeconds
+    width height camera thumbnail
+  }
+}

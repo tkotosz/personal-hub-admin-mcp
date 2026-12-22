@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Ports\Http;
 
+use App\Application\GetPhoto\GetPhoto;
 use App\Application\Search\Search;
 use App\Application\SetReminder\SetReminder;
 use App\Domain\Input;
@@ -12,6 +13,7 @@ use App\Domain\Reply;
 use App\Presentation\Http\Mcp\ToolHandler;
 use App\Presentation\Http\Mcp\Tools;
 use App\Tests\TestContainer;
+use Mcp\Schema\Content\ImageContent;
 use Mcp\Schema\Content\TextContent;
 use Mcp\Server\ClientGateway;
 use PHPUnit\Framework\TestCase;
@@ -32,6 +34,23 @@ final class ToolHandlerTest extends TestCase
         self::assertSame(['totalCount' => 2], $answer->structuredContent);
         self::assertInstanceOf(TextContent::class, $answer->content[0]);
         self::assertSame('{"totalCount":2}', $answer->content[0]->text);
+        self::assertCount(1, $answer->content);
+    }
+
+    public function testAPictureIsShownBesideTheData(): void
+    {
+        $pipelines = TestContainer::create()->get(Pipelines::class)
+            ->with([GetPhoto::class => StandIn::giving(new Reply(['photo' => ['id' => 'photo-1']], 'UklGRg=='))]);
+        $handler = new ToolHandler(new Tools\GetPhoto(), $pipelines, static function (): void {
+        });
+        $answer = $handler->execute(['photoId' => 'photo-1'], self::createStub(ClientGateway::class));
+
+        self::assertSame(['photo' => ['id' => 'photo-1']], $answer->structuredContent);
+        self::assertCount(2, $answer->content);
+        self::assertInstanceOf(TextContent::class, $answer->content[0]);
+        self::assertInstanceOf(ImageContent::class, $answer->content[1]);
+        self::assertSame('UklGRg==', $answer->content[1]->data);
+        self::assertSame('image/webp', $answer->content[1]->mimeType);
     }
 
     public function testTheObjectsInsideTheArgumentsAreGivenAsArrays(): void

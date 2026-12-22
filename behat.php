@@ -26,11 +26,13 @@ use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
 use App\Tests\Application\FindItemsContext;
+use App\Tests\Application\FindPhotosContext;
 use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
 use App\Tests\Application\GetBillCostsContext;
 use App\Tests\Application\GetBillingMonthContext;
 use App\Tests\Application\GetItemContext;
+use App\Tests\Application\GetPhotoContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\InventoryContext;
@@ -44,6 +46,7 @@ use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkItemGoneContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
+use App\Tests\Application\PhotosContext;
 use App\Tests\Application\ReadMemoryContext;
 use App\Tests\Application\ReadSkillContext;
 use App\Tests\Application\RememberContext;
@@ -138,6 +141,9 @@ return new Config()->withProfile(
             MarkItemGoneContext::class,
             AddItemNoteContext::class,
             RemoveItemEntryContext::class,
+            PhotosContext::class,
+            FindPhotosContext::class,
+            GetPhotoContext::class,
             LoadMindContext::class,
             ReadSkillContext::class,
             SaveGuidanceContext::class,
