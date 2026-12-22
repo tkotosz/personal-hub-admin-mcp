@@ -40,6 +40,9 @@ final readonly class Catalog
             new Tools\GetUploadUrl(), new Tools\MoveFile(), new Tools\AttachFile(),
             new Tools\FindMedia(), new Tools\SaveMedia(),
             new Tools\FindPhotos(), new Tools\GetPhoto(),
+            new Tools\ListRules(), new Tools\GetRule(), new Tools\GetRuleRun(), new Tools\ListRuleParts(),
+            new Tools\TryRule(), new Tools\SaveRule(), new Tools\SwitchRule(),
+            new Tools\BrowseFiles(), new Tools\ListSourceItems(), new Tools\GetHubStatus(),
         ];
         $byName = [];
         foreach ($tools as $tool) {

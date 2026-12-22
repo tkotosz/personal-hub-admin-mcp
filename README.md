@@ -164,6 +164,16 @@ fetches the keys.
 | save_media | `{"id":"…","status":"FINISHED","rating":{"score":8},"finishedOn":"2026-12","times":1}` | Add an entry (without `id`), or change the fields given; null clears one |
 | find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
 | get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
+| list_rules | `{}` | The owner's automation rules by name: on or off, why one paused itself, what starts it, paged |
+| get_rule | `{"ruleId":"…"}` | One rule in full: its document and its 10 latest runs |
+| get_rule_run | `{"runId":"…"}` | One run step by step: what each was given, what it gave, what went wrong |
+| list_rule_parts | `{"actions":["media_add"]}` | The events and actions a rule can be built from by name, or the named actions with their inputs |
+| try_rule | `{"document":{"trigger":{"event":"sync.item.received"},"steps":[…]},"event":{…}}` | What a rule would do, without doing it, or everything wrong with it |
+| save_rule | `{"name":"Tell me about new ferries","document":{…}}` | Make a rule, on at once, or replace one (`ruleId`) |
+| switch_rule | `{"ruleId":"…","on":false}` | Turn a rule on or off |
+| browse_files | `{"path":"documents/2026"}` | The folders and files in a folder, or the folders at the top, paged |
+| list_source_items | `{"source":"ferry-news","since":"2026-12-20"}` | What came from the outside sources, with the fields a rule can use, paged |
+| get_hub_status | `{}` | The services that are not well, the connections, the outside sources and the latest failed runs |
 
 The seven non-Brain tools are exercised by the integration profile. The Brain tools are ready for
 the manifest. This server tells gateway-admin which agent is calling (`x-hub-client`, from the
@@ -206,7 +216,7 @@ The file tools (`get_upload_url`, `move_file`, `attach_file`) need the admin sch
 **That address is a credential:** it is in the tool's answer only, never in a log or a problem. `move_file` never sends
 `overwrite`, which would delete the file that is there. `attach_file` reads the file (`ReadFile`) and records what it is
 now. Inventory and the brain keep that path and don't follow a later move, so a file still in `inbox/` is refused. No tool
-lists or deletes files: `search` finds them by name.
+deletes files. `browse_files` lists a folder (`directory`, or `folders` at the top); `search` finds a file by its words.
 
 `find_media` and `save_media` need the media service's admin schema. `save_media` adds without `id` and changes with it:
 a field left out stays and one given as null is cleared. Deleting, restoring and the imports stay in Admin.
@@ -214,6 +224,17 @@ a field left out stays and one given as null is cleared. Deleting, restoring and
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
 structured content; the full size is only in Google Photos, at `link`.
+
+The rule tools (`list_rules` to `switch_rule`) need the automations service's admin schema. A rule acts by itself, so an
+agent may not save one with a step that has `allowDestructive`: such a step deletes, publishes or sends mail, and
+`save_rule` refuses it before anything is sent. The owner saves that rule in Admin. The automations service refuses a call
+to such an action without `allowDestructive`, so the two together keep them out. `list_rule_parts` marks these actions
+`ownerOnly`, and `try_rule` takes them, since it does nothing. A refused document is answered with everything wrong in it,
+each at its place. No tool deletes a rule, runs one now, or decides an uncertain run.
+
+`list_source_items` needs the sync service's admin schema. `get_hub_status` asks the journal (`serviceStates`),
+connections, sync and automations in turn. A part that did not answer is null and named in `notKnown`; the tool fails only
+when none answered.
 
 `create_memory` and `change_memory` carry out one request as several registered mutations, one after
 the other (a memory, then each note, alias, link and reference). Each step is reported with its
@@ -245,20 +266,21 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`, `find_photos`, `get_photo`, `find_media`) are read-only; `set_reminder`, `remember`,
+`list_item_categories`, `find_photos`, `get_photo`, `find_media`, `list_rules`, `get_rule`, `get_rule_run`,
+`list_rule_parts`, `try_rule`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `get_upload_url` and `attach_file` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
-`remove_item_entry`, `move_file`, `save_media` and the other bills tools
+`remove_item_entry`, `move_file`, `save_media`, `save_rule`, `switch_rule` and the other bills tools
 change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
 proposal decided, the rule gone), as are `mark_item_gone` and `remove_item_entry`; `update_item` sets the same
-fields again, and `move_file` the same path; `add_coupon` and `use_coupon` do only what is missing; so are the
+fields again, `move_file` the same path, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url`, `attach_file` and `save_media` (which may add) are not.
+`add_item_note`, `get_upload_url`, `attach_file`, `save_media` and `save_rule` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

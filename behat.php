@@ -12,6 +12,7 @@ use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AssignBillContext;
 use App\Tests\Application\AttachFileContext;
 use App\Tests\Application\BillsContext;
+use App\Tests\Application\BrowseFilesContext;
 use App\Tests\Application\CallerContext;
 use App\Tests\Application\CancelReminderContext;
 use App\Tests\Application\ChangeMemoryContext;
@@ -33,8 +34,11 @@ use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
 use App\Tests\Application\GetBillCostsContext;
 use App\Tests\Application\GetBillingMonthContext;
+use App\Tests\Application\GetHubStatusContext;
 use App\Tests\Application\GetItemContext;
 use App\Tests\Application\GetPhotoContext;
+use App\Tests\Application\GetRuleContext;
+use App\Tests\Application\GetRuleRunContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\GetUploadUrlContext;
@@ -44,6 +48,9 @@ use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
 use App\Tests\Application\ListMemoriesContext;
 use App\Tests\Application\ListMemoryChangesContext;
+use App\Tests\Application\ListRulePartsContext;
+use App\Tests\Application\ListRulesContext;
+use App\Tests\Application\ListSourceItemsContext;
 use App\Tests\Application\ListStatementsContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkItemGoneContext;
@@ -59,13 +66,17 @@ use App\Tests\Application\RemoveFilterRuleContext;
 use App\Tests\Application\RemoveItemEntryContext;
 use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\ReviseStatementContext;
+use App\Tests\Application\RulesContext;
 use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SaveMediaContext;
+use App\Tests\Application\SaveRuleContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SearchMemoriesContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
+use App\Tests\Application\SwitchRuleContext;
+use App\Tests\Application\TryRuleContext;
 use App\Tests\Application\UndoMemoryChangeContext;
 use App\Tests\Application\UpdateItemContext;
 use App\Tests\Application\UpdateReminderContext;
@@ -109,6 +120,17 @@ return new Config()->withProfile(
             FindMediaContext::class,
             SaveMediaContext::class,
             DeleteMemoryContext::class,
+            RulesContext::class,
+            ListRulesContext::class,
+            GetRuleContext::class,
+            GetRuleRunContext::class,
+            ListRulePartsContext::class,
+            TryRuleContext::class,
+            SaveRuleContext::class,
+            SwitchRuleContext::class,
+            BrowseFilesContext::class,
+            ListSourceItemsContext::class,
+            GetHubStatusContext::class,
             VoteOnMemoriesContext::class,
             ListMemoriesContext::class,
             ListMemoryChangesContext::class,

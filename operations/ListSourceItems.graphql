@@ -1,0 +1,7 @@
+query ListSourceItems($source: String, $since: DateTime, $first: Int, $after: String) {
+  syncItems(source: $source, since: $since, first: $first, after: $after) {
+    nodes { id source sourceItemId title url publishedAt firstSeenAt fields { name values } }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

@@ -1,0 +1,5 @@
+query HubFailedRuns {
+  failed: automationRuns(status: FAILED, first: 5) { nodes { id ruleId ruleName status startedAt finishedAt error } }
+  timedOut: automationRuns(status: TIMED_OUT, first: 5) { nodes { id ruleId ruleName status startedAt finishedAt error } }
+  uncertain: automationRuns(status: UNCERTAIN, first: 5) { nodes { id ruleId ruleName status startedAt finishedAt error } }
+}

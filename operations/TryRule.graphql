@@ -1,0 +1,5 @@
+query TryRule($document: JSON!, $event: JSON, $inputs: JSON, $time: String, $results: JSON) {
+  dryRunAutomationRule(document: $document, event: $event, inputs: $inputs, time: $time, results: $results) {
+    times decisions userErrors { path code message }
+  }
+}

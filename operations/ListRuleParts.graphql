@@ -1,0 +1,6 @@
+query ListRuleParts {
+  automationCatalog {
+    tools { name service description writes destructive inputs { name type required } }
+    events
+  }
+}

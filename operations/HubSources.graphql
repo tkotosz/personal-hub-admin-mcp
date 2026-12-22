@@ -1,0 +1,8 @@
+query HubSources {
+  syncSources(first: 100) {
+    nodes {
+      name kind enabled givesExports newestItemAt
+      status { lastSuccessAt failingSince lastProblem { message whatToDo } }
+    }
+  }
+}
