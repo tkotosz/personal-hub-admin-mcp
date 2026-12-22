@@ -9,6 +9,7 @@ use App\Application\Shared\Additions;
 use App\Application\Shared\MemoryFields;
 use App\Domain\Input;
 use App\Domain\Problem;
+use App\Domain\WebPage;
 
 final readonly class PrepareMemory
 {
@@ -17,8 +18,9 @@ final readonly class PrepareMemory
         $data = $input->data;
         $kind = $data['kind'] ?? null;
         $mind = $data['mind'] ?? 'OWNER';
-        if (!is_string($kind) || !in_array($kind, MemoryFields::KINDS, true)) {
-            return new Problem('invalid_input', 'kind must be one of ' . implode(', ', MemoryFields::KINDS) . '.');
+        if (!is_string($kind) || !in_array($kind, MemoryFields::KINDS_TO_MAKE, true)) {
+            return new Problem('invalid_input', 'kind must be one of '
+                . implode(', ', MemoryFields::KINDS_TO_MAKE) . '.');
         }
         if (!in_array($mind, ['OWNER', 'CLAUDE'], true)) {
             return new Problem('invalid_input', 'mind must be OWNER or CLAUDE.');
@@ -58,6 +60,16 @@ final readonly class PrepareMemory
         /** @var list<array{memoryId: string, type: string}> $links */
         /** @var list<string> $notes */
         /** @var list<string> $references */
+
+        if ($kind === 'BOOKMARK') {
+            $page = count($references) === 1 ? WebPage::at($references[0]) : null;
+            if ($page === null) {
+                return new Problem('invalid_input', 'A BOOKMARK needs its page in references: one web address '
+                    . '(https://…).');
+            }
+            $references = [$page->address];
+            $fields['properties'] = ['site' => $page->site] + (array)($fields['properties'] ?? []);
+        }
 
         return new NewMemory(
             ['mind' => $mind, 'kind' => $kind] + $fields,

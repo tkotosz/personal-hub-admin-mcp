@@ -55,7 +55,7 @@ type Mutation {
 }
 # Synthetic composed schema fragment for the Brain capabilities. Append to admin.graphql.
 enum BrainMind { OWNER CLAUDE }
-enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION COUPON }
+enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION COUPON BOOKMARK }
 
 type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, deleted: Boolean! }
 
@@ -96,7 +96,7 @@ type BrainMemoryPayload {
   userErrors: [UserError!]!
 }
 
-extend type Query { brainMemory(id: ID!): BrainMemory }
+extend type Query { brainMemory(id: ID!): BrainMemory, brainMemoryAt(address: String!): BrainMemory }
 extend type Mutation { addBrainNote(input: AddBrainNoteInput!): BrainMemoryPayload! }
 
 # The brain's memory changes, as personal-hub-brain's schema/admin.graphql has them.

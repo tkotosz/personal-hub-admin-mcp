@@ -3,6 +3,7 @@ Feature: Create memory
     - A new memory is made with its kind, title and origin, as the owner's or as Claude's own know-how.
     - It may say when it is worth knowing, shortly: that is shown with it when a conversation starts.
     - Its notes, its other names, its links to existing memories and its references are added after it is made, one by one.
+    - A bookmark is a web page: it needs that page's address, and a page that a memory has already is not kept twice.
     - Every change is reported with its action, so that it can be undone.
     - The first refusal stops what is left, and says what was done before it.
     - What cannot be confirmed is never retried: the owner checks the memory first.
@@ -54,6 +55,42 @@ Feature: Create memory
       | a note that is empty       |
       | an address that is empty   |
       | a too long when it applies |
+      | a bookmark without a page  |
+      | a bookmark of two pages    |
+      | a bookmark of a file       |
+
+  Scenario: Bookmark a page
+    Given Brain makes the memory "Knots for sailors" and accepts its notes and reference
+    And no memory has the page "https://www.example.test/knots"
+    When I bookmark "https://WWW.Example.test/knots" as "Knots for sailors"
+    Then Brain was asked to create a bookmark of the site "example.test" with the page "https://www.example.test/knots"
+
+  Scenario: A page that a memory has already is not kept twice
+    Given the memory "Knots for sailors" has the page "https://example.test/knots"
+    When I bookmark "https://example.test/knots" as "Knots"
+    Then the creation is refused as "conflict"
+    And the refusal names the memory "Knots for sailors" and says to change it
+    And Brain received no creation
+
+  Scenario: A page that a deleted memory has can be brought back
+    Given the deleted memory "Knots for sailors" has the page "https://example.test/knots"
+    When I bookmark "https://example.test/knots" as "Knots"
+    Then the creation is refused as "conflict"
+    And the refusal names the memory "Knots for sailors" and says to undo its deletion
+    And Brain received no creation
+
+  Scenario Outline: Nothing is made when Brain does not say whether it has the page
+    Given Brain answers "<answer>" about the page
+    When I bookmark "https://example.test/knots" as "Knots"
+    Then the creation is refused as "<refusal>"
+    And Brain received no creation
+
+    Examples:
+      | answer               | refusal     |
+      | not available        | unavailable |
+      | nothing              | unavailable |
+      | a memory without ID  | unavailable |
+      | a memory without name | unavailable |
 
   Scenario: Brain could not confirm the memory was made
     Given Brain could not confirm the creation

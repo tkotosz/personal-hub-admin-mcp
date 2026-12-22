@@ -15,6 +15,7 @@ use RuntimeException;
 use SensitiveParameter;
 use Throwable;
 use Turnout\Pipeline\DomainError;
+use Uri\WhatWg\Url;
 
 /**
  * The layers keep to themselves, checked by PHPStan (phpat; registered in phpstan.dist.neon).
@@ -37,6 +38,8 @@ final class Layers
                 Selector::classname(RuntimeException::class),
                 // a value that can't be made (InvalidName) is a domain error, as the pipeline knows them
                 Selector::classname(DomainError::class),
+                // a web address read as browsers read it, PHP's own
+                Selector::classname(Url::class),
             )
             ->because('the domain is what the other layers build on');
     }

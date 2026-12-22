@@ -1260,6 +1260,7 @@
                         "PERSON",
                         "CONTRACT",
                         "ORGANIZATION",
+                        "BOOKMARK",
                         "COUPON"
                     ]
                 },
@@ -1373,6 +1374,7 @@
                         "PERSON",
                         "CONTRACT",
                         "ORGANIZATION",
+                        "BOOKMARK",
                         "COUPON"
                     ]
                 },
@@ -1835,7 +1837,7 @@
         false
     ],
     "create_memory": [
-        "Make a new Brain memory (an owner memory by default; mind CLAUDE for Claude's own know-how about working with the owner). Supply its kind, title and origin (where it came from: experienced it, the owner said so, read it in a mail), its text as notes, and optionally when and where it happened, its kind's properties, other names (aliases), links to existing memories and references. The memory is made first, then each note, alias, link and reference is added one by one and reported: the first refusal stops the rest, and the reply says what was done (with each action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the memory does not exist already. This is not idempotent: a retry makes a second memory, so after an uncertain result look for it (list_memory_changes) before trying again.",
+        "Make a new Brain memory (an owner memory by default; mind CLAUDE for Claude's own know-how about working with the owner). Supply its kind, title and origin (where it came from: experienced it, the owner said so, read it in a mail), its text as notes, and optionally when and where it happened, its kind's properties, other names (aliases), links to existing memories and references. The memory is made first, then each note, alias, link and reference is added one by one and reported: the first refusal stops the rest, and the reply says what was done (with each action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the memory does not exist already. A web page to find again is a BOOKMARK: its title, and its address as the only reference, without what only tracks who shared it (utm_source, fbclid); a page that a memory has already is refused, naming that memory. This is not idempotent: a retry makes a second memory, so after an uncertain result look for it (list_memory_changes) before trying again.",
         {
             "type": "object",
             "properties": {
@@ -1850,7 +1852,8 @@
                         "MAIL",
                         "PERSON",
                         "CONTRACT",
-                        "ORGANIZATION"
+                        "ORGANIZATION",
+                        "BOOKMARK"
                     ]
                 },
                 "title": {
@@ -2016,6 +2019,7 @@
         false,
         false,
         [
+            "FindByAddress",
             "AddMemoryNote",
             "AddMemoryAlias",
             "LinkMemories",

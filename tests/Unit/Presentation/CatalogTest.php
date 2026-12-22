@@ -73,9 +73,10 @@ final class CatalogTest extends TestCase
     {
         $tool = new Tools\CreateMemory();
         $expected = [];
-        foreach (
-            ['CreateMemory', 'AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference'] as $operation
-        ) {
+        $operations = [
+            'CreateMemory', 'FindByAddress', 'AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference',
+        ];
+        foreach ($operations as $operation) {
             $document = Operations::document($operation);
             $expected['sha256:' . hash('sha256', $document)] = $document;
         }
