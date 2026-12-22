@@ -14,8 +14,11 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class RegisteredGateway implements Gateway
 {
-    /** The seconds without a byte, and in all, before a read is given up: it is tried twice. */
-    private const array READ_LIMITS = [3, 4];
+    /**
+     * The seconds without a byte, and in all, before a read is given up: it is tried twice. A busy server takes
+     * over three seconds for what a conversation starts with, and without that the agent has no rules.
+     */
+    private const array READ_LIMITS = [10, 12];
 
     /** A write is sent once and may move files or make a ZIP of them: giving up early only makes it uncertain. */
     private const array WRITE_LIMITS = [60, 60];
