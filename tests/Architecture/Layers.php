@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
 use InvalidArgumentException;
@@ -75,6 +76,9 @@ final class Layers
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('App\Infrastructure'),
                 Selector::inNamespace("Firebase\JWT"),
+                Selector::inNamespace('CloudEvents'),
+                Selector::inNamespace('Tkotosz\CloudEventsOutbox'),
+                Selector::classname(Closure::class),
                 Selector::inNamespace("Symfony\Contracts\HttpClient"),
                 Selector::classname(InvalidArgumentException::class),
                 Selector::classname(SensitiveParameter::class),

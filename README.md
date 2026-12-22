@@ -81,7 +81,11 @@ metadata alias) on the configured HTTPS host. Keep /metrics, /health and /ready
 internal. Readiness checks local configuration, without querying any service.
 Prometheus counters use tool and outcome labels, with elapsed seconds. The
 counters reset with the container. Logs contain generated correlation IDs,
-latency and outcomes. Never enable SDK request logging. No access token,
+latency and outcomes. With MESSAGE_BROKER_URL set, every tool call is announced to the hub as
+`admin-mcp.tool.called` (subject: the tool; data: `tool`, `outcome`, and `status`: SUCCEEDED, REFUSED or
+FAILED), never its arguments or answer. It shares the request's trace, which goes on to the gateway,
+so what a call changed is found with it. A broker that is down loses the event, not the call.
+Never enable SDK request logging. No access token,
 GraphQL text or arbitrary headers are forwarded from the caller to Hive.
 
 Every protected request checks the access token against the issuer's signing
