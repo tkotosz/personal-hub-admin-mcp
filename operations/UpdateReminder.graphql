@@ -1,0 +1,6 @@
+mutation UpdateReminder($id: ID!, $occurrence: String!, $definition: JSON!) {
+  updateAutomationReminder(id: $id, occurrence: $occurrence, definition: $definition) {
+    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source }
+    userErrors { path code message }
+  }
+}

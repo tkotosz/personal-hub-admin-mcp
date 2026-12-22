@@ -1,0 +1,3 @@
+query ReadReminder($id: ID!) {
+  automationReminder(id: $id) { id status occurrence date source definition }
+}

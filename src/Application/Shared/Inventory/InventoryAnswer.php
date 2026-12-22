@@ -69,7 +69,7 @@ final readonly class InventoryAnswer
         $record = $result->data[$field];
 
         return match (true) {
-            $record === null => new Problem('not_found', "No such $field. " . self::nextStep('NOT_FOUND')),
+            $record === null => new Problem('not_found', "No such $field. Find its current ID with find_items."),
             is_array($record) => $record,
             default => self::unavailable(),
         };

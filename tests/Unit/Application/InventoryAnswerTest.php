@@ -87,7 +87,7 @@ final class InventoryAnswerTest extends TestCase
     {
         self::assertSame(['id' => 'i'], InventoryAnswer::one(new Reply(['item' => ['id' => 'i']]), 'item'));
         self::assertEquals(
-            new Problem('not_found', 'No such item. Find its current ID with find_items or get_item.'),
+            new Problem('not_found', 'No such item. Find its current ID with find_items.'),
             InventoryAnswer::one(new Reply(['item' => null]), 'item'),
         );
         self::assertEquals(InventoryAnswer::unavailable(), InventoryAnswer::one(new Reply(['other' => null]), 'item'));
