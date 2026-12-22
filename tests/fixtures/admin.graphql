@@ -55,7 +55,7 @@ type Mutation {
 }
 # Synthetic composed schema fragment for the Brain capabilities. Append to admin.graphql.
 enum BrainMind { OWNER CLAUDE }
-enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION }
+enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION COUPON }
 
 type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, deleted: Boolean! }
 
@@ -70,7 +70,10 @@ type BrainMemory {
   happenedIn: BrainMemorySummary
   aliases: [BrainAlias!]!
   links: [BrainLink!]!
+  notes: [BrainNote!]!
+  properties: JSON!
 }
+type BrainNote { id: ID!, text: String! }
 
 input AddBrainNoteInput {
   memoryId: ID!
@@ -562,3 +565,14 @@ extend type Mutation {
   voidStatement(id: ID!): StatementPayload!
   shareStatement(id: ID!): StatementPayload!
 }
+
+# Coupons: memories of a kind listed without words, a search for the store, a reminder withdrawn by its key.
+type BrainListedMemory { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, happenedTo: DateTime, properties: JSON! }
+type BrainMemoryConnection { nodes: [BrainListedMemory!]!, pageInfo: PageInfo!, totalCount: Int! }
+type BrainSearchHit { memory: BrainMemorySummary!, matchedIn: [String!]! }
+type BrainSearchResult { hits: [BrainSearchHit!]!, total: Int!, meaningSkipped: Boolean! }
+extend type Query {
+  brainMemories(kind: BrainKind!, happenedFrom: DateTime, happenedTo: DateTime, first: Int, after: String): BrainMemoryConnection!
+  brainSearch(words: String!, kind: BrainKind, happenedFrom: DateTime, happenedTo: DateTime, deleted: Boolean, first: Int): BrainSearchResult!
+}
+extend type Mutation { withdrawAutomationReminder(key: String!, sourceRevision: Int!): AutomationReminderPayload! }

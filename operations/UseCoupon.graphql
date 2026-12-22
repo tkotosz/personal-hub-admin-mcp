@@ -1,0 +1,6 @@
+mutation UseCoupon($input: ChangeBrainMemoryInput!) {
+  changeBrainMemory(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

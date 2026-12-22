@@ -1,0 +1,7 @@
+mutation MakeStore($input: CreateBrainMemoryInput!) {
+  createBrainMemory(input: $input) {
+    memory { id }
+    actionId
+    userErrors { path code message }
+  }
+}

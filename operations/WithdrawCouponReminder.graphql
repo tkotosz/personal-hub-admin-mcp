@@ -1,0 +1,6 @@
+mutation WithdrawCouponReminder($key: String!, $sourceRevision: Int!) {
+  withdrawAutomationReminder(key: $key, sourceRevision: $sourceRevision) {
+    reminder { id status nextAlert }
+    userErrors { path code message }
+  }
+}

@@ -1,0 +1,6 @@
+query FindCoupons($from: DateTime, $to: DateTime) {
+  brainMemories(kind: COUPON, happenedFrom: $from, happenedTo: $to, first: 100) {
+    nodes { id title happenedFrom happenedTo properties }
+    totalCount
+  }
+}

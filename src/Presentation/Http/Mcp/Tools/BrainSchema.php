@@ -66,16 +66,22 @@ final class BrainSchema
                 'memoryId' => self::memoryId(),
                 'adminPath' => ['type' => 'string'],
                 'actionIds' => ['type' => 'array', 'items' => ['type' => 'string']],
-                'steps' => [
-                    'type' => 'array',
-                    'items' => [
-                        'type' => 'object',
-                        'properties' => ['what' => ['type' => 'string'], 'actionId' => ['type' => ['string', 'null']]],
-                        'required' => ['what', 'actionId'],
-                    ],
-                ],
+                'steps' => self::steps(),
             ],
             'required' => ['memoryId', 'adminPath', 'actionIds', 'steps'],
+        ];
+    }
+
+    /** @return array<string, mixed> each thing done, with the action to undo it by */
+    public static function steps(): array
+    {
+        return [
+            'type' => 'array',
+            'items' => [
+                'type' => 'object',
+                'properties' => ['what' => ['type' => 'string'], 'actionId' => ['type' => ['string', 'null']]],
+                'required' => ['what', 'actionId'],
+            ],
         ];
     }
 

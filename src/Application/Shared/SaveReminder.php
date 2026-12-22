@@ -16,20 +16,9 @@ final readonly class SaveReminder
 
     public function __invoke(ReminderChange $change): Reply|Problem
     {
-        $result = $this->gateway->execute($change->operation, $change->variables);
-        if ($result instanceof Problem) {
-            return $result;
-        }
-        $payload = $result->data[$change->field] ?? null;
-        if (!is_array($payload) || !is_array($payload['userErrors'] ?? null)) {
-            return self::uncertain();
-        }
-        if ($payload['userErrors'] !== []) {
-            return self::refusal($payload['userErrors'][0] ?? null);
-        }
-        $record = $payload['reminder'] ?? null;
-        if (!is_array($record)) {
-            return self::uncertain();
+        $record = self::record($this->gateway->execute($change->operation, $change->variables), $change->field);
+        if ($record instanceof Problem) {
+            return $record;
         }
         $definition = $change->variables['definition'] ?? null;
         if (is_array($definition) && is_array($record['definition'] ?? null)) {
@@ -44,6 +33,31 @@ final readonly class SaveReminder
         }
         unset($record['definition']);
         return new Reply(['reminder' => $record]);
+    }
+
+    /**
+     * The reminder an operation answers with, or the problem to give.
+     *
+     * @return array<string, mixed>|Problem
+     */
+    public static function record(Reply|Problem $result, string $field): array|Problem
+    {
+        if ($result instanceof Problem) {
+            return $result;
+        }
+        $payload = $result->data[$field] ?? null;
+        if (!is_array($payload) || !is_array($payload['userErrors'] ?? null)) {
+            return self::uncertain();
+        }
+        if ($payload['userErrors'] !== []) {
+            return self::refusal($payload['userErrors'][0] ?? null);
+        }
+        $record = $payload['reminder'] ?? null;
+        if (!is_array($record)) {
+            return self::uncertain();
+        }
+        /** @var array<string, mixed> $record */
+        return $record;
     }
 
     private static function refusal(mixed $error): Problem

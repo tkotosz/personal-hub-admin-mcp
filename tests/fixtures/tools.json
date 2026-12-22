@@ -2456,6 +2456,315 @@
         false,
         true
     ],
+    "add_coupon": [
+        "Keep a store's coupon (on paper or in an app) and set its reminder, so that it is used before it ends. Give what the coupon says; ask the owner when a day cannot be read. The store is found by its name, or made. The reminder alerts at 09:00 on the first valid day, every Saturday, two days before the end and on the last day. Safe to repeat: the same coupon is found by its barcode and its days, and only what is missing is done (alreadyThere says so). Tell the owner the title, the days and alertDays. Not for online codes or gift cards.",
+        {
+            "type": "object",
+            "properties": {
+                "store": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "The chain's short name, as the owner says it."
+                },
+                "gives": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What it gives and from how much, short: 500 Ft off from 5000 Ft."
+                },
+                "validFrom": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The first valid day; today when the coupon names none."
+                },
+                "validTo": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The last valid day."
+                },
+                "barcode": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "What the barcode holds, decoded where possible, else the number printed at it. Needs barcodeFormat."
+                },
+                "barcodeFormat": {
+                    "type": "string",
+                    "enum": [
+                        "code128",
+                        "ean13",
+                        "qr"
+                    ]
+                },
+                "minimumSpend": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "description": "In forints."
+                },
+                "paperOnly": {
+                    "type": "boolean",
+                    "description": "true when copies are not accepted; false only when a till has taken it from the phone. Left out: not known, and the alerts say to take the paper."
+                },
+                "conditions": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The rest of what it says: which stores, once only, what is left out."
+                }
+            },
+            "required": [
+                "store",
+                "gives",
+                "validTo"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "couponId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "validFrom": {
+                    "type": "string"
+                },
+                "validTo": {
+                    "type": "string"
+                },
+                "alreadyThere": {
+                    "type": "boolean"
+                },
+                "adminPath": {
+                    "type": "string"
+                },
+                "alertDays": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "reminder": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "nextAlert": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                },
+                "steps": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "what": {
+                                "type": "string"
+                            },
+                            "actionId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "what",
+                            "actionId"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "couponId",
+                "title",
+                "validFrom",
+                "validTo",
+                "alreadyThere",
+                "adminPath",
+                "alertDays",
+                "reminder",
+                "steps"
+            ]
+        },
+        "AddCoupon",
+        false,
+        false,
+        true,
+        [
+            "FindCoupons",
+            "ReadCoupon",
+            "FindStores",
+            "MakeStore",
+            "LinkMemories",
+            "AddCouponNote",
+            "SetCouponReminder"
+        ]
+    ],
+    "list_coupons": [
+        "The coupons still to use: not used yet and their last day not over, the ones valid today first, then the first to end. Use it when the owner asks which coupons there are, or goes shopping, and to find the couponId for use_coupon.",
+        {
+            "type": "object",
+            "properties": [],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "today": {
+                    "type": "string"
+                },
+                "coupons": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "couponId": {
+                                "type": "string",
+                                "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "validFrom": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "validTo": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "validToday": {
+                                "type": "boolean"
+                            },
+                            "barcode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "minimumSpend": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "paperOnly": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": "string"
+                            }
+                        },
+                        "required": [
+                            "couponId",
+                            "title",
+                            "validFrom",
+                            "validTo",
+                            "validToday",
+                            "adminPath"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "today",
+                "coupons"
+            ]
+        },
+        "ListCoupons",
+        true,
+        false,
+        true
+    ],
+    "use_coupon": [
+        "The owner used a coupon: write the day on it (today unless usedOn says otherwise) and withdraw its reminder. Find couponId with list_coupons. The coupon stays in Brain, off the list of open ones. Safe to repeat: a coupon already used keeps its day. Only when the owner says it was used.",
+        {
+            "type": "object",
+            "properties": {
+                "couponId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "usedOn": {
+                    "type": "string",
+                    "format": "date"
+                }
+            },
+            "required": [
+                "couponId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "couponId": {
+                    "type": "string",
+                    "pattern": "^owner/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                },
+                "title": {
+                    "type": "string"
+                },
+                "usedOn": {
+                    "type": "string"
+                },
+                "adminPath": {
+                    "type": "string"
+                },
+                "actionId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "reminderWithdrawn": {
+                    "type": "boolean"
+                }
+            },
+            "required": [
+                "couponId",
+                "title",
+                "usedOn",
+                "adminPath",
+                "actionId",
+                "reminderWithdrawn"
+            ]
+        },
+        "UseCoupon",
+        false,
+        true,
+        true,
+        [
+            "ReadCoupon",
+            "WithdrawCouponReminder"
+        ]
+    ],
     "get_billing_month": [
         "Read what the monthly statements to the tenants start from (the owner's számlázás), for the month the message is sent: per property whether it has a tenant, its rent and other recurring bills then, the bills not passed on yet, this month's statement and the one before it; and the bills with a problem, which wait for their property (assign_bill) or their fields (correct_bill). When incomplete is true, the note says what to read as well. For past bills use list_bills.",
         {

@@ -116,6 +116,9 @@ fetches the keys.
 | add_filter_rule | `{"service":"gmail","kind":"MAIL","sender":"@shop.example","keep":false,"reason":"promotions"}` | Add a filter rule; says how many held proposals it settled |
 | remove_filter_rule | `{"id":"…"}` | Remove a filter rule (what it decided stays decided) |
 | dry_run_proposal | `{"service":"gmail","recordId":"…","kind":"MAIL","properties":{"from":"…"}}` | What the intake would decide for a record; nothing is written |
+| add_coupon | `{"store":"Example store","gives":"500 Ft off from 5000 Ft","validTo":"2027-01-31","barcode":"0012345678905","barcodeFormat":"ean13"}` | Keep a coupon, linked with its store, and set its reminder; repeated, it does only what is missing |
+| list_coupons | `{}` | The coupons still to use, those valid today first |
+| use_coupon | `{"couponId":"owner/<uuid>"}` | Write the day it was used on a coupon and withdraw its reminder |
 | get_billing_month | `{"month":"2026-12"}` | What the month's statements start from: per property its tenant, recurring bills, waiting bills and statements, plus the problem bills |
 | list_bills | `{"propertyId":"…","type":"ELECTRICITY","periodFrom":"2026-01-01"}` | Bills by filter, the latest usage period first, paged |
 | get_bill | `{"billId":"…"}` | One bill in full, with why it is not read or placed |
@@ -164,19 +167,27 @@ what was done before it, so that `undo_memory_change` can take it back. The extr
 operations (`AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemories`,
 `ReadMemoryParts`) belong to those two tools: their manifest lists all of them.
 
+`add_coupon`, `list_coupons` and `use_coupon` need the brain's `COUPON` kind and `brainMemories`, and an
+Automations whose reminders take `closesItself`. A coupon has one reminder, with the key
+`coupon:<memory id>`: `add_coupon` works out its alert days (the first valid day, every Saturday, two days
+before the end and the last day, at 09:00, at most 50), and `use_coupon` withdraws it by that key. The same
+coupon is the same barcode (without one, the same title) valid at the same time, so a store may print a
+barcode again next month. A coupon's operations are its tools' own, even where another tool has the same
+mutation: a tool is enabled by its own operation being in the manifest.
+
 Each tool's MCP annotations follow the specification's meaning: the reads
 (`load_mind`, `read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
 `review_pile`, `filter_rules`, `dry_run_proposal`, `get_billing_month`, `list_bills`,
-`get_bill`, `list_statements`, `get_statement`, `get_bill_costs`) are read-only;
-`set_reminder`, `remember`, `create_memory`, `add_filter_rule` and `draft_statement`
+`get_bill`, `list_statements`, `get_statement`, `get_bill_costs`, `list_coupons`) are read-only;
+`set_reminder`, `remember`, `create_memory`, `add_filter_rule`, `add_coupon` and `draft_statement`
 only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `change_memory`, `undo_memory_change`,
-`answer_review`, `remove_filter_rule`, `save_guidance` and the other bills tools change or end what is
+`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon` and the other bills tools change or end what is
 there (destructive).
 `set_reminder` is idempotent through its key, snooze and complete through the
 occurrence token, and `undo_memory_change`, `answer_review` and `remove_filter_rule`
 because a repeat is refused (the action is undone, the proposal decided, the rule
-gone); so are the bills tools, except `share_statement` (each call makes a new link).
+gone); `add_coupon` and `use_coupon` do only what is missing; so are the bills tools idempotent, except `share_statement` (each call makes a new link).
 `remember`, `create_memory`, `change_memory`, `add_filter_rule` and `save_guidance` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout

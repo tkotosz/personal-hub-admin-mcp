@@ -1,0 +1,6 @@
+mutation SetCouponReminder($definition: JSON!, $key: String) {
+  createAutomationReminder(definition: $definition, key: $key) {
+    reminder { id status nextAlert }
+    userErrors { path code message }
+  }
+}
