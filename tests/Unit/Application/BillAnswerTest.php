@@ -52,7 +52,8 @@ final class BillAnswerTest extends TestCase
         self::assertInstanceOf(Problem::class, $long);
         self::assertStringContainsString(' ' . str_repeat('é', 300) . '. ', $long->message);
 
-        $missing = BillAnswer::changed(self::payload(['userErrors' => [['code' => 'NO_AMOUNT']]]), 'assignBill', 'bill');
+        $silent = self::payload(['userErrors' => [['code' => 'NO_AMOUNT']]]);
+        $missing = BillAnswer::changed($silent, 'assignBill', 'bill');
         self::assertInstanceOf(Problem::class, $missing);
         self::assertStringContainsString('No reason given.', $missing->message);
     }
