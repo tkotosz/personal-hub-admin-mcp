@@ -17,6 +17,9 @@ final readonly class MemoryFields
         'NOTE', 'PLACE', 'CONTEXT', 'TOPIC', 'ACTIVITY', 'MAIL', 'PERSON', 'CONTRACT', 'ORGANIZATION',
     ];
 
+    /** The kinds create_memory makes; a mail never becomes a bookmark, which needs its page's address. */
+    public const array KINDS_TO_MAKE = [...self::KINDS, 'BOOKMARK'];
+
     /** `merged_into` is only made by a merge. */
     public const array LINK_TYPES = ['RELATED', 'PART_OF', 'REPLACED_BY', 'CAME_FROM', 'ABOUT', 'WITH'];
 

@@ -10,7 +10,7 @@ use App\Domain\Problem;
 final readonly class MemoryFilters
 {
     /** The kinds a memory can have; a coupon is made by its own tool, and found like any other. */
-    public const array KINDS = [...MemoryFields::KINDS, 'COUPON'];
+    public const array KINDS = [...MemoryFields::KINDS_TO_MAKE, 'COUPON'];
 
     public const int MAX_FIRST = 50;
     public const int MAX_CURSOR = 500;

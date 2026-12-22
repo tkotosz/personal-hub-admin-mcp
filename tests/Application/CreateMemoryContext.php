@@ -62,6 +62,50 @@ final readonly class CreateMemoryContext implements Context
         $this->gateway->answers['CreateMemory'] = new Problem('uncertain', 'Check the target before retrying.');
     }
 
+    #[Given('no memory has the page :address')]
+    public function noMemoryHas(string $address): void
+    {
+        $this->gateway->answers['FindByAddress'] = new Reply(['brainMemoryAt' => null]);
+    }
+
+    #[Given('the memory :title has the page :address')]
+    public function memoryHas(string $title, string $address): void
+    {
+        $this->gateway->answers['FindByAddress'] = new Reply(['brainMemoryAt' => [
+            'id' => BrainReplies::HELMET, 'kind' => 'BOOKMARK', 'title' => $title, 'deletedAt' => null,
+        ]]);
+    }
+
+    #[Given('the deleted memory :title has the page :address')]
+    public function deletedMemoryHas(string $title, string $address): void
+    {
+        $this->gateway->answers['FindByAddress'] = new Reply(['brainMemoryAt' => [
+            'id' => BrainReplies::HELMET, 'kind' => 'BOOKMARK', 'title' => $title,
+            'deletedAt' => '2026-12-01T10:00:00Z',
+        ]]);
+    }
+
+    #[Given('Brain answers :answer about the page')]
+    public function answersAboutThePage(string $answer): void
+    {
+        $this->gateway->answers['FindByAddress'] = match ($answer) {
+            'not available' => new Problem('unavailable', 'Brain is not running.'),
+            'nothing' => new Reply([]),
+            'a memory without ID' => new Reply(['brainMemoryAt' => ['title' => 'Knots']]),
+            'a memory without name' => new Reply(['brainMemoryAt' => ['id' => BrainReplies::HELMET]]),
+            default => throw new RuntimeException("Unknown answer $answer"),
+        };
+    }
+
+    #[When('I bookmark :address as :title')]
+    public function bookmark(string $address, string $title): void
+    {
+        $this->create([
+            'kind' => 'BOOKMARK', 'title' => $title, 'origin' => 'the owner said so', 'references' => [$address],
+            'properties' => ['by' => 'A sailor'],
+        ]);
+    }
+
     #[When('I create a note :title from :origin called :alias and linked to the bicycle')]
     public function createNote(string $title, string $origin, string $alias): void
     {
@@ -112,6 +156,10 @@ final readonly class CreateMemoryContext implements Context
             'a note that is empty' => $valid + ['notes' => [' ']],
             'an address that is empty' => $valid + ['references' => ['']],
             'a too long when it applies' => $valid + ['appliesWhen' => str_repeat('a', 201)],
+            'a bookmark without a page' => ['kind' => 'BOOKMARK'] + $valid,
+            'a bookmark of two pages' => ['kind' => 'BOOKMARK'] + $valid
+                + ['references' => ['https://example.test/a', 'https://example.test/b']],
+            'a bookmark of a file' => ['kind' => 'BOOKMARK'] + $valid + ['references' => ['hub://files/f1']],
             default => throw new RuntimeException("Unknown problem $problem"),
         });
     }
@@ -176,6 +224,37 @@ final readonly class CreateMemoryContext implements Context
         ]]);
     }
 
+    #[Then('Brain was asked to create a bookmark of the site :site with the page :address')]
+    public function bookmarked(string $site, string $address): void
+    {
+        Assert::isInstanceOf($this->lastResult->value, Reply::class);
+        Assert::same($this->gateway->calls, [
+            ['FindByAddress', ['address' => $address]],
+            ['CreateMemory', ['input' => [
+                'mind' => 'OWNER', 'kind' => 'BOOKMARK', 'title' => 'Knots for sailors',
+                'origin' => 'the owner said so', 'properties' => ['site' => $site, 'by' => 'A sailor'],
+                'context' => 'Admin MCP',
+            ]]],
+            ['AddMemoryReference', ['input' => [
+                'memoryId' => self::NEW_MEMORY, 'address' => $address, 'context' => 'Admin MCP',
+            ]]],
+        ]);
+    }
+
+    #[Then('the refusal names the memory :title and says to change it')]
+    public function saysToChangeIt(string $title): void
+    {
+        $this->assertRefusal('Memory ' . BrainReplies::HELMET . " (\"$title\") has this page already. Nothing was "
+            . 'made. Add what is new to it with change_memory.');
+    }
+
+    #[Then('the refusal names the memory :title and says to undo its deletion')]
+    public function saysToUndo(string $title): void
+    {
+        $this->assertRefusal('Memory ' . BrainReplies::HELMET . " (\"$title\") has this page already. Nothing was "
+            . 'made. It was deleted: to bring it back, undo that action (list_memory_changes, undo_memory_change).');
+    }
+
     #[Then('the creation is refused as :kind')]
     public function refused(string $kind): void
     {
@@ -198,7 +277,14 @@ final readonly class CreateMemoryContext implements Context
     #[Then('Brain received no creation')]
     public function nothingSent(): void
     {
-        Assert::same($this->gateway->calls, []);
+        Assert::notInArray('CreateMemory', BrainReplies::operations($this->gateway));
+    }
+
+    private function assertRefusal(string $message): void
+    {
+        $result = $this->lastResult->value;
+        Assert::isInstanceOf($result, Problem::class);
+        Assert::same($result->message, $message);
     }
 
     /** @param array<string, mixed> $input */

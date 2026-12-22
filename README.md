@@ -174,8 +174,13 @@ the other (a memory, then each note, alias, link and reference). Each step is re
 action ID, the first refusal stops the rest, and the problem names what was done before it, so that
 `undo_memory_change` can take it back. The extra operations (`AddMemoryNote`, `ChangeMemoryNote`,
 `RemoveMemoryNote`, `AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemories`,
-`AddMemoryReference`, `RemoveMemoryReference`, `ReadMemoryParts`) belong to those two tools: their
+`AddMemoryReference`, `RemoveMemoryReference`, `ReadMemoryParts`, `FindByAddress`) belong to those two
+tools: their
 manifest lists all of them.
+
+A web page is kept as a `BOOKMARK`: `create_memory` takes one web address as its reference, writes it as a
+browser does, sets `site` to its host, and asks the brain (`FindByAddress`, which needs `brainMemoryAt`)
+whether a memory has the page already. If one has, nothing is made and the refusal names it.
 
 `add_coupon`, `list_coupons` and `use_coupon` need the brain's `COUPON` kind and `brainMemories`, and an
 Automations whose reminders take `closesItself`. A coupon has one reminder, with the key
