@@ -48,6 +48,7 @@ final class ToolCallsTest extends TestCase
             $event->getData(),
         );
         self::assertSame($correlation->id, $event->getExtension('correlationid'));
+        self::assertSame('claude', $event->getExtension('actor'));
         self::assertSame($correlation->traceparent(), $event->getExtension('traceparent'));
     }
 
