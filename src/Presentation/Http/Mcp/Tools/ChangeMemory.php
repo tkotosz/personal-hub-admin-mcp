@@ -19,8 +19,9 @@ final class ChangeMemory implements Tool, MoreOperations
 
     public function description(): string
     {
-        return 'Change a Brain memory of either mind: its title, properties (replacing all of them), when and '
-            . 'where it happened, its notes, aliases, links and references. Give only what changes; a new note '
+        return 'Change a Brain memory of either mind: its title, when it applies, properties (replacing all of them), '
+            . 'when and where it happened, its notes, aliases, links and references. Give only what '
+            . 'changes; a new note '
             . 'is added with remember. Each change is one mutation, run in this order: fields, unlink, remove '
             . 'aliases, references and notes, change notes, add aliases, link, add references; the first '
             . 'refusal stops the rest, and the problem says what was done before it, with each action ID '
@@ -41,6 +42,12 @@ final class ChangeMemory implements Tool, MoreOperations
             'properties' => [
                 'memoryId' => BrainSchema::memoryId(),
                 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MemoryFields::MAX_TITLE],
+                'appliesWhen' => [
+                    'type' => ['string', 'null'],
+                    'minLength' => 1,
+                    'maxLength' => MemoryFields::MAX_APPLIES_WHEN,
+                    'description' => 'When it is worth knowing; null empties it.',
+                ],
                 'properties' => [
                     'type' => 'object',
                     'description' => 'Replaces all the memory\'s properties.',

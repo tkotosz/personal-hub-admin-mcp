@@ -1863,6 +1863,12 @@
                     "minLength": 1,
                     "maxLength": 1000
                 },
+                "appliesWhen": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "When it is worth knowing (work on a project, a visit to a place): shown with it in the core."
+                },
                 "mind": {
                     "type": "string",
                     "enum": [
@@ -2017,7 +2023,7 @@
         ]
     ],
     "change_memory": [
-        "Change a Brain memory of either mind: its title, properties (replacing all of them), when and where it happened, its notes, aliases, links and references. Give only what changes; a new note is added with remember. Each change is one mutation, run in this order: fields, unlink, remove aliases, references and notes, change notes, add aliases, link, add references; the first refusal stops the rest, and the problem says what was done before it, with each action ID (undo_memory_change takes one back). What is not on the memory is refused before anything changes. An alias to remove is its ID or its exact text, a reference its ID or its address, a note its ID as read_memory gives it; a link to unlink is named by the other memory and the type, and every link of that type between the two goes. A new link goes from this memory to the other. A field a service leads (an activity's title, time and place) is refused. The text of a rule or a skill is changed with save_guidance. Not idempotent: after an uncertain result read the memory (read_memory) before trying again.",
+        "Change a Brain memory of either mind: its title, when it applies, properties (replacing all of them), when and where it happened, its notes, aliases, links and references. Give only what changes; a new note is added with remember. Each change is one mutation, run in this order: fields, unlink, remove aliases, references and notes, change notes, add aliases, link, add references; the first refusal stops the rest, and the problem says what was done before it, with each action ID (undo_memory_change takes one back). What is not on the memory is refused before anything changes. An alias to remove is its ID or its exact text, a reference its ID or its address, a note its ID as read_memory gives it; a link to unlink is named by the other memory and the type, and every link of that type between the two goes. A new link goes from this memory to the other. A field a service leads (an activity's title, time and place) is refused. The text of a rule or a skill is changed with save_guidance. Not idempotent: after an uncertain result read the memory (read_memory) before trying again.",
         {
             "type": "object",
             "properties": {
@@ -2029,6 +2035,15 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 500
+                },
+                "appliesWhen": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "When it is worth knowing; null empties it."
                 },
                 "properties": {
                     "type": "object",

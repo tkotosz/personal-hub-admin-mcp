@@ -38,6 +38,13 @@ final class CreateMemory implements Tool, MoreOperations
                 'kind' => ['type' => 'string', 'enum' => MemoryFields::KINDS],
                 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MemoryFields::MAX_TITLE],
                 'origin' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MemoryFields::MAX_ORIGIN],
+                'appliesWhen' => [
+                    'type' => 'string',
+                    'minLength' => 1,
+                    'maxLength' => MemoryFields::MAX_APPLIES_WHEN,
+                    'description' => 'When it is worth knowing (work on a project, a visit to a place): shown with it '
+                        . 'in the core.',
+                ],
                 'mind' => [
                     'type' => 'string',
                     'enum' => ['OWNER', 'CLAUDE'],

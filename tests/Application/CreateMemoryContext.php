@@ -86,6 +86,14 @@ final readonly class CreateMemoryContext implements Context
         $this->create(['kind' => 'TOPIC', 'mind' => 'CLAUDE', 'title' => $title, 'origin' => $origin]);
     }
 
+    #[When('I create a topic :title worth knowing when :appliesWhen')]
+    public function createTopic(string $title, string $appliesWhen): void
+    {
+        $this->create([
+            'kind' => 'TOPIC', 'title' => $title, 'origin' => 'the owner said so', 'appliesWhen' => $appliesWhen,
+        ]);
+    }
+
     #[When('I create a note with :problem')]
     public function createInvalid(string $problem): void
     {
@@ -103,6 +111,7 @@ final readonly class CreateMemoryContext implements Context
             'a place that is no memory' => $valid + ['happenedIn' => 'Cellar'],
             'a note that is empty' => $valid + ['notes' => [' ']],
             'an address that is empty' => $valid + ['references' => ['']],
+            'a too long when it applies' => $valid + ['appliesWhen' => str_repeat('a', 201)],
             default => throw new RuntimeException("Unknown problem $problem"),
         });
     }
@@ -147,6 +156,15 @@ final readonly class CreateMemoryContext implements Context
             ['AddMemoryNote', ['input' => $on + ['text' => 'New.'] + $context]],
             ['AddMemoryReference', ['input' => $on + ['address' => 'https://example.test/meter'] + $context]],
         ]);
+    }
+
+    #[Then('Brain was asked to create it with when it is worth knowing')]
+    public function withAppliesWhen(): void
+    {
+        Assert::same($this->gateway->calls[0][1], ['input' => [
+            'mind' => 'OWNER', 'kind' => 'TOPIC', 'title' => 'The model boat', 'origin' => 'the owner said so',
+            'appliesWhen' => 'the model boat is worked on', 'context' => 'Admin MCP',
+        ]]);
     }
 
     #[Then('Brain was asked to create it as Claude\'s own memory')]

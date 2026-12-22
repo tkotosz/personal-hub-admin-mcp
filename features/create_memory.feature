@@ -1,6 +1,7 @@
 Feature: Create memory
   Rules:
     - A new memory is made with its kind, title and origin, as the owner's or as Claude's own know-how.
+    - It may say when it is worth knowing, shortly: that is shown with it when a conversation starts.
     - Its notes, its other names, its links to existing memories and its references are added after it is made, one by one.
     - Every change is reported with its action, so that it can be undone.
     - The first refusal stops what is left, and says what was done before it.
@@ -17,6 +18,11 @@ Feature: Create memory
     When I create a note "Water meter" with two notes, a place and a reference
     Then I receive the receipt of the new memory with 4 actions
     And Brain was asked to create it there, then to add both notes and the reference
+
+  Scenario: Make a topic that says when it is worth knowing
+    Given Brain makes the memory "The model boat" and accepts its alias and link
+    When I create a topic "The model boat" worth knowing when "the model boat is worked on"
+    Then Brain was asked to create it with when it is worth knowing
 
   Scenario: Make a memory of Claude's own
     Given Brain makes the memory "Prefers short answers" and accepts its alias and link
@@ -47,6 +53,7 @@ Feature: Create memory
       | a place that is no memory  |
       | a note that is empty       |
       | an address that is empty   |
+      | a too long when it applies |
 
   Scenario: Brain could not confirm the memory was made
     Given Brain could not confirm the creation
