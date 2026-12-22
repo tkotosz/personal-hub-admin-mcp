@@ -47,9 +47,12 @@ type Query {
   activityTotals(groupBy: TotalsGroup!, from: DateTime, to: DateTime, sport: String): [ActivityTotals!]!
   itemSpending(groupBy: ItemSpendingGroupBy!, from: String, to: String): [ItemSpendingGroup!]!
   automationAgenda(from: String!, to: String!, first: Int, after: String): AutomationAgenda!
+  automationReminder(id: ID!): AutomationReminder
 }
 type Mutation {
   createAutomationReminder(definition: JSON!, key: String): AutomationReminderPayload!
+  updateAutomationReminder(id: ID!, occurrence: String!, definition: JSON!, newOccurrence: Boolean): AutomationReminderPayload!
+  cancelAutomationReminder(id: ID!, occurrence: String!): AutomationReminderPayload!
   doneAutomationReminder(id: ID!, occurrence: String!): AutomationReminderPayload!
   snoozeAutomationReminder(id: ID!, occurrence: String!, until: String!): AutomationReminderPayload!
 }

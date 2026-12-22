@@ -1,0 +1,6 @@
+mutation CancelReminder($id: ID!, $occurrence: String!) {
+  cancelAutomationReminder(id: $id, occurrence: $occurrence) {
+    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source }
+    userErrors { path code message }
+  }
+}

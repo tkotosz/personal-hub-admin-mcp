@@ -111,6 +111,8 @@ fetches the keys.
 | set_reminder | `{"title":"Dentist","date":"2027-01-15","time":"09:00","key":"dentist-jan"}` | Create one reminder, preserving the key for redelivery |
 | snooze_reminder | `{"id":"…","occurrence":"…","until":"2027-01-15T10:00:00Z"}` | Reschedule an occurrence |
 | complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
+| update_reminder | `{"id":"…","occurrence":"…","time":"10:30","repeat":null}` | Correct an open reminder of the owner; what is left out stays, null takes the time or the repeat off |
+| cancel_reminder | `{"id":"…","occurrence":"…"}` | End a reminder for good, with its whole series |
 | search_memories | `{"words":"when does my insurance end"}` | Memories of both minds by words and by meaning, best first |
 | list_memories | `{"kind":"CONTRACT"}` | The owner's memories of one kind, paged |
 | read_memory | `{"memoryId":"owner/<uuid>"}` | One memory of either mind in full: notes, links, aliases, references, properties, time and place |
@@ -213,6 +215,10 @@ coupon is the same barcode (without one, the same title) valid at the same time,
 barcode again next month. A coupon's operations are its tools' own, even where another tool has the same
 mutation: a tool is enabled by its own operation being in the manifest.
 
+Automations replaces a reminder's whole `definition` on an update, so `update_reminder` reads it first (`ReadReminder`),
+changes only what was given and sends all of it back. It refuses a reminder that a rule or a service keeps, and one that
+is completed or canceled: `newOccurrence`, which would open it again, is never sent.
+
 Each tool's MCP annotations follow the specification's meaning: the reads (`load_mind`,
 `read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `search_memories`,
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
@@ -221,11 +227,11 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_item_categories`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item` and
 `add_item_note` only add (not destructive);
-`snooze_reminder`, `complete_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
+`snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
 `remove_item_entry` and the other bills tools
-change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze and
-complete through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
+change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze,
+complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
 proposal decided, the rule gone), as are `mark_item_gone` and `remove_item_entry`; `update_item` sets the same
 fields again; `add_coupon` and `use_coupon` do only what is missing; so are the
