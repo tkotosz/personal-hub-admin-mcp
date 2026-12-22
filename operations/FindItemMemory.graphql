@@ -1,0 +1,3 @@
+query FindItemMemory($address: String!) {
+  brainMemoryAt(address: $address) { id kind title deletedAt }
+}

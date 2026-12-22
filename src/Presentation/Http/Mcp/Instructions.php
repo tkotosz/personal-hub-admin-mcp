@@ -29,6 +29,10 @@ final class Instructions
         . 'and marking it paid are separate steps, each only after the owner says so, and none of them sends '
         . 'anything to anyone. Quote amounts and totals from the results, never add them up.';
 
+    private const string INVENTORY = ' Inventory: what is going on with an item, decisions, and anything with a '
+        . 'person, a place or a contract go into Brain, on the item\'s memory, which get_item names. Its own notes '
+        . 'hold plain facts of the thing: a repair under warranty, a delivery, a price.';
+
     private function __construct()
     {
     }
@@ -40,6 +44,7 @@ final class Instructions
         return ($mind ? self::MIND . lcfirst(self::GENERAL) : self::GENERAL)
             . ($mind ? self::MINDS : '')
             . (in_array('vote_on_memories', $tools, true) ? self::VOTES : '')
-            . (in_array('get_billing_month', $tools, true) ? self::BILLS : '');
+            . (in_array('get_billing_month', $tools, true) ? self::BILLS : '')
+            . (in_array('get_item', $tools, true) ? self::INVENTORY : '');
     }
 }

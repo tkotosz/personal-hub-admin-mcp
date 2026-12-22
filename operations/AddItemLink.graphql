@@ -1,0 +1,7 @@
+mutation AddItemLink($input: AddItemLinkInput!) {
+  addItemLink(input: $input) {
+    entry { id kind createdAt text url title file { fileId name role mediaType } }
+    item { id name }
+    userErrors { path code message }
+  }
+}

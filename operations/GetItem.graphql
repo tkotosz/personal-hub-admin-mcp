@@ -1,0 +1,14 @@
+query GetItem($id: ID!) {
+  item(id: $id) {
+    id name brand model details quantity location status goneOn acquiredOn warrantyUntil returnBy
+    category { name } price { amount currency }
+    serialNumber acquired warrantyNote goneAmount { amount currency }
+    nextReminderAt createdAt updatedAt deletedAt
+    purchase {
+      id shop seller orderNumber orderedOn orderLink total { amount currency }
+      files { fileId name role mediaType }
+      items { id name status }
+    }
+    entries { id kind createdAt text url title file { fileId name role mediaType } }
+  }
+}

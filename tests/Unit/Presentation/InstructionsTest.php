@@ -52,6 +52,17 @@ final class InstructionsTest extends TestCase
         }
     }
 
+    public function testTheInventorySaysWhichNoteGoesWhere(): void
+    {
+        self::assertStringEndsWith(
+            ' never add them up. Inventory: what is going on with an item, decisions, and anything with a person, a '
+                . 'place or a contract go into Brain, on the item\'s memory, which get_item names. Its own notes hold '
+                . 'plain facts of the thing: a repair under warranty, a delivery, a price.',
+            Instructions::about(['get_billing_month', 'get_item']),
+        );
+        self::assertStringNotContainsString('Inventory', Instructions::about(['find_items']));
+    }
+
     public function testTheBillsToolsBringTheirRules(): void
     {
         self::assertStringEndsWith('never add them up.', Instructions::about(['get_billing_month']));

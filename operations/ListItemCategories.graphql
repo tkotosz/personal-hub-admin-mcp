@@ -1,0 +1,4 @@
+query ListItemCategories {
+  itemCategories { id name itemCount inUseCount }
+  itemLocations { name itemCount }
+}

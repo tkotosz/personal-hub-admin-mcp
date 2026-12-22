@@ -114,6 +114,39 @@ final class McpHostTest extends TestCase
         ]]]]], $gateway->calls, $answer);
     }
 
+    /** What a change leaves out is not sent, and what it clears is sent as nothing: neither is lost on the way. */
+    public function testAFieldLeftOutAndAFieldClearedReachTheHubAsTheyAre(): void
+    {
+        $document = Operations::document('UpdateItem');
+        $manifest = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-manifest');
+        file_put_contents($manifest, json_encode([
+            'version' => 1, 'operations' => ['sha256:' . hash('sha256', $document) => $document],
+        ]));
+        $gateway = new InMemoryGateway();
+        $gateway->answers['UpdateItem'] = new Reply(['updateItem' => [
+            'item' => ['id' => 'item-1', 'name' => 'Tent'], 'userErrors' => [],
+        ]]);
+
+        // every call is logged
+        $this->expectErrorLog();
+        $answer = (string) self::connect(
+            ['Host' => 'admin.example.test'],
+            [
+                Operations::class => new Operations($manifest),
+                Gateway::class => $gateway,
+                Metrics::class => new Metrics(tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-metrics')),
+            ],
+            ['method' => 'tools/call', 'params' => ['name' => 'update_item', 'arguments' => [
+                'itemId' => 'item-1', 'brand' => null, 'price' => null, 'location' => 'attic',
+            ]]],
+        )->getBody();
+
+        self::assertSame([['UpdateItem', ['id' => 'item-1', 'input' => [
+            'brand' => null, 'location' => 'attic', 'price' => null,
+        ]]]], $gateway->calls, $answer);
+        self::assertStringContainsString('/inventory?item=item-1', $answer);
+    }
+
     /** Whose mind "your own" is follows from the client the token was issued to, whoever the test wiring signs in. */
     public function testTheLoginSaysWhichAgentIsCalling(): void
     {

@@ -7843,5 +7843,2684 @@
         false,
         true,
         true
+    ],
+    "find_items": [
+        "Find the owner's things (sports gear, appliances, electronics, tools) by words, category or location, the latest arrived first, a page at a time. Every word has to be in the name, brand, model, details, serial number, shop, seller, order number, category, location, notes, link titles or file names; case and accents do not matter. Only things still in use, unless status is GONE or ANY. Prefer it to search for things the owner has; get_item gives one in full, get_spending what they cost: never add up a page.",
+        {
+            "type": "object",
+            "properties": {
+                "words": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "categoryId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From list_item_categories."
+                },
+                "location": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "As list_item_categories has it."
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "IN_USE",
+                        "GONE",
+                        "ANY"
+                    ],
+                    "default": "IN_USE"
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                },
+                "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The previous page's nextCursor."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "brand": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "model": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "details": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "quantity": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "category": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "location": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "goneOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "acquiredOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "price": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "amount": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "currency": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "amount",
+                                            "currency"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "warrantyUntil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "returnBy": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "purchase": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "shop": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "orderedOn": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "shop",
+                                            "orderedOn"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "adminPath",
+                            "brand",
+                            "model",
+                            "details",
+                            "quantity",
+                            "category",
+                            "location",
+                            "status",
+                            "goneOn",
+                            "acquiredOn",
+                            "price",
+                            "warrantyUntil",
+                            "returnBy",
+                            "purchase"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "nextCursor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "items",
+                "totalCount",
+                "nextCursor"
+            ]
+        },
+        "FindItems",
+        true,
+        false,
+        true
+    ],
+    "get_item": [
+        "Read one of the owner's things in full: its facts, price, warranty and return window, its purchase with the order's papers and other items, and its own notes, links and files (entries), the newest first, each with its ID. A file is at documentPath in Admin. brainMemory is the memory that points to the item: what is going on with it, decisions, and anything with a person, a place or a contract are there (read_memory), and new ones go there. state NONE: there is no such memory; when there is something to say, make one with create_memory and the reference hub://inventory/<item id>. NOT_KNOWN: Brain did not answer, so do not make one. DELETED: the memory was deleted.",
+        {
+            "type": "object",
+            "properties": {
+                "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items."
+                }
+            },
+            "required": [
+                "itemId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "brand": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "model": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "details": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "quantity": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "category": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "location": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquiredOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "price": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "warrantyUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "returnBy": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "purchase": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shop": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "seller": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderNumber": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderedOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderLink": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "total": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "currency": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        },
+                                        "adminPath": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "files": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "fileId": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "role": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "mediaType": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "documentPath": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "fileId",
+                                                    "name",
+                                                    "role",
+                                                    "mediaType",
+                                                    "documentPath"
+                                                ]
+                                            }
+                                        },
+                                        "otherItems": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "adminPath": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "status": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "adminPath",
+                                                    "status"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "shop",
+                                        "seller",
+                                        "orderNumber",
+                                        "orderedOn",
+                                        "orderLink",
+                                        "total",
+                                        "adminPath",
+                                        "files",
+                                        "otherItems"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "serialNumber": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquired": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "warrantyNote": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneAmount": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "nextReminderAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "createdAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "updatedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "deletedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "entries": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "kind": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "createdAt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "text": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "file": {
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "fileId": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "role": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "mediaType": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "documentPath": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "fileId",
+                                                    "name",
+                                                    "role",
+                                                    "mediaType",
+                                                    "documentPath"
+                                                ]
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "kind",
+                                    "createdAt",
+                                    "text",
+                                    "url",
+                                    "title",
+                                    "file"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "brand",
+                        "model",
+                        "details",
+                        "quantity",
+                        "category",
+                        "location",
+                        "status",
+                        "goneOn",
+                        "acquiredOn",
+                        "price",
+                        "warrantyUntil",
+                        "returnBy",
+                        "purchase",
+                        "serialNumber",
+                        "acquired",
+                        "warrantyNote",
+                        "goneAmount",
+                        "nextReminderAt",
+                        "createdAt",
+                        "updatedAt",
+                        "deletedAt",
+                        "entries"
+                    ]
+                },
+                "brainMemory": {
+                    "type": "object",
+                    "properties": {
+                        "state": {
+                            "type": "string",
+                            "enum": [
+                                "FOUND",
+                                "DELETED",
+                                "NONE",
+                                "NOT_KNOWN"
+                            ]
+                        },
+                        "memoryId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "state",
+                        "memoryId",
+                        "kind",
+                        "title",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "item",
+                "brainMemory"
+            ]
+        },
+        "GetItem",
+        true,
+        false,
+        true,
+        [
+            "FindItemMemory"
+        ]
+    ],
+    "list_item_categories": [
+        "List the categories of the owner's things and the locations in use, with how many items each has. Take these names when adding or changing an item, so that no near-duplicate is made; a category's id narrows find_items.",
+        {
+            "type": "object",
+            "properties": [],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "categories": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "itemCount": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "inUseCount": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "itemCount",
+                            "inUseCount"
+                        ]
+                    }
+                },
+                "locations": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "itemCount": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "itemCount"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "categories",
+                "locations"
+            ]
+        },
+        "ListItemCategories",
+        true,
+        false,
+        true
+    ],
+    "add_purchase": [
+        "Add what the owner bought: one order with its items, as its confirmation lists them. Look with find_items first (status ANY), so that it is not there already: a repeat makes a second one. Leave out what is no item to keep: what is used up (food, glue, batteries), digital things, subscriptions. total is what was paid in all, shipping included; an item's price is its line on the order. A category name that is not there yet makes a new category: take one from list_item_categories. After an uncertain result look with find_items before trying again.",
+        {
+            "type": "object",
+            "properties": {
+                "shop": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "seller": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Who sold it, when not the shop itself: a claim goes to them."
+                },
+                "orderNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "orderedOn": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "total": {
+                    "type": "object",
+                    "properties": {
+                        "amount": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,13}([.][0-9]{1,2})?$",
+                            "description": "A decimal: \"24990\", \"34.99\"."
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$",
+                            "description": "HUF when left out."
+                        }
+                    },
+                    "required": [
+                        "amount"
+                    ],
+                    "additionalProperties": false
+                },
+                "orderLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The order in the shop's account."
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "What the owner calls it: Frame bag, Dishwasher."
+                            },
+                            "brand": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                            },
+                            "model": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                            },
+                            "details": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "One line: size, color, capacity."
+                            },
+                            "serialNumber": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100
+                            },
+                            "quantity": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 100000,
+                                "description": "How many; the price is what all of them cost."
+                            },
+                            "category": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60,
+                                "description": "Its name, from list_item_categories."
+                            },
+                            "location": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "Where it is: home, garage."
+                            },
+                            "acquired": {
+                                "type": "string",
+                                "enum": [
+                                    "BOUGHT",
+                                    "GIFT",
+                                    "OTHER"
+                                ]
+                            },
+                            "acquiredOn": {
+                                "type": "string",
+                                "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                                "description": "The day it arrived: YYYY-MM-DD, or only YYYY-MM or YYYY. A purchase's item has the day of the order when left out."
+                            },
+                            "price": {
+                                "type": "object",
+                                "properties": {
+                                    "amount": {
+                                        "type": "string",
+                                        "pattern": "^[0-9]{1,13}([.][0-9]{1,2})?$",
+                                        "description": "A decimal: \"24990\", \"34.99\"."
+                                    },
+                                    "currency": {
+                                        "type": "string",
+                                        "pattern": "^[A-Z]{3}$",
+                                        "description": "HUF when left out."
+                                    }
+                                },
+                                "required": [
+                                    "amount"
+                                ],
+                                "additionalProperties": false,
+                                "description": "What it cost, without shipping."
+                            },
+                            "warrantyUntil": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "Give this or warrantyMonths, not both."
+                            },
+                            "warrantyMonths": {
+                                "type": "integer",
+                                "minimum": 1,
+                                "maximum": 1200,
+                                "description": "Counted from the day it arrived, which has to be a whole day."
+                            },
+                            "warrantyNote": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300
+                            },
+                            "returnBy": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "The last day it can be sent back."
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 100
+                }
+            },
+            "required": [
+                "shop",
+                "orderedOn",
+                "items"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "purchase": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "shop": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "seller": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "orderNumber": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "orderedOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "orderLink": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "total": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "shop",
+                        "seller",
+                        "orderNumber",
+                        "orderedOn",
+                        "orderLink",
+                        "total",
+                        "adminPath"
+                    ]
+                },
+                "items": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "brand": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "model": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "details": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "quantity": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "category": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "location": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "goneOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "acquiredOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "price": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "amount": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "currency": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "amount",
+                                            "currency"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "warrantyUntil": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "returnBy": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "purchase": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "shop": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "orderedOn": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "shop",
+                                            "orderedOn"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "adminPath",
+                            "brand",
+                            "model",
+                            "details",
+                            "quantity",
+                            "category",
+                            "location",
+                            "status",
+                            "goneOn",
+                            "acquiredOn",
+                            "price",
+                            "warrantyUntil",
+                            "returnBy",
+                            "purchase"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "purchase",
+                "items"
+            ]
+        },
+        "AddPurchase",
+        false,
+        false,
+        false
+    ],
+    "add_item": [
+        "Add one thing the owner has without an order (a gift, an old thing, bought in a shop without papers), or one more item of a purchase that is there (purchaseId, from get_item). A new order goes in with add_purchase. Look with find_items first (status ANY), so that it is not there already: a repeat makes a second one. A category name that is not there yet makes a new category: take one from list_item_categories. After an uncertain result look with find_items before trying again.",
+        {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What the owner calls it: Frame bag, Dishwasher."
+                },
+                "brand": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "model": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "details": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "One line: size, color, capacity."
+                },
+                "serialNumber": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "quantity": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 100000,
+                    "description": "How many; the price is what all of them cost."
+                },
+                "category": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 60,
+                    "description": "Its name, from list_item_categories."
+                },
+                "location": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Where it is: home, garage."
+                },
+                "acquired": {
+                    "type": "string",
+                    "enum": [
+                        "BOUGHT",
+                        "GIFT",
+                        "OTHER"
+                    ]
+                },
+                "acquiredOn": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                    "description": "The day it arrived: YYYY-MM-DD, or only YYYY-MM or YYYY. A purchase's item has the day of the order when left out."
+                },
+                "price": {
+                    "type": "object",
+                    "properties": {
+                        "amount": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,13}([.][0-9]{1,2})?$",
+                            "description": "A decimal: \"24990\", \"34.99\"."
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$",
+                            "description": "HUF when left out."
+                        }
+                    },
+                    "required": [
+                        "amount"
+                    ],
+                    "additionalProperties": false,
+                    "description": "What it cost, without shipping."
+                },
+                "warrantyUntil": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Give this or warrantyMonths, not both."
+                },
+                "warrantyMonths": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 1200,
+                    "description": "Counted from the day it arrived, which has to be a whole day."
+                },
+                "warrantyNote": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300
+                },
+                "returnBy": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The last day it can be sent back."
+                },
+                "purchaseId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The order it came with."
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "brand": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "model": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "details": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "quantity": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "category": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "location": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquiredOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "price": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "warrantyUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "returnBy": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "purchase": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shop": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderedOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "shop",
+                                        "orderedOn"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "serialNumber": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquired": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "warrantyNote": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneAmount": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "brand",
+                        "model",
+                        "details",
+                        "quantity",
+                        "category",
+                        "location",
+                        "status",
+                        "goneOn",
+                        "acquiredOn",
+                        "price",
+                        "warrantyUntil",
+                        "returnBy",
+                        "purchase",
+                        "serialNumber",
+                        "acquired",
+                        "warrantyNote",
+                        "goneAmount"
+                    ]
+                }
+            },
+            "required": [
+                "item"
+            ]
+        },
+        "AddItem",
+        false,
+        false,
+        false
+    ],
+    "update_item": [
+        "Change the fields of one of the owner's things. A field left out stays as it is; a field given as null is cleared. purchaseId puts it on another purchase, null takes it off. A category name that is not there yet makes a new category: take one from list_item_categories. What the owner no longer has is marked with mark_item_gone, a note is added with add_item_note.",
+        {
+            "type": "object",
+            "properties": {
+                "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items."
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What the owner calls it: Frame bag, Dishwasher."
+                },
+                "brand": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "model": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "details": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "One line: size, color, capacity."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "serialNumber": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "quantity": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 100000,
+                            "description": "How many; the price is what all of them cost."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "category": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 60,
+                            "description": "Its name, from list_item_categories."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "location": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 100,
+                            "description": "Where it is: home, garage."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "acquired": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "enum": [
+                                "BOUGHT",
+                                "GIFT",
+                                "OTHER"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "acquiredOn": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                            "description": "The day it arrived: YYYY-MM-DD, or only YYYY-MM or YYYY. A purchase's item has the day of the order when left out."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "price": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "amount": {
+                                    "type": "string",
+                                    "pattern": "^[0-9]{1,13}([.][0-9]{1,2})?$",
+                                    "description": "A decimal: \"24990\", \"34.99\"."
+                                },
+                                "currency": {
+                                    "type": "string",
+                                    "pattern": "^[A-Z]{3}$",
+                                    "description": "HUF when left out."
+                                }
+                            },
+                            "required": [
+                                "amount"
+                            ],
+                            "additionalProperties": false,
+                            "description": "What it cost, without shipping."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "warrantyUntil": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "description": "Give this or warrantyMonths, not both."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "warrantyMonths": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1200,
+                            "description": "Counted from the day it arrived, which has to be a whole day."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "warrantyNote": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "returnBy": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "format": "date",
+                            "description": "The last day it can be sent back."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "purchaseId": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 200,
+                            "description": "From get_item."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "itemId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "brand": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "model": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "details": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "quantity": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "category": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "location": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquiredOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "price": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "warrantyUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "returnBy": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "purchase": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shop": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderedOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "shop",
+                                        "orderedOn"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "serialNumber": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquired": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "warrantyNote": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneAmount": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "brand",
+                        "model",
+                        "details",
+                        "quantity",
+                        "category",
+                        "location",
+                        "status",
+                        "goneOn",
+                        "acquiredOn",
+                        "price",
+                        "warrantyUntil",
+                        "returnBy",
+                        "purchase",
+                        "serialNumber",
+                        "acquired",
+                        "warrantyNote",
+                        "goneAmount"
+                    ]
+                }
+            },
+            "required": [
+                "item"
+            ]
+        },
+        "UpdateItem",
+        false,
+        true,
+        true
+    ],
+    "mark_item_gone": [
+        "Mark a thing the owner no longer has: RETURNED, SOLD, GIVEN_AWAY, THROWN_OUT, LOST or BROKEN. Only a return (its refund) and a sale (what it brought) take an amount. It stays there to be found, with its history. Refused when it is gone already; only Admin marks it in use again.",
+        {
+            "type": "object",
+            "properties": {
+                "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items."
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "RETURNED",
+                        "SOLD",
+                        "GIVEN_AWAY",
+                        "THROWN_OUT",
+                        "LOST",
+                        "BROKEN"
+                    ]
+                },
+                "on": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The day it went; today when left out."
+                },
+                "amount": {
+                    "type": "object",
+                    "properties": {
+                        "amount": {
+                            "type": "string",
+                            "pattern": "^[0-9]{1,13}([.][0-9]{1,2})?$",
+                            "description": "A decimal: \"24990\", \"34.99\"."
+                        },
+                        "currency": {
+                            "type": "string",
+                            "pattern": "^[A-Z]{3}$",
+                            "description": "HUF when left out."
+                        }
+                    },
+                    "required": [
+                        "amount"
+                    ],
+                    "additionalProperties": false,
+                    "description": "The refund of a return, or what a sale brought."
+                }
+            },
+            "required": [
+                "itemId",
+                "status"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "brand": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "model": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "details": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "quantity": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "category": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "location": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquiredOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "price": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "warrantyUntil": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "returnBy": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "purchase": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shop": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderedOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "shop",
+                                        "orderedOn"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "serialNumber": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "acquired": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "warrantyNote": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "goneAmount": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "amount": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "currency": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "amount",
+                                        "currency"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "brand",
+                        "model",
+                        "details",
+                        "quantity",
+                        "category",
+                        "location",
+                        "status",
+                        "goneOn",
+                        "acquiredOn",
+                        "price",
+                        "warrantyUntil",
+                        "returnBy",
+                        "purchase",
+                        "serialNumber",
+                        "acquired",
+                        "warrantyNote",
+                        "goneAmount"
+                    ]
+                }
+            },
+            "required": [
+                "item"
+            ]
+        },
+        "MarkItemGone",
+        false,
+        true,
+        true
+    ],
+    "add_item_note": [
+        "Add a note to one of the owner's things, or a web page (url with its title): exactly one of the two. A note is a plain fact of the thing itself, such as a repair under warranty, a delivery or a price. What is going on with it, decisions, and anything with a person, a place or a contract go into Brain instead, on the item's memory (brainMemory of get_item, then remember). A page is its product page, manual or support page: look its title up, do not guess it. To correct one, add the new one, then take off the old one with remove_item_entry. A repeat adds a second one.",
+        {
+            "type": "object",
+            "properties": {
+                "itemId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items."
+                },
+                "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 10000,
+                    "description": "The note."
+                },
+                "url": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "An http or https address."
+                },
+                "title": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 300,
+                    "description": "The page's own title, with url."
+                }
+            },
+            "required": [
+                "itemId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath"
+                    ]
+                },
+                "entry": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "createdAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "text": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "url": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "file": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "fileId": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "role": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "mediaType": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "documentPath": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "fileId",
+                                        "name",
+                                        "role",
+                                        "mediaType",
+                                        "documentPath"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "kind",
+                        "createdAt",
+                        "text",
+                        "url",
+                        "title",
+                        "file"
+                    ]
+                }
+            },
+            "required": [
+                "item",
+                "entry"
+            ]
+        },
+        "AddItemNote",
+        false,
+        false,
+        false,
+        [
+            "AddItemLink"
+        ]
+    ],
+    "remove_item_entry": [
+        "Take one note, link or file record off one of the owner's things, for good: read it with get_item first. A file itself stays in Files. To correct a note, add the new one with add_item_note first, then remove the old one.",
+        {
+            "type": "object",
+            "properties": {
+                "entryId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The ID of one of the entries of get_item."
+                }
+            },
+            "required": [
+                "entryId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "removedEntryId": {
+                    "type": "string"
+                },
+                "item": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "removedEntryId",
+                "item"
+            ]
+        },
+        "RemoveItemEntry",
+        false,
+        true,
+        true
     ]
 }
