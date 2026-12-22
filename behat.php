@@ -5,22 +5,39 @@ declare(strict_types=1);
 use App\Tests\Application\ActivityStatisticsContext;
 use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AnswerReviewContext;
+use App\Tests\Application\AssignBillContext;
+use App\Tests\Application\BillsContext;
 use App\Tests\Application\ChangeMemoryContext;
+use App\Tests\Application\ChangeRecurringAmountContext;
 use App\Tests\Application\CompleteReminderContext;
+use App\Tests\Application\CorrectBillContext;
 use App\Tests\Application\CreateMemoryContext;
+use App\Tests\Application\DiscardDraftStatementContext;
+use App\Tests\Application\DraftStatementContext;
 use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
 use App\Tests\Application\GetAgendaContext;
+use App\Tests\Application\GetBillContext;
+use App\Tests\Application\GetBillCostsContext;
+use App\Tests\Application\GetBillingMonthContext;
 use App\Tests\Application\GetContextContext;
 use App\Tests\Application\GetSpendingContext;
+use App\Tests\Application\GetStatementContext;
+use App\Tests\Application\ListBillsContext;
+use App\Tests\Application\ListStatementsContext;
+use App\Tests\Application\MarkStatementPaidContext;
+use App\Tests\Application\MarkStatementSentContext;
 use App\Tests\Application\RememberContext;
 use App\Tests\Application\RemoveFilterRuleContext;
 use App\Tests\Application\ReviewPileContext;
+use App\Tests\Application\ReviseStatementContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
+use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\UndoMemoryChangeContext;
+use App\Tests\Application\VoidStatementContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -39,6 +56,7 @@ return new Config()->withProfile(
             'autowire' => true,
         ])->withContexts(
             ExampleContext::class,
+            BillsContext::class,
             SearchContext::class,
             ActivityStatisticsContext::class,
             GetSpendingContext::class,
@@ -57,6 +75,22 @@ return new Config()->withProfile(
             AddFilterRuleContext::class,
             RemoveFilterRuleContext::class,
             DryRunProposalContext::class,
+            GetBillingMonthContext::class,
+            ListBillsContext::class,
+            GetBillContext::class,
+            ListStatementsContext::class,
+            GetStatementContext::class,
+            GetBillCostsContext::class,
+            AssignBillContext::class,
+            CorrectBillContext::class,
+            DraftStatementContext::class,
+            ReviseStatementContext::class,
+            DiscardDraftStatementContext::class,
+            MarkStatementSentContext::class,
+            ShareStatementContext::class,
+            MarkStatementPaidContext::class,
+            VoidStatementContext::class,
+            ChangeRecurringAmountContext::class,
         ),
     ),
 );

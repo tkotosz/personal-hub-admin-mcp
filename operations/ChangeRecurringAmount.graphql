@@ -1,0 +1,8 @@
+mutation ChangeRecurringAmount($input: ChangeRecurringAmountInput!) {
+  changeRecurringAmount(input: $input) {
+    recurringBill {
+      id propertyId personal label type frequency currency firstMonth lastMonth amounts { fromMonth amount }
+    }
+    userErrors { path code message }
+  }
+}

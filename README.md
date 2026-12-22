@@ -113,6 +113,22 @@ fetches the keys.
 | add_filter_rule | `{"service":"gmail","kind":"MAIL","sender":"@shop.example","keep":false,"reason":"promotions"}` | Add a filter rule; says how many held proposals it settled |
 | remove_filter_rule | `{"id":"…"}` | Remove a filter rule (what it decided stays decided) |
 | dry_run_proposal | `{"service":"gmail","recordId":"…","kind":"MAIL","properties":{"from":"…"}}` | What the intake would decide for a record; nothing is written |
+| get_billing_month | `{"month":"2026-12"}` | What the month's statements start from: per property its tenant, recurring bills, waiting bills and statements, plus the problem bills |
+| list_bills | `{"propertyId":"…","type":"ELECTRICITY","periodFrom":"2026-01-01"}` | Bills by filter, the latest usage period first, paged |
+| get_bill | `{"billId":"…"}` | One bill in full, with why it is not read or placed |
+| list_statements | `{"status":"SENT"}` | Statements to tenants, the latest month first, paged |
+| get_statement | `{"statementId":"…"}` | One statement: what each bill charges, lines, subtotals, total and message |
+| get_bill_costs | `{"from":"2026-01","to":"2026-12","groupBy":"TYPE"}` | The bills service's totals in separate currencies, rent left out |
+| assign_bill | `{"billId":"…","propertyId":"…"}` | Give a bill its property, or keep it as the owner's own (`personal`) |
+| correct_bill | `{"billId":"…","type":"HEATING","total":0,"amountToPay":0}` | Fill in or fix the fields given |
+| draft_statement | `{"propertyId":"…","month":"2026-12","bills":[{"billId":"…","charge":"TOTAL"}]}` | Save a draft; nothing is sent |
+| revise_statement | `{"statementId":"…","message":"…"}` | Change a draft's bills, lines or message |
+| discard_draft_statement | `{"statementId":"…"}` | Remove a draft; its bills are free again |
+| mark_statement_sent | `{"statementId":"…","approvedTotal":104175,"message":"…"}` | Record it as sent with the approved total; makes no link, sends nothing |
+| share_statement | `{"statementId":"…"}` | Make the public link to its documents (30 days), replacing an earlier one |
+| mark_statement_paid | `{"statementId":"…"}` | Record it as paid |
+| void_statement | `{"statementId":"…"}` | Void a sent or paid statement; its bills are free again |
+| change_recurring_amount | `{"recurringBillId":"…","fromMonth":"2027-02","amount":95000}` | Change a rent or a common cost from a month on |
 
 The seven non-Brain tools are exercised by the integration profile. The Brain
 tools are ready for the manifest: attribution is settled on the hub side, since
@@ -122,8 +138,15 @@ to `dry_run_proposal`) are written against the brain's M2 contract
 (`brain-m2-schema.graphql`); a manifest names them only once the composed schema
 has those fields. Brain writes have no idempotency key. For any uncertain write,
 check the target in Admin before trying again. Resolve ambiguous names with the
-owner before writes. No tool publishes, sends mail, deletes records or accepts
-general GraphQL.
+owner before writes. No tool sends mail or accepts general GraphQL. One publishes:
+`share_statement` makes a public link. One deletes: `discard_draft_statement`
+removes a statement that was never sent.
+
+The bills tools (`get_billing_month` to `change_recurring_amount`) need the bills
+service's schema with `MarkStatementSentInput.share`: `mark_statement_sent` always
+passes `share: false`, so marking a statement sent and publishing its link stay two
+steps. The service adds up every amount; the tools repeat its numbers and compute
+none. Its refusals keep its own message, with what to do next.
 
 `create_memory` and `change_memory` carry out one request as several registered
 mutations, one after the other (a memory, then each alias and link). Each step is
@@ -134,14 +157,18 @@ operations (`AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemori
 
 Each tool's MCP annotations follow the specification's meaning: the reads
 (`search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
-`review_pile`, `filter_rules`, `dry_run_proposal`) are read-only; `set_reminder`,
-`remember`, `create_memory` and `add_filter_rule` only add (not destructive);
+`review_pile`, `filter_rules`, `dry_run_proposal`, `get_billing_month`, `list_bills`,
+`get_bill`, `list_statements`, `get_statement`, `get_bill_costs`) are read-only;
+`set_reminder`, `remember`, `create_memory`, `add_filter_rule` and `draft_statement`
+only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `change_memory`, `undo_memory_change`,
-`answer_review` and `remove_filter_rule` change or end what is there (destructive).
+`answer_review`, `remove_filter_rule` and the other bills tools change or end what is
+there (destructive).
 `set_reminder` is idempotent through its key, snooze and complete through the
 occurrence token, and `undo_memory_change`, `answer_review` and `remove_filter_rule`
 because a repeat is refused (the action is undone, the proposal decided, the rule
-gone); `remember`, `create_memory`, `change_memory` and `add_filter_rule` are not.
+gone); so are the bills tools, except `share_statement` (each call makes a new link).
+`remember`, `create_memory`, `change_memory` and `add_filter_rule` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

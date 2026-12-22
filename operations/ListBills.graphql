@@ -1,0 +1,10 @@
+query ListBills($filter: BillFilter, $first: Int, $after: String) {
+  bills(filter: $filter, first: $first, after: $after) {
+    nodes {
+      id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      state propertyId propertyName personal statement { id month status }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

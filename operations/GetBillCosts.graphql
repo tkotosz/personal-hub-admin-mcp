@@ -1,0 +1,8 @@
+query GetBillCosts($from: String!, $to: String!, $groupBy: CostGrouping) {
+  costs(from: $from, to: $to, groupBy: $groupBy) {
+    from to groupBy
+    groups { key label totals { currency amount } }
+    totals { currency amount }
+    notCounted unassigned
+  }
+}

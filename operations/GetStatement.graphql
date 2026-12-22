@@ -1,0 +1,14 @@
+query GetStatement($id: ID!) {
+  statement(id: $id) {
+    id propertyId propertyName month status total currency sentAt paidAt share { url expiresAt }
+    bills {
+      charge amount
+      bill {
+        id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      }
+    }
+    lines { label amount }
+    subtotals { type amount }
+    message createdAt voidedAt
+  }
+}

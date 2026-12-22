@@ -127,6 +127,14 @@ final class GatewayTest extends TestCase
         self::assertSame('{"id":"' . $id . '","variables":{}}', $options['body']);
     }
 
+    public function testAWriteIsGivenAMinute(): void
+    {
+        $sent = new MockResponse('{"data":{"createAutomationReminder":{}}}');
+        self::real(self::answering([$sent]))->execute('SetReminder', []);
+        $options = $sent->getRequestOptions();
+        self::assertSame([60.0, 60.0], [$options['timeout'], $options['max_duration']]);
+    }
+
     /** @return iterable<string, array{int}> */
     public static function transientStatuses(): iterable
     {
