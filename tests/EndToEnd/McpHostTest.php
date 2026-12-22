@@ -153,8 +153,9 @@ final class McpHostTest extends TestCase
         );
         // the log says who called, and never with what
         self::assertMatchesRegularExpression(
-            '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search_memories","outcome":"ok",'
-                . '"duration_ms":[0-9.]+\}\n[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n$~',
+            '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search_memories",'
+                . '"outcome":"ok","duration_ms":[0-9.]+\}\n'
+                . '[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n$~',
             file_get_contents($log),
         );
     }
