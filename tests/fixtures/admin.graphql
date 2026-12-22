@@ -621,3 +621,75 @@ extend type Query {
   brainSearch(words: String!, mind: BrainSearchMind, kind: BrainKind, happenedFrom: DateTime, happenedTo: DateTime, deleted: Boolean, first: Int): BrainSearchResult!
 }
 extend type Mutation { withdrawAutomationReminder(key: String!, sourceRevision: Int!): AutomationReminderPayload! }
+
+# Inventory: the owner's things and purchases, as personal-hub-inventory's schema/admin.graphql has them.
+extend type ItemCategory { id: ID!, itemCount: Int!, inUseCount: Int! }
+type Item {
+  id: ID!, name: String!, brand: String, model: String, details: String, serialNumber: String, quantity: Int!
+  category: ItemCategory, location: String, acquired: ItemAcquired!, acquiredOn: String, price: InventoryMoney
+  warrantyUntil: String, warrantyNote: String, returnBy: String
+  status: ItemStatus!, goneOn: String, goneAmount: InventoryMoney
+  purchase: Purchase, picture: InventoryFile, entries: [ItemEntry!]!, purchaseFiles: [InventoryFile!]!
+  nextReminderAt: DateTime, createdAt: DateTime!, updatedAt: DateTime!, deletedAt: DateTime
+}
+type Purchase {
+  id: ID!, shop: String!, seller: String, orderNumber: String, orderedOn: String!, total: InventoryMoney
+  orderLink: String, files: [InventoryFile!]!, items: [Item!]!, createdAt: DateTime!, updatedAt: DateTime!
+}
+type ItemLocation { name: String!, itemCount: Int! }
+enum ItemAcquired { BOUGHT GIFT OTHER }
+enum ItemStatus { IN_USE RETURNED SOLD GIVEN_AWAY THROWN_OUT LOST BROKEN }
+enum ItemStatusFilter { IN_USE GONE ANY }
+enum ItemEntryKind { NOTE LINK FILE }
+enum ItemFileRole { RECEIPT WARRANTY MANUAL PHOTO OTHER }
+type InventoryFile {
+  id: ID!, fileId: ID!, path: String!, name: String!, mediaType: String, size: Int, role: ItemFileRole!
+  createdAt: DateTime!
+}
+type ItemEntry {
+  id: ID!, kind: ItemEntryKind!, createdAt: DateTime!, text: String, url: String, title: String, file: InventoryFile
+}
+type ItemConnection { nodes: [Item!]!, pageInfo: PageInfo!, totalCount: Int! }
+type ItemPayload { item: Item, userErrors: [UserError!]! }
+type PurchasePayload { purchase: Purchase, userErrors: [UserError!]! }
+type ItemEntryPayload { entry: ItemEntry, item: Item, userErrors: [UserError!]! }
+type RemoveItemEntryPayload { removedEntryId: ID, item: Item, userErrors: [UserError!]! }
+input InventoryMoneyInput { amount: String!, currency: String }
+input ItemFilter { categoryId: ID, status: ItemStatusFilter = IN_USE, location: String, query: String }
+input CreateItemInput {
+  name: String!, brand: String, model: String, details: String, serialNumber: String, quantity: Int
+  category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
+  warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String, purchaseId: ID
+}
+input PurchaseItemInput {
+  name: String!, brand: String, model: String, details: String, serialNumber: String, quantity: Int
+  category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
+  warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String
+}
+input UpdateItemInput {
+  name: String, brand: String, model: String, details: String, serialNumber: String, quantity: Int
+  category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
+  warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String, purchaseId: ID
+}
+input CreatePurchaseInput {
+  shop: String!, seller: String, orderNumber: String, orderedOn: String!, total: InventoryMoneyInput
+  orderLink: String, items: [PurchaseItemInput!]
+}
+input AddItemNoteInput { itemId: ID!, text: String! }
+input AddItemLinkInput { itemId: ID!, url: String!, title: String }
+input MarkItemGoneInput { itemId: ID!, status: ItemStatus!, on: String, amount: InventoryMoneyInput }
+extend type Query {
+  item(id: ID!): Item
+  items(filter: ItemFilter, first: Int = 20, after: String): ItemConnection!
+  itemCategories: [ItemCategory!]!
+  itemLocations: [ItemLocation!]!
+}
+extend type Mutation {
+  createPurchase(input: CreatePurchaseInput!): PurchasePayload!
+  createItem(input: CreateItemInput!): ItemPayload!
+  updateItem(id: ID!, input: UpdateItemInput!): ItemPayload!
+  markItemGone(input: MarkItemGoneInput!): ItemPayload!
+  addItemNote(input: AddItemNoteInput!): ItemEntryPayload!
+  addItemLink(input: AddItemLinkInput!): ItemEntryPayload!
+  removeItemEntry(id: ID!): RemoveItemEntryPayload!
+}

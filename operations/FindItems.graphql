@@ -1,0 +1,10 @@
+query FindItems($filter: ItemFilter, $first: Int, $after: String) {
+  items(filter: $filter, first: $first, after: $after) {
+    nodes {
+      id name brand model details quantity location status goneOn acquiredOn warrantyUntil returnBy
+      category { name } price { amount currency } purchase { id shop orderedOn }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

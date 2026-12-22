@@ -1,0 +1,12 @@
+mutation AddPurchase($input: CreatePurchaseInput!) {
+  createPurchase(input: $input) {
+    purchase {
+      id shop seller orderNumber orderedOn orderLink total { amount currency }
+      items {
+        id name brand model details quantity location status goneOn acquiredOn warrantyUntil returnBy
+        category { name } price { amount currency } purchase { id shop orderedOn }
+      }
+    }
+    userErrors { path code message }
+  }
+}

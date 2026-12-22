@@ -1,0 +1,6 @@
+mutation RemoveItemEntry($id: ID!) {
+  removeItemEntry(id: $id) {
+    item { id name }
+    userErrors { path code message }
+  }
+}

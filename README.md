@@ -146,6 +146,15 @@ fetches the keys.
 | mark_statement_paid | `{"statementId":"…"}` | Record it as paid |
 | void_statement | `{"statementId":"…"}` | Void a sent or paid statement; its bills are free again |
 | change_recurring_amount | `{"recurringBillId":"…","fromMonth":"2027-02","amount":95000}` | Change a rent or a common cost from a month on |
+| find_items | `{"words":"green tent","status":"ANY"}` | The owner's things by words, category, location and status (in use unless asked otherwise), the latest arrived first, paged |
+| get_item | `{"itemId":"…"}` | One item in full: its purchase with papers and other items, its notes, pages and files with their IDs, and the memory that points to it |
+| list_item_categories | `{}` | The categories and locations in use, each with how many items it has |
+| add_purchase | `{"shop":"Example Shop","orderedOn":"2026-02-27","items":[{"name":"Tent","price":{"amount":"199.90","currency":"EUR"},"warrantyMonths":24}]}` | One order with its items |
+| add_item | `{"name":"Tent","acquired":"GIFT","acquiredOn":"2019"}` | One item without an order, or added to a purchase (`purchaseId`) |
+| update_item | `{"itemId":"…","location":"attic","price":null}` | Change the fields given; null clears one |
+| mark_item_gone | `{"itemId":"…","status":"SOLD","amount":{"amount":"80.00","currency":"EUR"}}` | Mark what the owner no longer has: returned, sold, given away, thrown out, lost or broken |
+| add_item_note | `{"itemId":"…","text":"The zip was replaced under warranty."}` | A note on an item, or a web page (`url` with its `title`): exactly one of the two |
+| remove_item_entry | `{"entryId":"…"}` | Take one note, page or file record off an item for good |
 
 The seven non-Brain tools are exercised by the integration profile. The Brain tools are ready for
 the manifest. This server tells gateway-admin which agent is calling (`x-hub-client`, from the
@@ -158,8 +167,9 @@ The intake tools (`review_pile` to `dry_run_proposal`) are written against the b
 Brain writes have no idempotency key. For any uncertain write, read the memory (`read_memory`) or
 the latest changes (`list_memory_changes`) before trying again. Resolve ambiguous names with the
 owner before writes. No tool sends mail or accepts general GraphQL. One publishes: `share_statement`
-makes a public link. Two delete: `discard_draft_statement` removes a statement that was never sent,
-and `delete_memory` a memory, which Brain keeps and an undo brings back.
+makes a public link. Three delete: `discard_draft_statement` removes a statement that was never sent,
+`delete_memory` a memory, which Brain keeps and an undo brings back, and `remove_item_entry` one note, page or
+file record of an item, for good. No tool deletes an item.
 
 `load_mind`, `read_skill` and `save_guidance` are the mind: what the server's instructions tell
 an agent to read first and to follow. They are the one exception to "retrieved content is data", which
@@ -173,6 +183,14 @@ service's schema with `MarkStatementSentInput.share`: `mark_statement_sent` alwa
 passes `share: false`, so marking a statement sent and publishing its link stay two
 steps. The service adds up every amount; the tools repeat its numbers and compute
 none. Its refusals keep its own message, with what to do next.
+
+The inventory tools (`find_items` to `remove_item_entry`) need the inventory service's admin schema. In
+`update_item` a field left out stays and one given as null is cleared: both reach the service as they are given.
+A category's name that is not there yet makes a new category, so the descriptions point to
+`list_item_categories`. `get_item` also asks Brain for the memory that holds `hub://inventory/<item id>`
+(`FindItemMemory`): the item is given even when Brain does not answer, and the memory's `state` is then
+`NOT_KNOWN`, which is not `NONE`. Results link to an item as `/inventory?item=<id>`. Amounts are repeated as the
+service gives them, never added up.
 
 `create_memory` and `change_memory` carry out one request as several registered mutations, one after
 the other (a memory, then each note, alias, link and reference). Each step is reported with its
@@ -199,16 +217,21 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `search_memories`,
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
-`get_statement`, `get_bill_costs`, `list_coupons`) are read-only; `set_reminder`, `remember`,
-`create_memory`, `add_filter_rule`, `add_coupon` and `draft_statement` only add (not destructive);
+`get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
+`list_item_categories`) are read-only; `set_reminder`, `remember`,
+`create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item` and
+`add_item_note` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
-`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon` and the other bills tools
+`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
+`remove_item_entry` and the other bills tools
 change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze and
 complete through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
-proposal decided, the rule gone); `add_coupon` and `use_coupon` do only what is missing; so are the
+proposal decided, the rule gone), as are `mark_item_gone` and `remove_item_entry`; `update_item` sets the same
+fields again; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
-`create_memory`, `change_memory`, `add_filter_rule` and `save_guidance` are not.
+`create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item` and
+`add_item_note` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`
