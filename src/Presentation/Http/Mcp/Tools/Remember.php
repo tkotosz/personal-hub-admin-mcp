@@ -20,7 +20,7 @@ final class Remember implements Tool
         return 'Add a note to a known Brain memory of either mind: what the owner asks to remember about it, or '
             . 'what work on it should leave for later (its state, a decision, a lesson). The text is kept as '
             . 'given. Read the memory first (read_memory): when a note there is outdated, rewrite that one with '
-            . 'change_memory instead of adding another. Not for a core memory or a skill: use save_guidance.';
+            . 'change_memory instead of adding another. Not for a rule or a skill: use save_guidance.';
     }
 
     /** @return array<string, mixed> */

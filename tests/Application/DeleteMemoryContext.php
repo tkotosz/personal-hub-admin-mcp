@@ -52,6 +52,12 @@ final readonly class DeleteMemoryContext implements Context
         $this->guides(self::OWN);
     }
 
+    #[Given('the bicycle guides Claude')]
+    public function bicycleGuides(): void
+    {
+        $this->guides(BrainReplies::BICYCLE);
+    }
+
     #[Given('Brain answers what guides Claude with :answer')]
     public function unusable(string $answer): void
     {
@@ -91,10 +97,10 @@ final readonly class DeleteMemoryContext implements Context
         ]);
     }
 
-    #[Then('only the deletion was asked of Brain')]
+    #[Then('only the bicycle was deleted')]
     public function onlyDeletion(): void
     {
-        Assert::same($this->gateway->calls, [['DeleteMemory', ['input' => [
+        Assert::same($this->gateway->calls, [['FindGuidance', []], ['DeleteMemory', ['input' => [
             'memoryId' => BrainReplies::BICYCLE, 'context' => 'Admin MCP',
         ]]]]);
     }

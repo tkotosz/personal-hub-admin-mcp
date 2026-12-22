@@ -70,10 +70,10 @@ final readonly class SaveGuidanceContext implements Context
         $this->save(['role' => 'SKILL', 'memoryId' => self::MEMORY, 'text' => 'Use cold water.']);
     }
 
-    #[When('I save an existing memory as a core memory')]
+    #[When('I save an existing memory as a rule')]
     public function saveExisting(): void
     {
-        $this->save(['role' => 'CORE', 'memoryId' => self::MEMORY]);
+        $this->save(['role' => 'RULE', 'memoryId' => self::MEMORY]);
     }
 
     #[When('I save guidance with :problem')]

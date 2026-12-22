@@ -11,7 +11,10 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** What guides Claude in every conversation, and which skills there are: only what the owner approved. */
+/**
+ * What every conversation starts with: the rules and which skills there are, only what the owner approved, and
+ * apart from them the memories that proved most useful, which are knowledge.
+ */
 final readonly class LoadMind
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

@@ -116,7 +116,22 @@ final readonly class ReadMemoryContext implements Context
                 'happenedFrom' => self::AT]],
             'happenedHereCount' => 1,
         ]);
-        Assert::same($this->gateway->calls, [['ReadMemory', ['id' => BrainReplies::BICYCLE]]]);
+    }
+
+    #[Then('Brain was told that the bicycle was opened')]
+    public function openingTold(): void
+    {
+        // no answer is set for it: the memory was read all the same
+        Assert::same($this->gateway->calls, [
+            ['ReadMemory', ['id' => BrainReplies::BICYCLE]],
+            ['CountMemoryOpening', ['input' => ['memoryId' => BrainReplies::BICYCLE]]],
+        ]);
+    }
+
+    #[Then('Brain was told of no opening')]
+    public function noOpeningTold(): void
+    {
+        Assert::same(BrainReplies::operations($this->gateway), ['ReadMemory']);
     }
 
     #[Then('I see its title and that it has nothing else')]

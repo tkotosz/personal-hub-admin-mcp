@@ -95,9 +95,9 @@ fetches the keys.
 
 | Tool | Example arguments | Effect |
 | --- | --- | --- |
-| load_mind | `{}` | What guides Claude: the core memories in full, the skills by name with when each is used; only what the owner approved |
+| load_mind | `{}` | What guides Claude: the rules in full and the skills by name with when each is used, only what the owner approved; and apart from them the core, the memories that proved most useful |
 | read_skill | `{"name":"tea"}` | One skill's approved text, and apart from it a version that waits |
-| save_guidance | `{"role":"SKILL","name":"tea","appliesWhen":"making tea","text":"…"}` | Save a core memory or a skill; it waits until the owner approves it in Admin |
+| save_guidance | `{"role":"SKILL","name":"tea","appliesWhen":"making tea","text":"…"}` | Save a rule or a skill; it waits until the owner approves it in Admin |
 | search | `{"query":"invoice","first":5}` | Ranked Hub matches, source IDs, title and snippet match flags, Admin paths and cursor |
 | activity_statistics | `{"groupBy":"YEAR","sport":"cycling"}` | Read grouped service totals in meters and seconds |
 | get_spending | `{"groupBy":"CATEGORY","from":"2026-01-01"}` | Read Inventory totals in separate currencies |
@@ -111,7 +111,8 @@ fetches the keys.
 | remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Add a note to an existing memory of either mind |
 | create_memory | `{"kind":"NOTE","title":"Water meter","origin":"the owner said so","notes":["In the cellar."],"aliases":["Meter"],"linkTo":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Make a memory (owner's, or Claude's own with `mind`), then add each note, alias, link and reference, reporting every action |
 | change_memory | `{"memoryId":"owner/<uuid>","title":"…","changeNotes":[{"noteId":"owner/<uuid>","text":"…"}],"addAliases":["…"],"removeAliases":["Old"],"unlink":[{"memoryId":"owner/<uuid>","type":"ABOUT"}]}` | Change fields, notes, aliases, links and references of one memory step by step; the first refusal stops the rest and the problem lists what was done |
-| delete_memory | `{"memoryId":"owner/<uuid>"}` | Delete a memory, undoable; a core memory or a skill is refused |
+| delete_memory | `{"memoryId":"owner/<uuid>"}` | Delete a memory, undoable; a rule or a skill is refused |
+| vote_on_memories | `{"votes":[{"memoryId":"owner/<uuid>","vote":"UP","reason":"it named the wheel size"}]}` | Vote on 1 to 50 memories: the highest scores are the core that load_mind gives |
 | list_memory_changes | `{"first":10}` | The Brain's changes, the newest first, each with its action ID |
 | undo_memory_change | `{"actionId":"<uuid>"}` | Take one change back as a whole (reverts) |
 | review_pile | `{"service":"gmail","first":20}` | Held intake proposals with sender, reasons and choices, paged |

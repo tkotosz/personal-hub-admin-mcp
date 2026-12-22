@@ -19,7 +19,7 @@ final class DeleteMemory implements Tool, MoreOperations
     {
         return 'Delete one Brain memory of either mind. It is kept with everything it had, so undo_memory_change '
             . 'brings it back by the returned action ID. Only for what the owner asked to delete, or a memory '
-            . 'you made by mistake. A core memory or a skill is refused: the owner removes those in Admin.';
+            . 'you made by mistake. A rule or a skill is refused: the owner removes those in Admin.';
     }
 
     /** @return array<string, mixed> */

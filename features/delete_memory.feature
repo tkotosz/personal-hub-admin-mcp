@@ -1,14 +1,22 @@
 Feature: Delete memory
   Rules:
     - A memory of either mind is deleted, with the action to bring it back by.
-    - A core memory or a skill is never deleted here: only the owner takes away what guides Claude.
-    - When it can't be told whether a memory of Claude's own guides, it is not deleted.
+    - A rule or a skill is never deleted here: only the owner takes away what guides Claude.
+    - When it can't be told whether a memory guides Claude, it is not deleted.
 
   Scenario: Delete an owner memory
     Given Brain deletes what it is asked to
+    And another memory is the only one that guides Claude
     When I delete the bicycle
     Then I receive the deletion with its action
-    And only the deletion was asked of Brain
+    And only the bicycle was deleted
+
+  Scenario: An owner memory that guides Claude stays
+    Given Brain deletes what it is asked to
+    And the bicycle guides Claude
+    When I delete the bicycle
+    Then the deletion is refused as "conflict"
+    And nothing was deleted
 
   Scenario: Delete a memory of Claude's own
     Given Brain deletes what it is asked to
@@ -37,6 +45,7 @@ Feature: Delete memory
 
   Scenario: It was deleted before
     Given Brain says the bicycle was deleted before
+    And another memory is the only one that guides Claude
     When I delete the bicycle
     Then the deletion is refused as "not_found"
 

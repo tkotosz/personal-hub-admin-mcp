@@ -26,16 +26,16 @@ final readonly class LoadMindContext implements Context
     ) {
     }
 
-    #[Given('Brain has a core memory in force and a skill in force')]
+    #[Given('Brain has a rule in force and a skill in force')]
     public function inForce(): void
     {
-        $this->mind([self::core(false, true)], [self::skill(false, true)]);
+        $this->mind([self::rule(false, true)], [self::skill(false, true)]);
     }
 
-    #[Given('Brain has a core memory and a skill that wait for their first approval')]
+    #[Given('Brain has a rule and a skill that wait for their first approval')]
     public function waiting(): void
     {
-        $this->mind([self::core(true, false)], [self::skill(true, false)]);
+        $this->mind([self::rule(true, false)], [self::skill(true, false)]);
     }
 
     #[Given('Brain has a skill in force with a newer version that waits')]
@@ -44,18 +44,35 @@ final readonly class LoadMindContext implements Context
         $this->mind([], [self::skill(true, true)]);
     }
 
+    #[Given('Brain has two memories in the core, one of them cut short')]
+    public function core(): void
+    {
+        $this->mind([], [], [
+            ['memoryId' => 'owner/m-1', 'kind' => 'TOPIC', 'title' => 'The bicycle', 'appliesWhen' => null,
+                'text' => 'Its wheels are 28 inch.', 'isCut' => false],
+            ['memoryId' => 'claude/m-2', 'kind' => 'NOTE', 'title' => 'The garden', 'appliesWhen' => 'in spring',
+                'text' => 'Beans go by the…', 'isCut' => true],
+        ]);
+    }
+
     #[Given('Brain has no guidance')]
     public function nothing(): void
     {
         $this->mind([], []);
     }
 
-    #[Given('/^Brain gives (no answer|skills that are odd|a row that is odd) for the mind$/')]
+    #[Given('/^Brain gives (no \w+|\w+ that are odd|a \w+ that is odd) for the mind$/')]
     public function odd(string $answer): void
     {
         match ($answer) {
             'no answer' => $this->gateway->answers['LoadMind'] = new Problem('unavailable', 'Down.'),
-            'skills that are odd' => $this->gateway->answers['LoadMind'] = new Reply(['core' => [], 'skills' => 'x']),
+            'skills that are odd' => $this->gateway->answers['LoadMind'] = new Reply([
+                'rules' => [], 'skills' => 'x', 'brainCore' => ['memories' => []],
+            ]),
+            'no core' => $this->gateway->answers['LoadMind'] = new Reply(['rules' => [], 'skills' => []]),
+            'a core that is odd' => $this->gateway->answers['LoadMind'] = new Reply([
+                'rules' => [], 'skills' => [], 'brainCore' => ['memories' => 'x'],
+            ]),
             'a row that is odd' => $this->mind([['memoryId' => 'm', 'inForce' => null]], []),
             default => throw new RuntimeException("Unknown answer $answer"),
         };
@@ -67,11 +84,11 @@ final readonly class LoadMindContext implements Context
         $this->lastResult->value = $this->pipelines->run(LoadMind::class, new Input([]));
     }
 
-    #[Then('I get the core memory in full and the skill with when it is used')]
+    #[Then('I get the rule in full and the skill with when it is used')]
     public function given(): void
     {
         $reply = $this->reply();
-        Assert::same($reply->data['core'], [[
+        Assert::same($reply->data['rules'], [[
             'memoryId' => 'claude/c-1', 'name' => 'Tea, not coffee', 'appliesWhen' => null, 'why' => 'taste',
             'text' => 'Offer tea.', 'newerVersionWaits' => false,
         ]]);
@@ -80,10 +97,27 @@ final readonly class LoadMindContext implements Context
         ]]);
     }
 
-    #[Then('I get no core memory and no skill')]
+    #[Then('I get both as knowledge, the most useful first')]
+    public function knowledge(): void
+    {
+        Assert::same($this->reply()->data['knowledge'], [
+            ['memoryId' => 'owner/m-1', 'kind' => 'TOPIC', 'title' => 'The bicycle', 'appliesWhen' => null,
+                'text' => 'Its wheels are 28 inch.', 'isCut' => false],
+            ['memoryId' => 'claude/m-2', 'kind' => 'NOTE', 'title' => 'The garden', 'appliesWhen' => 'in spring',
+                'text' => 'Beans go by the…', 'isCut' => true],
+        ]);
+    }
+
+    #[Then('I get no knowledge')]
+    public function noKnowledge(): void
+    {
+        Assert::same($this->reply()->data['knowledge'], []);
+    }
+
+    #[Then('I get no rule and no skill')]
     public function none(): void
     {
-        Assert::same($this->reply()->data['core'], []);
+        Assert::same($this->reply()->data['rules'], []);
         Assert::same($this->reply()->data['skills'], []);
     }
 
@@ -118,16 +152,19 @@ final readonly class LoadMindContext implements Context
     }
 
     /**
-     * @param list<array<string, mixed>> $core
+     * @param list<array<string, mixed>> $rules
      * @param list<array<string, mixed>> $skills
+     * @param list<array<string, mixed>> $core
      */
-    private function mind(array $core, array $skills): void
+    private function mind(array $rules, array $skills, array $core = []): void
     {
-        $this->gateway->answers['LoadMind'] = new Reply(['core' => $core, 'skills' => $skills]);
+        $this->gateway->answers['LoadMind'] = new Reply([
+            'rules' => $rules, 'skills' => $skills, 'brainCore' => ['memories' => $core],
+        ]);
     }
 
     /** @return array<string, mixed> */
-    private static function core(bool $waits, bool $inForce): array
+    private static function rule(bool $waits, bool $inForce): array
     {
         return ['memoryId' => 'claude/c-1', 'waits' => $waits, 'inForce' => $inForce ? [
             'name' => 'Tea, not coffee', 'appliesWhen' => null, 'why' => 'taste', 'text' => 'Offer tea.',
