@@ -13,7 +13,7 @@ final readonly class PrepareNote
 {
     public function __invoke(Input $input): AuthoredNote|Problem
     {
-        $memory = BrainMemoryId::from($input->data['memoryId'] ?? null);
+        $memory = BrainMemoryId::fromAnyMind($input->data['memoryId'] ?? null);
 
         return $memory instanceof Problem ? $memory : AuthoredNote::from($memory, $input->data['text'] ?? null);
     }

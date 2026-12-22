@@ -1,0 +1,6 @@
+mutation ChangeMemoryNote($input: ChangeBrainNoteInput!) {
+  changeBrainNote(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

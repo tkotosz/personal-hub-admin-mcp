@@ -72,14 +72,16 @@ final class CatalogTest extends TestCase
     public function testAToolWithMoreOperationsIsIdentifiedByAllOfThem(): void
     {
         $tool = new Tools\CreateMemory();
-        $alias = Operations::document('AddMemoryAlias');
-        $link = Operations::document('LinkMemories');
+        $expected = [];
+        foreach (
+            ['CreateMemory', 'AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference'] as $operation
+        ) {
+            $document = Operations::document($operation);
+            $expected['sha256:' . hash('sha256', $document)] = $document;
+        }
+        self::assertSame(Catalog::id($tool), array_key_first($expected));
         self::assertSame(
-            [
-                Catalog::id($tool) => Operations::document('CreateMemory'),
-                'sha256:' . hash('sha256', $alias) => $alias,
-                'sha256:' . hash('sha256', $link) => $link,
-            ],
+            $expected,
             Catalog::documents($tool),
         );
         $search = new Tools\Search();

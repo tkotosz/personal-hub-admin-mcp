@@ -21,6 +21,12 @@ final readonly class ChangeMemoryContext implements Context
 {
     private const string OLD_ALIAS = 'owner/dddddddd-0000-0000-0000-000000000001';
     private const string LINK = 'owner/eeeeeeee-0000-0000-0000-000000000001';
+    private const string FIRST_NOTE = 'owner/ffffffff-0000-0000-0000-000000000001';
+    private const string SECOND_NOTE = 'owner/ffffffff-0000-0000-0000-000000000002';
+    private const string OTHER_NOTE = 'owner/ffffffff-0000-0000-0000-000000000009';
+    private const string REFERENCE = 'owner/99999999-0000-0000-0000-000000000001';
+    private const string OLD_ADDRESS = 'https://example.test/old';
+    private const string NEW_ADDRESS = 'https://example.test/new';
 
     public function __construct(
         private Pipelines $pipelines,
@@ -53,6 +59,8 @@ final readonly class ChangeMemoryContext implements Context
                     'other' => ['id' => BrainReplies::HELMET]],
                 ['broken'],
             ],
+            'notes' => [['id' => self::FIRST_NOTE], ['id' => self::SECOND_NOTE], 'broken'],
+            'references' => [['id' => self::REFERENCE, 'address' => self::OLD_ADDRESS], 'broken'],
         ]]);
         $this->gateway->queue['UnlinkMemories'] = [BrainReplies::done('unlinkBrainMemories', 'a-1')];
     }
@@ -62,7 +70,26 @@ final readonly class ChangeMemoryContext implements Context
     {
         $this->gateway->answers['ReadMemoryParts'] = new Reply(['brainMemory' => [
             'id' => BrainReplies::BICYCLE, 'deletedAt' => '2026-12-01T10:00:00.000Z', 'aliases' => [], 'links' => [],
+            'notes' => [], 'references' => [],
         ]]);
+    }
+
+    #[Given('Brain tells only half of what the bicycle has')]
+    public function halfTold(): void
+    {
+        $this->gateway->answers['ReadMemoryParts'] = new Reply(['brainMemory' => [
+            'id' => BrainReplies::BICYCLE, 'deletedAt' => null, 'aliases' => [], 'links' => [], 'notes' => [],
+        ]]);
+    }
+
+    #[Given('Brain accepts every change of the bicycle\'s notes and references')]
+    public function acceptsNotesAndReferences(): void
+    {
+        $this->knowsParts();
+        $this->gateway->answers['RemoveMemoryNote'] = BrainReplies::done('removeBrainNote', 'a-1');
+        $this->gateway->answers['ChangeMemoryNote'] = BrainReplies::done('changeBrainNote', 'a-2');
+        $this->gateway->answers['RemoveMemoryReference'] = BrainReplies::done('removeBrainReference', 'a-3');
+        $this->gateway->answers['AddMemoryReference'] = BrainReplies::done('addBrainReference', 'a-4');
     }
 
     #[Given('Brain refuses the new title of the bicycle')]
@@ -126,6 +153,54 @@ final readonly class ChangeMemoryContext implements Context
         $this->change(['happenedFrom' => null, 'happenedTo' => '2026-12-20', 'properties' => ['sport' => 'cycling']]);
     }
 
+    #[When('I rewrite the first note of the bicycle as :text and remove the second')]
+    public function rewriteAndRemove(string $text): void
+    {
+        $this->change([
+            'changeNotes' => [['noteId' => str_replace('f', 'F', self::FIRST_NOTE), 'text' => $text]],
+            'removeNotes' => [self::SECOND_NOTE],
+        ]);
+    }
+
+    #[When('I rename the bicycle and rewrite a note it does not have')]
+    public function rewriteMissing(): void
+    {
+        $this->change(['title' => 'x', 'changeNotes' => [['noteId' => self::OTHER_NOTE, 'text' => 'x']]]);
+    }
+
+    #[When('I rename the bicycle and remove a note it does not have')]
+    public function removeMissing(): void
+    {
+        $this->change(['title' => 'x', 'removeNotes' => [self::OTHER_NOTE]]);
+    }
+
+    #[When('/^I replace the reference of the bicycle, named by its (address|ID)$/')]
+    public function replaceReference(string $name): void
+    {
+        $this->change([
+            'removeReferences' => [$name === 'ID' ? self::REFERENCE : self::OLD_ADDRESS],
+            'addReferences' => [self::NEW_ADDRESS],
+        ]);
+    }
+
+    #[When('I remove a reference the bicycle does not have')]
+    public function removeMissingReference(): void
+    {
+        $this->change(['removeReferences' => [self::NEW_ADDRESS]]);
+    }
+
+    #[When('I set where the bicycle happened to the helmet\'s place')]
+    public function setPlace(): void
+    {
+        $this->change(['happenedIn' => BrainReplies::HELMET]);
+    }
+
+    #[When('I clear where the bicycle happened')]
+    public function clearPlace(): void
+    {
+        $this->change(['happenedIn' => null]);
+    }
+
     #[When('I ask to change the bicycle in no way')]
     public function nothing(): void
     {
@@ -141,6 +216,12 @@ final readonly class ChangeMemoryContext implements Context
             'an empty set of properties' => ['properties' => []],
             'an alias that is empty' => ['addAliases' => ['']],
             'too many links' => ['link' => array_fill(0, 11, ['memoryId' => BrainReplies::HELMET, 'type' => 'WITH'])],
+            'a place that is no memory' => ['happenedIn' => 'Garage'],
+            'a note to change without its text' => ['changeNotes' => [['noteId' => self::FIRST_NOTE]]],
+            'notes to change that are no list' => ['changeNotes' => ['noteId' => self::FIRST_NOTE, 'text' => 'x']],
+            'a note to remove by its text' => ['removeNotes' => ['New tires.']],
+            'too many notes to remove' => ['removeNotes' => array_fill(0, 11, self::FIRST_NOTE)],
+            'an address that is empty' => ['addReferences' => [' ']],
             default => throw new RuntimeException("Unknown problem $problem"),
         });
     }
@@ -205,6 +286,42 @@ final readonly class ChangeMemoryContext implements Context
         Assert::same($this->gateway->calls[0][1], ['input' => [
             'memoryId' => BrainReplies::BICYCLE, 'happenedFrom' => null, 'happenedTo' => '2026-12-20',
             'properties' => ['sport' => 'cycling'], 'context' => 'Admin MCP',
+        ]]);
+    }
+
+    #[Then('Brain was asked to remove the second note, then to rewrite the first')]
+    public function notesChanged(): void
+    {
+        Assert::same(array_slice($this->gateway->calls, 1), [
+            ['RemoveMemoryNote', ['input' => ['noteId' => self::SECOND_NOTE, 'context' => 'Admin MCP']]],
+            ['ChangeMemoryNote', ['input' => ['noteId' => self::FIRST_NOTE, 'text' => 'Tires: 32 mm',
+                'context' => 'Admin MCP']]],
+        ]);
+    }
+
+    #[Then('Brain was asked to remove the old reference, then to add the new one')]
+    public function referenceReplaced(): void
+    {
+        Assert::same(array_slice($this->gateway->calls, 1), [
+            ['RemoveMemoryReference', ['input' => ['referenceId' => self::REFERENCE, 'context' => 'Admin MCP']]],
+            ['AddMemoryReference', ['input' => ['memoryId' => BrainReplies::BICYCLE, 'address' => self::NEW_ADDRESS,
+                'context' => 'Admin MCP']]],
+        ]);
+    }
+
+    #[Then('Brain was asked to set that place')]
+    public function placeSet(): void
+    {
+        Assert::same($this->gateway->variables, ['input' => [
+            'memoryId' => BrainReplies::BICYCLE, 'happenedInId' => BrainReplies::HELMET, 'context' => 'Admin MCP',
+        ]]);
+    }
+
+    #[Then('Brain was asked to clear the place')]
+    public function placeCleared(): void
+    {
+        Assert::same($this->gateway->variables, ['input' => [
+            'memoryId' => BrainReplies::BICYCLE, 'happenedInId' => null, 'context' => 'Admin MCP',
         ]]);
     }
 

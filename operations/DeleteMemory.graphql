@@ -1,0 +1,6 @@
+mutation DeleteMemory($input: DeleteBrainMemoryInput!) {
+  deleteBrainMemory(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

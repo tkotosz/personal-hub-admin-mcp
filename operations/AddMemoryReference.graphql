@@ -1,0 +1,6 @@
+mutation AddMemoryReference($input: AddBrainReferenceInput!) {
+  addBrainReference(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

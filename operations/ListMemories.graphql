@@ -1,0 +1,7 @@
+query ListMemories($kind: BrainKind!, $happenedFrom: DateTime, $happenedTo: DateTime, $first: Int, $after: String) {
+  brainMemories(kind: $kind, happenedFrom: $happenedFrom, happenedTo: $happenedTo, first: $first, after: $after) {
+    nodes { id kind title happenedFrom happenedTo properties }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

@@ -1,0 +1,15 @@
+query ReadMemory($id: ID!) {
+  brainMemory(id: $id) {
+    id kind title why appliesWhen origin evidence
+    happenedFrom happenedTo
+    happenedIn { id kind title deleted }
+    properties
+    deletedAt
+    aliases { id name }
+    notes { id text madeBy writtenAt }
+    references { id address smallCopy goneAt brokenAt }
+    links { type status outgoing other { id kind title deleted } }
+    happenedHere { id kind title happenedFrom }
+    happenedHereCount
+  }
+}

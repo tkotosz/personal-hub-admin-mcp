@@ -53,7 +53,7 @@ final class SaveNoteTest extends TestCase
     /** @return iterable<string, array{string, string, string}> */
     public static function knownRefusals(): iterable
     {
-        $missing = 'The owner memory is missing or deleted. Verify the memory ID in Brain.';
+        $missing = 'The memory is missing or deleted. Verify the memory ID in Brain.';
         yield 'missing memory' => ['NOT_FOUND', 'not_found', $missing];
         yield 'deleted memory' => ['MEMORY_DELETED', 'not_found', $missing];
         yield 'conflict' => [

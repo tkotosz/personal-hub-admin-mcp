@@ -38,6 +38,16 @@ final readonly class CreateMemoryContext implements Context
         $this->gateway->queue['LinkMemories'] = [BrainReplies::done('linkBrainMemories', 'a-3')];
     }
 
+    #[Given('Brain makes the memory :title and accepts its notes and reference')]
+    public function acceptsNotes(string $title): void
+    {
+        $this->makesTheMemory($title);
+        $this->gateway->queue['AddMemoryNote'] = [
+            BrainReplies::done('addBrainNote', 'a-2'), BrainReplies::done('addBrainNote', 'a-3'),
+        ];
+        $this->gateway->queue['AddMemoryReference'] = [BrainReplies::done('addBrainReference', 'a-4')];
+    }
+
     #[Given('Brain makes the memory :title but refuses its alias')]
     public function refusesTheAlias(string $title): void
     {
@@ -61,6 +71,15 @@ final readonly class CreateMemoryContext implements Context
         ]);
     }
 
+    #[When('I create a note :title with two notes, a place and a reference')]
+    public function createWithText(string $title): void
+    {
+        $this->create([
+            'kind' => 'NOTE', 'title' => $title, 'origin' => 'the owner said so', 'notes' => ['In the cellar.', 'New.'],
+            'happenedIn' => BrainReplies::HELMET, 'references' => ['https://example.test/meter'],
+        ]);
+    }
+
     #[When('I create a Claude topic :title from :origin')]
     public function createClaudeTopic(string $title, string $origin): void
     {
@@ -81,6 +100,9 @@ final readonly class CreateMemoryContext implements Context
             'an alias that is empty' => $valid + ['aliases' => ['  ']],
             'a link of the wrong type' => $valid + ['linkTo' => [['memoryId' => BrainReplies::BICYCLE,
             'type' => 'MERGED_INTO']]],
+            'a place that is no memory' => $valid + ['happenedIn' => 'Cellar'],
+            'a note that is empty' => $valid + ['notes' => [' ']],
+            'an address that is empty' => $valid + ['references' => ['']],
             default => throw new RuntimeException("Unknown problem $problem"),
         });
     }
@@ -92,7 +114,7 @@ final readonly class CreateMemoryContext implements Context
         Assert::isInstanceOf($result, Reply::class);
         Assert::same($result->data['memoryId'], self::NEW_MEMORY);
         Assert::same($result->data['adminPath'], '/brain/memories/' . self::NEW_MEMORY);
-        Assert::same($result->data['actionIds'], array_slice(['a-1', 'a-2', 'a-3'], 0, (int)$count));
+        Assert::same($result->data['actionIds'], array_slice(['a-1', 'a-2', 'a-3', 'a-4'], 0, (int)$count));
         Assert::count($result->data['steps'], (int)$count);
         Assert::same(BrainReplies::at($result, 'steps', 0, 'what'), 'created memory ' . self::NEW_MEMORY);
     }
@@ -111,6 +133,20 @@ final readonly class CreateMemoryContext implements Context
         Assert::same($this->gateway->calls[2][1], ['input' => [
             'fromId' => self::NEW_MEMORY, 'toId' => BrainReplies::BICYCLE, 'type' => 'ABOUT', 'context' => 'Admin MCP',
         ]]);
+    }
+
+    #[Then('Brain was asked to create it there, then to add both notes and the reference')]
+    public function withText(): void
+    {
+        $on = ['memoryId' => self::NEW_MEMORY];
+        $context = ['context' => 'Admin MCP'];
+        $made = new Reply($this->gateway->calls[0][1]);
+        Assert::same(BrainReplies::at($made, 'input', 'happenedInId'), BrainReplies::HELMET);
+        Assert::same(array_slice($this->gateway->calls, 1), [
+            ['AddMemoryNote', ['input' => $on + ['text' => 'In the cellar.'] + $context]],
+            ['AddMemoryNote', ['input' => $on + ['text' => 'New.'] + $context]],
+            ['AddMemoryReference', ['input' => $on + ['address' => 'https://example.test/meter'] + $context]],
+        ]);
     }
 
     #[Then('Brain was asked to create it as Claude\'s own memory')]

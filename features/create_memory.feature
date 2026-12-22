@@ -1,7 +1,7 @@
 Feature: Create memory
   Rules:
     - A new memory is made with its kind, title and origin, as the owner's or as Claude's own know-how.
-    - Its other names and its links to existing memories are added after it is made, one by one.
+    - Its notes, its other names, its links to existing memories and its references are added after it is made, one by one.
     - Every change is reported with its action, so that it can be undone.
     - The first refusal stops what is left, and says what was done before it.
     - What cannot be confirmed is never retried: the owner checks the memory first.
@@ -11,6 +11,12 @@ Feature: Create memory
     When I create a note "Water meter" from "the owner said so" called "Meter" and linked to the bicycle
     Then I receive the receipt of the new memory with 3 actions
     And Brain was asked to create, to add the alias, then to link, in that order
+
+  Scenario: Make a memory with its text, its place and a reference
+    Given Brain makes the memory "Water meter" and accepts its notes and reference
+    When I create a note "Water meter" with two notes, a place and a reference
+    Then I receive the receipt of the new memory with 4 actions
+    And Brain was asked to create it there, then to add both notes and the reference
 
   Scenario: Make a memory of Claude's own
     Given Brain makes the memory "Prefers short answers" and accepts its alias and link
@@ -38,6 +44,9 @@ Feature: Create memory
       | properties that are a list |
       | an alias that is empty     |
       | a link of the wrong type   |
+      | a place that is no memory  |
+      | a note that is empty       |
+      | an address that is empty   |
 
   Scenario: Brain could not confirm the memory was made
     Given Brain could not confirm the creation

@@ -4,12 +4,13 @@ declare(strict_types=1);
 
 namespace App\Application\Remember\Data;
 
+use App\Application\Shared\MemoryFields;
 use App\Domain\BrainMemoryId;
 use App\Domain\Problem;
 
 final readonly class AuthoredNote
 {
-    public const int MAX_TEXT_LENGTH = 4000;
+    public const int MAX_TEXT_LENGTH = MemoryFields::MAX_NOTE;
 
     private function __construct(public BrainMemoryId $memoryId, public string $text)
     {

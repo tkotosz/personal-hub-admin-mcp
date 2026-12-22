@@ -1,8 +1,9 @@
 Feature: Change memory
   Rules:
-    - Only what is given changes: fields, aliases and links of one memory.
-    - An alias is removed by its ID or by its text, a link by the other memory and its type.
-    - An alias or a link that is not there is refused before anything changes.
+    - Only what is given changes: fields, notes, aliases, links and references of one memory.
+    - An alias is removed by its ID or by its text, a link by the other memory and its type, a reference by its ID or its address.
+    - A note is rewritten or removed by its ID.
+    - What is not on the memory is refused before anything changes.
     - The first refusal stops what is left, and says what was done before it.
 
   Scenario: Change the title and the other names
@@ -74,8 +75,60 @@ Feature: Change memory
       | an empty set of properties |
       | an alias that is empty   |
       | too many links           |
+      | a place that is no memory |
+      | a note to change without its text |
+      | notes to change that are no list |
+      | a note to remove by its text |
+      | too many notes to remove |
+      | an address that is empty |
 
   Scenario: Brain could not confirm the change
     Given Brain could not confirm the change
     When I rename the bicycle "City bike" and link it to the helmet
     Then the change is refused as "uncertain"
+
+  Scenario: Rewrite one note and remove another
+    Given Brain accepts every change of the bicycle's notes and references
+    When I rewrite the first note of the bicycle as "Tires: 32 mm" and remove the second
+    Then I receive the receipt of the bicycle with 2 actions
+    And Brain was asked to remove the second note, then to rewrite the first
+
+  Scenario Outline: A note of another memory is refused before anything changes
+    Given Brain accepts every change of the bicycle's notes and references
+    When I rename the bicycle and <change> a note it does not have
+    Then the change is refused as "not_found"
+    And Brain was asked to change nothing
+
+    Examples:
+      | change  |
+      | rewrite |
+      | remove  |
+
+  Scenario Outline: Replace a reference
+    Given Brain accepts every change of the bicycle's notes and references
+    When I replace the reference of the bicycle, named by its <name>
+    Then I receive the receipt of the bicycle with 2 actions
+    And Brain was asked to remove the old reference, then to add the new one
+
+    Examples:
+      | name    |
+      | address |
+      | ID      |
+
+  Scenario: A reference that is not there is refused before anything changes
+    Given Brain accepts every change of the bicycle's notes and references
+    When I remove a reference the bicycle does not have
+    Then the change is refused as "not_found"
+    And Brain was asked to change nothing
+
+  Scenario: Say where it happened, and take that back
+    Given Brain accepts every change of the bicycle
+    When I set where the bicycle happened to the helmet's place
+    Then Brain was asked to set that place
+    When I clear where the bicycle happened
+    Then Brain was asked to clear the place
+
+  Scenario: What the memory has can't be read
+    Given Brain tells only half of what the bicycle has
+    When I remove the alias "Old bike" from the bicycle
+    Then the change is refused as "unavailable"

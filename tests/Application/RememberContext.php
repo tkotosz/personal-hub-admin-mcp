@@ -19,7 +19,7 @@ use Webmozart\Assert\Assert;
 final readonly class RememberContext implements Context
 {
     private const string MEMORY_ID = 'owner/aaaaaaaa-0000-0000-0000-000000000001';
-    private const string PRIVATE_ID = 'claude/bbbbbbbb-0000-0000-0000-000000000002';
+    private const string CLAUDE_ID = 'claude/bbbbbbbb-0000-0000-0000-000000000002';
     private const string ACTION_ID = 'action-1';
 
     public function __construct(
@@ -57,10 +57,24 @@ final readonly class RememberContext implements Context
         $this->remember(self::MEMORY_ID, $text);
     }
 
-    #[When('I ask to remember :text on a private memory')]
-    public function rememberOnPrivateMemory(string $text): void
+    #[When('I ask to remember :text on a memory of Claude\'s own')]
+    public function rememberOnClaudeMemory(string $text): void
     {
-        $this->remember(self::PRIVATE_ID, $text);
+        $this->remember(self::CLAUDE_ID, $text);
+    }
+
+    #[When('I ask to remember :text on a memory named by its title')]
+    public function rememberByTitle(string $text): void
+    {
+        $this->remember('Bicycle', $text);
+    }
+
+    #[Then('the note was saved on that memory of Claude\'s own')]
+    public function savedOnClaudeMemory(): void
+    {
+        $result = $this->lastResult->value;
+        Assert::isInstanceOf($result, Reply::class);
+        Assert::same($result->data, ['memoryId' => self::CLAUDE_ID, 'actionId' => self::ACTION_ID]);
     }
 
     #[Then('I receive the note receipt for the owner bicycle memory')]

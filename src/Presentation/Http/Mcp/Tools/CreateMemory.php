@@ -19,18 +19,14 @@ final class CreateMemory implements Tool, MoreOperations
     public function description(): string
     {
         return 'Make a new Brain memory (an owner memory by default; mind CLAUDE for Claude\'s own know-how about '
-            . 'working with the owner).'
-            . ' Supply its kind, title and origin (where it came from: experienced it, the owner said so, read it in '
-            . 'a mail),'
-            . ' and optionally when it happened, its kind\'s properties, other names (aliases) and links to existing '
-            . 'memories.'
-            . ' The memory is made first, then each alias and link is added one by one and reported: the first '
-            . 'refusal stops'
-            . ' the rest, and the reply says what was done (with each action ID, to undo it by with '
-            . 'undo_memory_change).'
-            . ' Search first so that the memory does not exist already. This is not idempotent: a retry makes a '
-            . 'second memory,'
-            . ' so after an uncertain result check Brain (search) before trying again.';
+            . 'working with the owner). Supply its kind, title and origin (where it came from: experienced it, '
+            . 'the owner said so, read it in a mail), its text as notes, and optionally when and where it '
+            . 'happened, its kind\'s properties, other names (aliases), links to existing memories and '
+            . 'references. The memory is made first, then each note, alias, link and reference is added one by '
+            . 'one and reported: the first refusal stops the rest, and the reply says what was done (with each '
+            . 'action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the '
+            . 'memory does not exist already. This is not idempotent: a retry makes a second memory, so after '
+            . 'an uncertain result look for it (list_memory_changes) before trying again.';
     }
 
     /** @return array<string, mixed> */
@@ -51,16 +47,26 @@ final class CreateMemory implements Tool, MoreOperations
                 'happenedFrom' => BrainSchema::moment('When it happened, or began: a day or a day and time with its '
                     . 'offset.'),
                 'happenedTo' => BrainSchema::moment('When it ended, not before happenedFrom.'),
+                'happenedIn' => BrainSchema::memoryId() + ['description' => 'The place memory it happened in.'],
                 'properties' => [
                     'type' => 'object',
                     'description' => 'The kind\'s properties: an activity\'s sport, a person\'s birthday (MM-DD) and '
                         . 'birth_year.',
                     'minProperties' => 1,
                 ],
+                'notes' => BrainSchema::texts(
+                    'The memory\'s text, in one note or in one per subject.',
+                    MemoryFields::MAX_NOTE,
+                ),
                 'aliases' => BrainSchema::aliases('Other names it is found by, each added after the memory is made.'),
                 'linkTo' => BrainSchema::links(
                     'Existing memories to link it to, each linked after the memory is made (from the new memory to '
                         . 'that one).'
+                ),
+                'references' => BrainSchema::texts(
+                    'Where the data itself lives: a web address, or hub://<service>/<id>. An address belongs to one '
+                        . 'memory at most.',
+                    MemoryFields::MAX_ADDRESS,
                 ),
             ],
             'required' => ['kind', 'title', 'origin'],
@@ -96,7 +102,7 @@ final class CreateMemory implements Tool, MoreOperations
 
     public function moreOperations(): array
     {
-        return ['AddMemoryAlias', 'LinkMemories'];
+        return ['AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference'];
     }
 
     public function useCase(): string
