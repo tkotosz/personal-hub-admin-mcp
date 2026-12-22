@@ -33,6 +33,6 @@ final readonly class CheckFilters
 
         return $page instanceof Problem
             ? $page
-            : new Input(['filter' => $filter, ...$page + ['first' => 20, 'after' => null]]);
+            : new Input(['filter' => $filter ?: null, ...$page + ['first' => 20, 'after' => null]]);
     }
 }

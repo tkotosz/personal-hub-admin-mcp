@@ -94,7 +94,7 @@ final readonly class ListBillsContext implements Context
     #[Then('the bills service was asked for :count bills from the page :page, without a filter')]
     public function askedForPage(string $count, string $page): void
     {
-        Assert::same($this->gateway->variables, ['filter' => [], 'first' => (int)$count, 'after' => $page]);
+        Assert::same($this->gateway->variables, ['filter' => null, 'first' => (int)$count, 'after' => $page]);
     }
 
     /** @param array<string, mixed> $input */

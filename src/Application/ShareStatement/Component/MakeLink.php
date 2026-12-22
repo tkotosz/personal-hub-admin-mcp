@@ -30,12 +30,10 @@ final readonly class MakeLink
         }
         $row = BillRows::statement($statement);
 
-        return is_array($row['share']) && is_string($row['share']['url'] ?? null)
-            ? new Reply([
-                'receipt' => 'Link made. Anyone with it can download the documents until it expires. It was sent to '
-                    . 'nobody.',
-                'statement' => $row,
-            ])
-            : BillAnswer::uncertain();
+        return $row['share'] === null ? BillAnswer::uncertain() : new Reply([
+            'receipt' => 'Link made. Anyone with it can download the documents until it expires. It was sent to '
+                . 'nobody.',
+            'statement' => $row,
+        ]);
     }
 }

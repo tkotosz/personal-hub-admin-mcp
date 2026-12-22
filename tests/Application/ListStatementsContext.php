@@ -43,6 +43,12 @@ final readonly class ListStatementsContext implements Context
         $this->run(['propertyId' => $property, 'status' => $status]);
     }
 
+    #[When('the owner lists every statement')]
+    public function listsAll(): void
+    {
+        $this->run([]);
+    }
+
     #[When('/^the owner lists statements with (.+)$/')]
     public function listsInvalid(string $problem): void
     {
@@ -70,6 +76,14 @@ final readonly class ListStatementsContext implements Context
         Assert::same($this->gateway->calls, [['ListStatements', [
             'filter' => ['propertyId' => $property, 'status' => $status], 'first' => 12, 'after' => null,
         ]]]);
+    }
+
+    #[Then('the bills service was asked for 12 statements without a filter')]
+    public function askedForAll(): void
+    {
+        Assert::same($this->gateway->calls, [
+            ['ListStatements', ['filter' => null, 'first' => 12, 'after' => null]],
+        ]);
     }
 
     /** @param array<string, mixed> $input */

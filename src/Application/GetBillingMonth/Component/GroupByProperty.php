@@ -24,10 +24,10 @@ final readonly class GroupByProperty
                 $waiting[$bill['propertyId']][] = BillRows::bill($bill);
             }
         }
-        [$current, $previous, $reachedEarlier] = self::statements($records);
+        [$current, $previous] = self::statements($records);
 
         $properties = [];
-        $olderMissing = $records->moreStatements && !$reachedEarlier;
+        $olderMissing = false;
         foreach ($records->properties as $property) {
             $id = $property['id'] ?? null;
             if (!is_string($id)) {
@@ -64,23 +64,20 @@ final readonly class GroupByProperty
     }
 
     /**
-     * Each property's statement of the month and its latest earlier one, and whether the statements
-     * read reach back before the month.
+     * Each property's statement of the month and its latest earlier one.
      *
-     * @return array{array<string, array<string, mixed>>, array<string, array<string, mixed>>, bool}
+     * @return array{array<string, array<string, mixed>>, array<string, array<string, mixed>>}
      */
     private static function statements(MonthRecords $records): array
     {
         $current = [];
         $previous = [];
-        $reachedEarlier = false;
         foreach ($records->statements as $statement) {
             $property = $statement['propertyId'] ?? null;
             $month = $statement['month'] ?? null;
             if (!is_string($property) || !is_string($month)) {
                 continue;
             }
-            $reachedEarlier = $reachedEarlier || $month < $records->month;
             if (($statement['status'] ?? null) === 'VOID' || $month > $records->month) {
                 continue;
             }
@@ -92,7 +89,7 @@ final readonly class GroupByProperty
             }
         }
 
-        return [$current, $previous, $reachedEarlier];
+        return [$current, $previous];
     }
 
     /** @return list<array<string, mixed>> the recurring bills running in the month, with their amount then */

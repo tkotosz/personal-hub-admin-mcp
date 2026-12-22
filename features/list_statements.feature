@@ -10,6 +10,11 @@ Feature: List statements
     And there is a next page
     And the bills service was asked for 12 "SENT" statements of "flat-a"
 
+  Scenario: Every statement
+    Given the bills service lists a sent statement and has more
+    When the owner lists every statement
+    Then the bills service was asked for 12 statements without a filter
+
   Scenario Outline: A list that is not valid is not asked for
     When the owner lists statements with <problem>
     Then it is refused as "invalid_input"
