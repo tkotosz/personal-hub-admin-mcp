@@ -1,0 +1,10 @@
+query LoadMind {
+  core: brainGuidance(role: CORE) {
+    memoryId waits
+    inForce { name appliesWhen why text }
+  }
+  skills: brainGuidance(role: SKILL) {
+    memoryId waits
+    inForce { name appliesWhen }
+  }
+}

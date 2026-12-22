@@ -1,0 +1,7 @@
+query ReadSkill($name: String!) {
+  brainGuidance(role: SKILL, name: $name) {
+    memoryId waits approvedAt
+    inForce { name appliesWhen why text }
+    current { name appliesWhen why text }
+  }
+}

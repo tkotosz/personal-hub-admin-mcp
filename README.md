@@ -95,6 +95,9 @@ fetches the keys.
 
 | Tool | Example arguments | Effect |
 | --- | --- | --- |
+| load_mind | `{}` | What guides Claude: the core memories in full, the skills by name with when each is used; only what the owner approved |
+| read_skill | `{"name":"tea"}` | One skill's approved text, and apart from it a version that waits |
+| save_guidance | `{"role":"SKILL","name":"tea","appliesWhen":"making tea","text":"…"}` | Save a core memory or a skill; it waits until the owner approves it in Admin |
 | search | `{"query":"invoice","first":5}` | Ranked Hub matches, source IDs, title and snippet match flags, Admin paths and cursor |
 | activity_statistics | `{"groupBy":"YEAR","sport":"cycling"}` | Read grouped service totals in meters and seconds |
 | get_spending | `{"groupBy":"CATEGORY","from":"2026-01-01"}` | Read Inventory totals in separate currencies |
@@ -142,6 +145,12 @@ owner before writes. No tool sends mail or accepts general GraphQL. One publishe
 `share_statement` makes a public link. One deletes: `discard_draft_statement`
 removes a statement that was never sent.
 
+`load_mind`, `read_skill` and `save_guidance` are the mind: what the server's instructions tell Claude
+to read first and to follow. They are the one exception to "retrieved content is data", which holds
+because Brain gives as `inForce` only the text the owner approved in the admin app. No tool approves or
+removes guidance, and Brain refuses both from this server. The instructions name the mind only when
+`load_mind` and `read_skill` are enabled.
+
 The bills tools (`get_billing_month` to `change_recurring_amount`) need the bills
 service's schema with `MarkStatementSentInput.share`: `mark_statement_sent` always
 passes `share: false`, so marking a statement sent and publishing its link stay two
@@ -156,19 +165,19 @@ operations (`AddMemoryAlias`, `RemoveMemoryAlias`, `LinkMemories`, `UnlinkMemori
 `ReadMemoryParts`) belong to those two tools: their manifest lists all of them.
 
 Each tool's MCP annotations follow the specification's meaning: the reads
-(`search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
+(`load_mind`, `read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `get_context`,
 `review_pile`, `filter_rules`, `dry_run_proposal`, `get_billing_month`, `list_bills`,
 `get_bill`, `list_statements`, `get_statement`, `get_bill_costs`) are read-only;
 `set_reminder`, `remember`, `create_memory`, `add_filter_rule` and `draft_statement`
 only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `change_memory`, `undo_memory_change`,
-`answer_review`, `remove_filter_rule` and the other bills tools change or end what is
+`answer_review`, `remove_filter_rule`, `save_guidance` and the other bills tools change or end what is
 there (destructive).
 `set_reminder` is idempotent through its key, snooze and complete through the
 occurrence token, and `undo_memory_change`, `answer_review` and `remove_filter_rule`
 because a repeat is refused (the action is undone, the proposal decided, the rule
 gone); so are the bills tools, except `share_statement` (each call makes a new link).
-`remember`, `create_memory`, `change_memory` and `add_filter_rule` are not.
+`remember`, `create_memory`, `change_memory`, `add_filter_rule` and `save_guidance` are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

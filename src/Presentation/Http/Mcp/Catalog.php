@@ -17,6 +17,7 @@ final readonly class Catalog
     public static function tools(): array
     {
         $tools = [
+            new Tools\LoadMind(), new Tools\ReadSkill(), new Tools\SaveGuidance(),
             new Tools\Search(), new Tools\ActivityStatistics(), new Tools\GetSpending(),
             new Tools\GetAgenda(), new Tools\SetReminder(), new Tools\CompleteReminder(), new Tools\SnoozeReminder(),
             new Tools\GetContext(), new Tools\Remember(),

@@ -73,7 +73,8 @@ final readonly class BrainPayload
         $kind = match ($code) {
             'NOT_FOUND', 'MEMORY_DELETED', 'ALREADY_DELETED' => 'not_found',
             'CHANGED_MEANWHILE', 'UNDO_BLOCKED', 'ALREADY_UNDONE', 'ALREADY_LINKED', 'ALIAS_TAKEN',
-            'REFERENCE_TAKEN', 'ALREADY_TAKEN_BACK' => 'conflict',
+            'REFERENCE_TAKEN', 'ALREADY_TAKEN_BACK', 'SKILL_NAME_TAKEN', 'HAS_ANOTHER_ROLE',
+            'SEVERAL_NOTES' => 'conflict',
             default => 'invalid_input',
         };
 

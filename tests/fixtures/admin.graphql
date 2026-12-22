@@ -222,6 +222,32 @@ extend type Mutation {
   removeBrainFilterRule(input: RemoveBrainFilterRuleInput!): BrainFilterRulePayload!
 }
 
+# What guides Claude, as the brain's schema/admin.graphql has it.
+enum BrainGuidanceRole { CORE SKILL }
+type BrainGuidance {
+  memoryId: ID!
+  role: BrainGuidanceRole!
+  waits: Boolean!
+  current: BrainGuidanceText!
+  inForce: BrainGuidanceText
+  askedBy: BrainMaker!
+  askedAt: DateTime!
+  approvedAt: DateTime
+}
+type BrainGuidanceText { name: String!, appliesWhen: String, why: String, text: String, digest: String! }
+input SaveBrainGuidanceInput {
+  role: BrainGuidanceRole!
+  memoryId: ID
+  name: String
+  appliesWhen: String
+  why: String
+  text: String
+  origin: String
+}
+type BrainGuidancePayload { guidance: BrainGuidance, actionId: ID, userErrors: [UserError!]! }
+extend type Query { brainGuidance(role: BrainGuidanceRole, name: String): [BrainGuidance!]! }
+extend type Mutation { saveBrainGuidance(input: SaveBrainGuidanceInput!): BrainGuidancePayload! }
+
 # The bills service, as its schema/admin.graphql has it: what the bills tools use.
 type Property {
   id: ID!
