@@ -25,8 +25,10 @@ final class CreateMemory implements Tool, MoreOperations
             . 'references. The memory is made first, then each note, alias, link and reference is added one by '
             . 'one and reported: the first refusal stops the rest, and the reply says what was done (with each '
             . 'action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the '
-            . 'memory does not exist already. This is not idempotent: a retry makes a second memory, so after '
-            . 'an uncertain result look for it (list_memory_changes) before trying again.';
+            . 'memory does not exist already. A web page to find again is a BOOKMARK: its title, and its address '
+            . 'as the only reference, without what only tracks who shared it (utm_source, fbclid); a page that a '
+            . 'memory has already is refused, naming that memory. This is not idempotent: a retry makes a second '
+            . 'memory, so after an uncertain result look for it (list_memory_changes) before trying again.';
     }
 
     /** @return array<string, mixed> */
@@ -35,7 +37,7 @@ final class CreateMemory implements Tool, MoreOperations
         return [
             'type' => 'object',
             'properties' => [
-                'kind' => ['type' => 'string', 'enum' => MemoryFields::KINDS],
+                'kind' => ['type' => 'string', 'enum' => MemoryFields::KINDS_TO_MAKE],
                 'title' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MemoryFields::MAX_TITLE],
                 'origin' => ['type' => 'string', 'minLength' => 1, 'maxLength' => MemoryFields::MAX_ORIGIN],
                 'appliesWhen' => [
@@ -109,7 +111,7 @@ final class CreateMemory implements Tool, MoreOperations
 
     public function moreOperations(): array
     {
-        return ['AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference'];
+        return ['FindByAddress', 'AddMemoryNote', 'AddMemoryAlias', 'LinkMemories', 'AddMemoryReference'];
     }
 
     public function useCase(): string
