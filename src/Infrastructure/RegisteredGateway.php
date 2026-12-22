@@ -47,7 +47,10 @@ final readonly class RegisteredGateway implements Gateway
             try {
                 $response = $this->http->request('POST', $this->url, [
                     'auth_bearer' => $this->secret,
-                    'headers' => ['X-Correlation-Id' => $this->correlation->id],
+                    'headers' => [
+                        'X-Correlation-Id' => $this->correlation->id,
+                        'traceparent' => $this->correlation->traceparent(),
+                    ],
                     'json' => ['id' => $id, 'variables' => (object)$variables],
                     'max_redirects' => 0, 'timeout' => $silence, 'max_duration' => $duration,
                 ]);

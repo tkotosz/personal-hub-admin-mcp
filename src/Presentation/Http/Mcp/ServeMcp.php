@@ -6,6 +6,7 @@ namespace App\Presentation\Http\Mcp;
 
 use App\Infrastructure\Auth\AuthenticationFailed;
 use App\Infrastructure\Correlation;
+use App\Infrastructure\Events\ToolCalls;
 use App\Infrastructure\Metrics;
 use Mcp\Schema\Tool;
 use Mcp\Schema\ToolAnnotations;
@@ -31,6 +32,7 @@ final readonly class ServeMcp
         private Pipelines $pipelines,
         private Correlation $correlation,
         private Metrics $metrics,
+        private ToolCalls $toolCalls,
     ) {
     }
 
@@ -53,7 +55,7 @@ final readonly class ServeMcp
                 return new Response(413);
             }
             $tools = $this->catalog->enabled();
-            $builder = Server::builder()->setServerInfo('hub-admin', '0.8.2')
+            $builder = Server::builder()->setServerInfo('hub-admin', '0.9.0')
                 ->setInstructions(Instructions::about(array_keys($tools)));
             foreach ($tools as $tool) {
                 $builder->add(new Tool(
@@ -95,5 +97,6 @@ final readonly class ServeMcp
         $this->metrics->observe($tool, $outcome, $ms);
         error_log(json_encode(['correlation' => $this->correlation->id, 'tool' => $tool,
             'outcome' => $outcome, 'duration_ms' => $ms]));
+        $this->toolCalls->announce($tool, $outcome);
     }
 }

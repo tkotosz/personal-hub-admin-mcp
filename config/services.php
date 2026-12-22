@@ -5,6 +5,9 @@ declare(strict_types=1);
 use App\Domain\Gateway;
 use App\Infrastructure\Auth\Guard;
 use App\Infrastructure\Correlation;
+use App\Infrastructure\Events\FromTheRequest;
+use App\Infrastructure\Events\SentAtOnce;
+use App\Infrastructure\Events\ToolCalls;
 use App\Infrastructure\Metrics;
 use App\Infrastructure\Operations;
 use App\Infrastructure\RegisteredGateway;
@@ -14,6 +17,9 @@ use Mcp\Server\NativeClock;
 use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpClient\HttpClient;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
+use Tkotosz\CloudEventsOutbox\Amqp\AmqpPublisher;
+use Tkotosz\CloudEventsOutbox\Amqp\AmqpUrl;
+use Tkotosz\CloudEventsOutbox\EventRecorder;
 use Tkotosz\Container\Container;
 use Turnout\Application;
 use Turnout\Environment;
@@ -42,6 +48,26 @@ return [
             $c->get(Correlation::class),
             $c->get(Operations::class),
         );
+    },
+    // Every tool call told to the hub (`admin-mcp.tool.called`) when it has a message broker. The
+    // answer waits for the broker to take the event: a few milliseconds, nothing when the broker is
+    // stopped, a second when nothing answers at its address, and 12 when it is frozen (the login's own
+    // limit in the extension's library, which no setting changes).
+    ToolCalls::class => static function (Container $c): ToolCalls {
+        $url = (string)$c->get(Environment::class)->variable('MESSAGE_BROKER_URL');
+        $correlation = $c->get(Correlation::class);
+        return new ToolCalls($url === '' ? null : new EventRecorder(
+            new SentAtOnce(static function () use ($url): AmqpPublisher {
+                $connection = new AMQPConnection([
+                    ...AmqpUrl::credentials($url),
+                    'connect_timeout' => 1, 'read_timeout' => 1, 'write_timeout' => 1, 'rpc_timeout' => 1,
+                ]);
+                $connection->connect();
+                return new AmqpPublisher(new AMQPChannel($connection));
+            }),
+            'admin-mcp',
+            [new FromTheRequest($correlation)],
+        ), $correlation);
     },
     // Resolve login settings only on protected routes. Health and the CLI map work before setup.
     Login::class => static function (Container $c): Login {

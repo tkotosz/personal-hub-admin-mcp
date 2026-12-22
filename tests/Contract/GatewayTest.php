@@ -122,6 +122,7 @@ final class GatewayTest extends TestCase
         self::assertIsArray($headers);
         self::assertSame(['Authorization: Bearer ' . str_repeat('s', 40)], $headers['authorization']);
         self::assertSame(['X-Correlation-Id: ' . $correlation->id], $headers['x-correlation-id']);
+        self::assertSame(['traceparent: ' . $correlation->traceparent()], $headers['traceparent']);
         self::assertSame([0, 3.0, 4.0], [$options['max_redirects'], $options['timeout'], $options['max_duration']]);
         $id = 'sha256:' . hash('sha256', Operations::document('Search'));
         self::assertSame('{"id":"' . $id . '","variables":{}}', $options['body']);
