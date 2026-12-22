@@ -21,6 +21,9 @@ if (count($arguments) < 2) {
     fwrite(STDERR,"Usage: bin/manifest [--usable] schema.graphql tool [tool ...] | all\n");
     exit(2);
 }
+// A read-only tool sends queries only. The one exception counts that a memory was opened: a small vote,
+// which changes no memory and nothing a tool gives as fact.
+$countsOnly = ['CountMemoryOpening'];
 $schema = BuildSchema::build(file_get_contents($arguments[0]));
 $tools = Catalog::tools();
 $selected = $arguments[1] === 'all' ? array_keys($tools) : array_slice($arguments,1);
@@ -36,9 +39,9 @@ foreach ($selected as $name) {
         $parsed = Parser::parse($document);
         $definition = $parsed->definitions[0];
         if (count($parsed->definitions) !== 1 || $definition->name->value !== $operation
-            || ($tool->readOnly() && $definition->operation !== 'query')
+            || ($tool->readOnly() && $definition->operation !== 'query' && !in_array($operation, $countsOnly, true))
             || ($operation === $tool->operation() && $definition->operation !== ($tool->readOnly() ? 'query' : 'mutation'))) {
-            throw new LogicException("Unexpected operation $operation for $tool->name()");
+            throw new LogicException("Unexpected operation $operation for {$tool->name()}");
         }
         // The validator does not check that the schema has the operation's root type at all (no
         // Mutation type: a mutation's fields are never looked at).

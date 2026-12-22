@@ -49,6 +49,7 @@ use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\UndoMemoryChangeContext;
 use App\Tests\Application\UseCouponContext;
 use App\Tests\Application\VoidStatementContext;
+use App\Tests\Application\VoteOnMemoriesContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -76,6 +77,7 @@ return new Config()->withProfile(
             CompleteReminderContext::class,
             SnoozeReminderContext::class,
             DeleteMemoryContext::class,
+            VoteOnMemoriesContext::class,
             ListMemoriesContext::class,
             ListMemoryChangesContext::class,
             ReadMemoryContext::class,

@@ -11,7 +11,7 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** A core memory or a skill saved in one change, waiting for the owner to approve it. */
+/** A rule or a skill saved in one change, waiting for the owner to approve it. */
 final readonly class SaveGuidance
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

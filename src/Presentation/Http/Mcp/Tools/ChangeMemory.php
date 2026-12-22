@@ -28,8 +28,8 @@ final class ChangeMemory implements Tool, MoreOperations
             . 'changes. An alias to remove is its ID or its exact text, a reference its ID or its address, a '
             . 'note its ID as read_memory gives it; a link to unlink is named by the other memory and the type, '
             . 'and every link of that type between the two goes. A new link goes from this memory to the other. '
-            . 'A field a service leads (an activity\'s title, time and place) is refused. The text of a core '
-            . 'memory or a skill is changed with save_guidance. Not idempotent: after an uncertain result read '
+            . 'A field a service leads (an activity\'s title, time and place) is refused. The text of a '
+            . 'rule or a skill is changed with save_guidance. Not idempotent: after an uncertain result read '
             . 'the memory (read_memory) before trying again.';
     }
 

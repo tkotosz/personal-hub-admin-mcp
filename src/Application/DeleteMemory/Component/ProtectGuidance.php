@@ -11,8 +11,8 @@ use App\Domain\Gateway;
 use App\Domain\Problem;
 
 /**
- * A core memory or a skill is not deleted here: that would take what the owner approved out of
- * force, which only the owner does. Guidance is in Claude's mind, so only that is looked at.
+ * A rule or a skill is not deleted here: that would take what the owner approved out of force, which only
+ * the owner does. A memory of either mind can be one.
  */
 final readonly class ProtectGuidance
 {
@@ -22,9 +22,6 @@ final readonly class ProtectGuidance
 
     public function __invoke(BrainMemoryId $memory): BrainMemoryId|Problem
     {
-        if (!str_starts_with($memory->asString(), 'claude/')) {
-            return $memory;
-        }
         $result = $this->gateway->execute('FindGuidance', []);
         if ($result instanceof Problem) {
             return $result;
@@ -35,7 +32,7 @@ final readonly class ProtectGuidance
         }
 
         return in_array($memory->asString(), array_column($guidance, 'memoryId'), true)
-            ? new Problem('conflict', 'This is a core memory or a skill: only the owner removes it, in Admin at '
+            ? new Problem('conflict', 'This is a rule or a skill: only the owner removes it, in Admin at '
                 . GuidanceRows::ADMIN_PATH . '. One saved by mistake: undo its save with undo_memory_change.')
             : $memory;
     }

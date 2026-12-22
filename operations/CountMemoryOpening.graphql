@@ -1,0 +1,6 @@
+mutation CountMemoryOpening($input: CountBrainMemoryOpeningInput!) {
+  countBrainMemoryOpening(input: $input) {
+    counted
+    userErrors { path code message }
+  }
+}

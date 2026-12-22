@@ -6,6 +6,7 @@ namespace App\Application\LoadMind\Component;
 
 use App\Application\Shared\BrainPayload;
 use App\Application\Shared\GuidanceRows;
+use App\Application\Shared\MemoryRows;
 use App\Domain\Gateway;
 use App\Domain\Input;
 use App\Domain\Problem;
@@ -23,16 +24,22 @@ final readonly class ReadMind
         if ($result instanceof Problem) {
             return $result;
         }
-        $core = GuidanceRows::read($result->data['core'] ?? null);
+        $rules = GuidanceRows::read($result->data['rules'] ?? null);
         $skills = GuidanceRows::read($result->data['skills'] ?? null);
-        if ($core === null || $skills === null) {
+        $core = $result->data['brainCore'] ?? null;
+        if ($rules === null || $skills === null || !is_array($core) || !is_array($core['memories'] ?? null)) {
             return BrainPayload::unconfirmed(false);
         }
         return new Reply([
-            'core' => self::inForce($core),
+            'rules' => self::inForce($rules),
+            'knowledge' => MemoryRows::each($core['memories'], static fn(array $memory): array => [
+                'memoryId' => $memory['memoryId'] ?? null, 'kind' => $memory['kind'] ?? null,
+                'title' => $memory['title'] ?? null, 'appliesWhen' => $memory['appliesWhen'] ?? null,
+                'text' => $memory['text'] ?? null, 'isCut' => ($memory['isCut'] ?? null) === true,
+            ]),
             'skills' => self::inForce($skills),
             'waitingForApproval' => count(array_filter(
-                [...$core, ...$skills],
+                [...$rules, ...$skills],
                 static fn(array $row): bool => $row['waits'],
             )),
             'adminPath' => GuidanceRows::ADMIN_PATH,

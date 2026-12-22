@@ -3,11 +3,13 @@ Feature: Read memory
     - One memory of either mind is read by its exact ID, with everything it has.
     - Its notes, other names and references come with their IDs, so that they can be changed.
     - A deleted memory is shown as deleted.
+    - Opening a memory that is not deleted is told to Brain, which counts it a little; when that fails, the memory is read all the same.
 
   Scenario: A memory with everything it has
     Given Brain has the bicycle with a note, another name, a link and a reference
     When I read the bicycle
     Then I see its note, its other name, its link and its reference, each with its ID
+    And Brain was told that the bicycle was opened
 
   Scenario: A memory with nothing but its title
     Given Brain has a memory of Claude's own with only a title
@@ -18,6 +20,7 @@ Feature: Read memory
     Given Brain has the bicycle, deleted
     When I read the bicycle
     Then I see when it was deleted
+    And Brain was told of no opening
 
   Scenario: There is no such memory
     Given Brain has no such memory

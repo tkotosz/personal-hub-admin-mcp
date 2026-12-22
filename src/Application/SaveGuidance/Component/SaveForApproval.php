@@ -15,9 +15,9 @@ use App\Domain\Reply;
 
 final readonly class SaveForApproval
 {
-    public const array ROLES = ['CORE', 'SKILL'];
+    public const array ROLES = ['RULE', 'SKILL'];
 
-    /** The parts of guidance and how long each may be; a core memory's text is shorter still (Brain says so). */
+    /** The parts of guidance and how long each may be; a rule's text is shorter still (Brain says so). */
     public const array PARTS = [
         'name' => 100, 'appliesWhen' => 1000, 'why' => 1000, 'text' => 30000, 'origin' => MemoryFields::MAX_ORIGIN,
     ];
@@ -64,7 +64,7 @@ final readonly class SaveForApproval
     {
         $role = $data['role'] ?? null;
         if (!is_string($role) || !in_array($role, self::ROLES, true)) {
-            return new Problem('invalid_input', 'role must be CORE or SKILL.');
+            return new Problem('invalid_input', 'role must be RULE or SKILL.');
         }
         $save = ['role' => $role];
         if (isset($data['memoryId'])) {

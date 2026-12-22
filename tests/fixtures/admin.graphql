@@ -247,7 +247,7 @@ extend type Mutation {
 }
 
 # What guides Claude, as the brain's schema/admin.graphql has it.
-enum BrainGuidanceRole { CORE SKILL }
+enum BrainGuidanceRole { RULE SKILL CORE }
 type BrainGuidance {
   memoryId: ID!
   role: BrainGuidanceRole!
@@ -271,6 +271,29 @@ input SaveBrainGuidanceInput {
 type BrainGuidancePayload { guidance: BrainGuidance, actionId: ID, userErrors: [UserError!]! }
 extend type Query { brainGuidance(role: BrainGuidanceRole, name: String): [BrainGuidance!]! }
 extend type Mutation { saveBrainGuidance(input: SaveBrainGuidanceInput!): BrainGuidancePayload! }
+
+# The core and the votes that decide it, as the brain's schema/admin.graphql has them: what the tools use.
+type BrainCore { memories: [BrainCoreMemory!]!, next: [BrainCoreMemory!]!, length: Int!, longest: Int! }
+type BrainCoreMemory {
+  memoryId: ID!
+  kind: BrainKind!
+  title: String!
+  appliesWhen: String
+  text: String
+  isCut: Boolean!
+  score: Float!
+}
+input VoteOnBrainMemoriesInput { votes: [BrainVoteInput!]! }
+input BrainVoteInput { memoryId: ID!, up: Boolean!, reason: String, starting: Int }
+type BrainVotesPayload { counted: [BrainVoteCounted!]!, userErrors: [UserError!]! }
+type BrainVoteCounted { memoryId: ID!, score: Float!, inCore: Boolean! }
+input CountBrainMemoryOpeningInput { memoryId: ID! }
+type BrainOpeningPayload { counted: Boolean!, userErrors: [UserError!]! }
+extend type Query { brainCore: BrainCore! }
+extend type Mutation {
+  voteOnBrainMemories(input: VoteOnBrainMemoriesInput!): BrainVotesPayload!
+  countBrainMemoryOpening(input: CountBrainMemoryOpeningInput!): BrainOpeningPayload!
+}
 
 # The bills service, as its schema/admin.graphql has it: what the bills tools use.
 type Property {

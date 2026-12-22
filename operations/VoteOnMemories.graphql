@@ -1,0 +1,6 @@
+mutation VoteOnMemories($input: VoteOnBrainMemoriesInput!) {
+  voteOnBrainMemories(input: $input) {
+    counted { memoryId score inCore }
+    userErrors { path code message }
+  }
+}
