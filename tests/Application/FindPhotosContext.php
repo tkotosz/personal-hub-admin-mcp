@@ -92,7 +92,9 @@ final readonly class FindPhotosContext implements Context
     public function bothListed(): void
     {
         Assert::isInstanceOf($this->last->value, Reply::class);
-        Assert::same($this->last->value->data['photos'], [PhotosContext::photo('photo-1'), PhotosContext::photo('photo-2')]);
+        Assert::same($this->last->value->data['photos'], [
+            PhotosContext::photo('photo-1'), PhotosContext::photo('photo-2'),
+        ]);
         Assert::same($this->last->value->data['totalCount'], 30);
     }
 
