@@ -43,10 +43,6 @@ oauth2:
   skipApprovalScreen: true
   grantTypes: [authorization_code, refresh_token]
 staticClients:
-  - id: local-adapter
-    name: Isolated adapter
-    public: true
-    redirectURIs: [http://127.0.0.1:33418/callback]
   - id: claude
     name: Claude
     public: true

@@ -8,6 +8,7 @@ use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AssignBillContext;
 use App\Tests\Application\BillsContext;
+use App\Tests\Application\CallerContext;
 use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\ChangeRecurringAmountContext;
 use App\Tests\Application\CompleteReminderContext;
@@ -69,6 +70,7 @@ return new Config()->withProfile(
         ])->withContexts(
             ExampleContext::class,
             BillsContext::class,
+            CallerContext::class,
             SearchContext::class,
             ActivityStatisticsContext::class,
             GetSpendingContext::class,

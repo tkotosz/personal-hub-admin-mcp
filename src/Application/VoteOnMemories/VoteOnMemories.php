@@ -12,7 +12,7 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** Claude says which memories helped, and which were there and did not: that decides the core. */
+/** An agent says which memories helped, and which were there and did not: that decides the core. */
 final readonly class VoteOnMemories
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

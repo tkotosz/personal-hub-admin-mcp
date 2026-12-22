@@ -31,7 +31,7 @@ integration:
 	rm -f var/issuer-keys.json
 	node tests/local/compose.mjs $(SOURCES)
 	bin/manifest var/test/admin.schema.graphql $(TOOLS) >var/test/manifest.json
-	$(if $(DEX_PYTHON),$(DEX_PYTHON) tests/local/proof.py --integration,node tests/local/check.mjs)
+	node tests/local/check.mjs
 
 image:
 	docker build -t admin-mcp:local .

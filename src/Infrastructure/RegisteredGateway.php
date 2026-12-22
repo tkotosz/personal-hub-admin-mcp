@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure;
 
+use App\Domain\Caller;
 use App\Domain\Gateway;
 use App\Domain\Problem;
 use App\Domain\Reply;
@@ -25,6 +26,7 @@ final readonly class RegisteredGateway implements Gateway
         #[SensitiveParameter] private string $secret,
         private Correlation $correlation,
         private Operations $operations,
+        private Caller $caller,
     ) {
     }
 
@@ -48,6 +50,7 @@ final readonly class RegisteredGateway implements Gateway
                 $response = $this->http->request('POST', $this->url, [
                     'auth_bearer' => $this->secret,
                     'headers' => [
+                        'X-Hub-Client' => $this->caller->agent()->value,
                         'X-Correlation-Id' => $this->correlation->id,
                         'traceparent' => $this->correlation->traceparent(),
                     ],

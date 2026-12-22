@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Infrastructure\Auth;
 
+use App\Domain\Agent;
 use Firebase\JWT\JWK;
 use Firebase\JWT\JWT;
 use Firebase\JWT\Key;
@@ -44,7 +45,8 @@ final class Guard
 
     /**
      * @param list<string> $clients the identity provider's clients whose tokens are accepted: it names the
-     *     client in the token's audience, not this server (no resource binding)
+     *     client in the token's audience, not this server (no resource binding). Each is an agent's: that is how
+     *     the server knows which one is calling
      * @param list<string> $allowedOrigins
      * @param string|null $keysUrl where the issuer's keys are fetched, without its discovery document: its
      *     address on the internal network, as the hub's gateways use (null: discovered from the issuer)
@@ -78,6 +80,11 @@ final class Guard
         if ($clients === [] || in_array('', $clients, true)) {
             throw new InvalidArgumentException('Name the clients whose tokens are accepted.');
         }
+        foreach ($clients as $client) {
+            if (Agent::tryFrom($client) === null) {
+                throw new InvalidArgumentException("No agent has the client $client.");
+            }
+        }
     }
 
     /** Validate every protected request. Origin is required when the client sends it. */
@@ -106,7 +113,8 @@ final class Guard
         if (($claims['iss'] ?? null) !== $this->issuer) {
             throw new AuthenticationFailed('Wrong token issuer.');
         }
-        if (!$this->forAcceptedClient($claims['aud'] ?? null)) {
+        $agent = $this->agentOf($claims['aud'] ?? null);
+        if ($agent === null) {
             throw new AuthenticationFailed('Token issued to another client.');
         }
         $tokenOwner = $claims['email'] ?? null;
@@ -126,7 +134,7 @@ final class Guard
         if (!is_string($subject) || $subject === '') {
             throw new AuthenticationFailed('Missing token subject.');
         }
-        return new AuthenticatedPrincipal($subject, $tokenOwner);
+        return new AuthenticatedPrincipal($subject, $tokenOwner, $agent);
     }
 
     /** The host requests must name: the resource's (lowercase). */
@@ -289,11 +297,11 @@ final class Guard
         return $configuration['jwks_uri'];
     }
 
-    private function forAcceptedClient(mixed $audience): bool
+    /** The agent the token was issued to: its one audience, when that is an accepted client. */
+    private function agentOf(mixed $audience): ?Agent
     {
-        $audience = is_string($audience) ? [$audience] : $audience;
-        return is_array($audience) && count($audience) === 1
-            && in_array($audience[0] ?? null, $this->clients, true);
+        $audience = is_array($audience) && count($audience) === 1 ? $audience[0] ?? null : $audience;
+        return is_string($audience) && in_array($audience, $this->clients, true) ? Agent::tryFrom($audience) : null;
     }
 
     private function origin(string $url): string

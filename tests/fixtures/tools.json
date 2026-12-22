@@ -16,7 +16,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "newerVersionWaits": {
                                 "type": "boolean"
@@ -58,7 +58,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -97,7 +97,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "newerVersionWaits": {
                                 "type": "boolean"
@@ -172,7 +172,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "approvedAt": {
                     "type": [
@@ -279,7 +279,7 @@
                 },
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "name": {
                     "type": "string",
@@ -322,7 +322,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "role": {
                     "type": "string"
@@ -1229,7 +1229,7 @@
         true
     ],
     "search_memories": [
-        "Find Brain memories by words and by meaning: a question finds what answers it, in another language too. Looks in both minds unless mind says otherwise, in titles, aliases, notes and evidence, best first. Prefer it to search when a memory is what you look for; search covers every hub service, by words only. meaningSkipped true: only words were used, so try again a little later when nothing fits. read_memory gives a hit in full.",
+        "Find Brain memories by words and by meaning: a question finds what answers it, in another language too. Looks in the owner's mind and in your own unless mind says otherwise, in titles, aliases, notes and evidence, best first. Prefer it to search when a memory is what you look for; search covers every hub service, by words only. meaningSkipped true: only words were used, so try again a little later when nothing fits. read_memory gives a hit in full.",
         {
             "type": "object",
             "properties": {
@@ -1242,11 +1242,11 @@
                     "type": "string",
                     "enum": [
                         "OWNER",
-                        "CLAUDE",
-                        "BOTH"
+                        "OWN",
+                        "ALL"
                     ],
-                    "default": "BOTH",
-                    "description": "OWNER: the owner's life. CLAUDE: Claude's own know-how."
+                    "default": "ALL",
+                    "description": "OWNER: the owner's life. OWN: your own know-how about working with the owner."
                 },
                 "kind": {
                     "type": "string",
@@ -1307,7 +1307,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1358,7 +1358,7 @@
         true
     ],
     "list_memories": [
-        "List the owner's Brain memories of one kind without searching (every topic, every contract): the latest to happen first, those without a time last, paged with the returned cursor. Claude's own memories are not listed: find them with search_memories.",
+        "List the owner's Brain memories of one kind without searching (every topic, every contract): the latest to happen first, those without a time last, paged with the returned cursor. Those in your own mind are not listed: find them with search_memories.",
         {
             "type": "object",
             "properties": {
@@ -1418,7 +1418,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1490,7 +1490,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
             },
             "required": [
@@ -1503,7 +1503,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "kind": {
                     "type": "string"
@@ -1563,7 +1563,7 @@
                             "properties": {
                                 "memoryId": {
                                     "type": "string",
-                                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                                 },
                                 "kind": {
                                     "type": "string"
@@ -1662,7 +1662,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1740,7 +1740,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1801,7 +1801,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "text": {
                     "type": "string",
@@ -1820,7 +1820,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "actionId": {
                     "type": "string"
@@ -1837,7 +1837,7 @@
         false
     ],
     "create_memory": [
-        "Make a new Brain memory (an owner memory by default; mind CLAUDE for Claude's own know-how about working with the owner). Supply its kind, title and origin (where it came from: experienced it, the owner said so, read it in a mail), its text as notes, and optionally when and where it happened, its kind's properties, other names (aliases), links to existing memories and references. The memory is made first, then each note, alias, link and reference is added one by one and reported: the first refusal stops the rest, and the reply says what was done (with each action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the memory does not exist already. A web page to find again is a BOOKMARK: its title, and its address as the only reference, without what only tracks who shared it (utm_source, fbclid); a page that a memory has already is refused, naming that memory. This is not idempotent: a retry makes a second memory, so after an uncertain result look for it (list_memory_changes) before trying again.",
+        "Make a new Brain memory (in the owner's mind by default; mind OWN for your own know-how about working with the owner). Supply its kind, title and origin (where it came from: experienced it, the owner said so, read it in a mail), its text as notes, and optionally when and where it happened, its kind's properties, other names (aliases), links to existing memories and references. The memory is made first, then each note, alias, link and reference is added one by one and reported: the first refusal stops the rest, and the reply says what was done (with each action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the memory does not exist already. A web page to find again is a BOOKMARK: its title, and its address as the only reference, without what only tracks who shared it (utm_source, fbclid); a page that a memory has already is refused, naming that memory. This is not idempotent: a retry makes a second memory, so after an uncertain result look for it (list_memory_changes) before trying again.",
         {
             "type": "object",
             "properties": {
@@ -1876,10 +1876,10 @@
                     "type": "string",
                     "enum": [
                         "OWNER",
-                        "CLAUDE"
+                        "OWN"
                     ],
                     "default": "OWNER",
-                    "description": "OWNER: the owner's life (default). CLAUDE: Claude's own know-how."
+                    "description": "OWNER: the owner's life. OWN: your own know-how about working with the owner."
                 },
                 "happenedFrom": {
                     "type": "string",
@@ -1893,7 +1893,7 @@
                 },
                 "happenedIn": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "The place memory it happened in."
                 },
                 "properties": {
@@ -1928,7 +1928,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -1974,7 +1974,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2033,7 +2033,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "title": {
                     "type": "string",
@@ -2075,7 +2075,7 @@
                         "string",
                         "null"
                     ],
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "The place memory it happened in; null empties it."
                 },
                 "changeNotes": {
@@ -2085,7 +2085,7 @@
                         "properties": {
                             "noteId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "text": {
                                 "type": "string",
@@ -2106,7 +2106,7 @@
                     "type": "array",
                     "items": {
                         "type": "string",
-                        "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                     },
                     "maxItems": 10,
                     "description": "Notes to remove, by note ID."
@@ -2138,7 +2138,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -2168,7 +2168,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -2222,7 +2222,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2285,7 +2285,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
             },
             "required": [
@@ -2298,7 +2298,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2360,7 +2360,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "vote": {
                                 "type": "string",
@@ -2404,7 +2404,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "score": {
                                 "type": "number"
@@ -2427,7 +2427,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "why": {
                                 "type": "string"

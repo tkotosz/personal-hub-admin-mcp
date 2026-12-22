@@ -1,6 +1,6 @@
 Feature: Create memory
   Rules:
-    - A new memory is made with its kind, title and origin, as the owner's or as Claude's own know-how.
+    - A new memory is made with its kind, title and origin, as the owner's or as the agent's own know-how.
     - It may say when it is worth knowing, shortly: that is shown with it when a conversation starts.
     - Its notes, its other names, its links to existing memories and its references are added after it is made, one by one.
     - A bookmark is a web page: it needs that page's address, and a page that a memory has already is not kept twice.
@@ -25,10 +25,17 @@ Feature: Create memory
     When I create a topic "The model boat" worth knowing when "the model boat is worked on"
     Then Brain was asked to create it with when it is worth knowing
 
-  Scenario: Make a memory of Claude's own
-    Given Brain makes the memory "Prefers short answers" and accepts its alias and link
-    When I create a Claude topic "Prefers short answers" from "the owner said so"
-    Then Brain was asked to create it as Claude's own memory
+  Scenario Outline: Make a memory of the agent's own
+    Given <agent> is signed in
+    And Brain makes the memory "Prefers short answers" and accepts its alias and link
+    When I create a topic of my own "Prefers short answers" from "the owner said so"
+    Then Brain was asked to create it in "<mind>"
+
+    Examples:
+      | agent   | mind    |
+      | Claude  | CLAUDE  |
+      | ChatGPT | CHATGPT |
+      | Gemini  | GEMINI  |
 
   Scenario: A refused alias stops the links after it
     Given Brain makes the memory "Water meter" but refuses its alias
@@ -47,6 +54,7 @@ Feature: Create memory
       | no origin                  |
       | a kind nobody knows        |
       | a mind nobody knows        |
+      | the mind of another agent  |
       | a moment that is no date   |
       | properties that are a list |
       | an alias that is empty     |

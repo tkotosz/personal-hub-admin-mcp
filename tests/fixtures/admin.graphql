@@ -54,7 +54,7 @@ type Mutation {
   snoozeAutomationReminder(id: ID!, occurrence: String!, until: String!): AutomationReminderPayload!
 }
 # Synthetic composed schema fragment for the Brain capabilities. Append to admin.graphql.
-enum BrainMind { OWNER CLAUDE }
+enum BrainMind { OWNER CLAUDE CHATGPT GEMINI }
 enum BrainKind { NOTE PLACE CONTEXT TOPIC ACTIVITY MAIL PERSON CONTRACT ORGANIZATION COUPON BOOKMARK }
 
 type BrainMemorySummary { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, deleted: Boolean! }
@@ -100,7 +100,7 @@ extend type Query { brainMemory(id: ID!): BrainMemory, brainMemoryAt(address: St
 extend type Mutation { addBrainNote(input: AddBrainNoteInput!): BrainMemoryPayload! }
 
 # The brain's memory changes, as personal-hub-brain's schema/admin.graphql has them.
-enum BrainMaker { OWNER CLAUDE AUTOMATIONS SYSTEM }
+enum BrainMaker { OWNER CLAUDE CHATGPT GEMINI AUTOMATIONS SYSTEM }
 enum BrainLinkType { RELATED PART_OF REPLACED_BY CAME_FROM ABOUT MERGED_INTO WITH }
 enum BrainLinkStatus { CONFIRMED PROPOSED }
 type BrainAlias { id: ID!, name: String!, madeBy: BrainMaker! }
@@ -613,7 +613,7 @@ extend type Mutation {
 # Coupons: memories of a kind listed without words, a search for the store, a reminder withdrawn by its key.
 type BrainListedMemory { id: ID!, kind: BrainKind!, title: String!, happenedFrom: DateTime, happenedTo: DateTime, properties: JSON! }
 type BrainMemoryConnection { nodes: [BrainListedMemory!]!, pageInfo: PageInfo!, totalCount: Int! }
-enum BrainSearchMind { OWNER CLAUDE BOTH }
+enum BrainSearchMind { OWNER CLAUDE CHATGPT GEMINI ALL BOTH }
 type BrainSearchHit { memory: BrainMemorySummary!, matchedIn: [String!]! }
 type BrainSearchResult { hits: [BrainSearchHit!]!, total: Int!, meaningSkipped: Boolean! }
 extend type Query {

@@ -112,6 +112,38 @@ final class McpHostTest extends TestCase
         ]]]]], $gateway->calls, $answer);
     }
 
+    /** Whose mind "your own" is follows from the client the token was issued to, whoever the test wiring signs in. */
+    public function testTheLoginSaysWhichAgentIsCalling(): void
+    {
+        $document = Operations::document('SearchMemories');
+        $manifest = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-manifest');
+        file_put_contents($manifest, json_encode([
+            'version' => 1, 'operations' => ['sha256:' . hash('sha256', $document) => $document],
+        ]));
+        $gateway = new InMemoryGateway();
+        $gateway->answers['SearchMemories'] = new Reply(['brainSearch' => [
+            'hits' => [], 'total' => 0, 'meaningSkipped' => false,
+        ]]);
+        $services = [
+            Operations::class => new Operations($manifest),
+            Gateway::class => $gateway,
+            Metrics::class => new Metrics(tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-metrics')),
+        ];
+        $search = ['method' => 'tools/call', 'params' => [
+            'name' => 'search_memories', 'arguments' => ['words' => 'tea', 'mind' => 'OWN'],
+        ]];
+
+        $this->expectErrorLog();
+        foreach (['claude', 'chatgpt', 'gemini'] as $client) {
+            self::connect(['Host' => 'admin.example.test'], $services, $search, $client);
+        }
+
+        self::assertSame(
+            ['CLAUDE', 'CHATGPT', 'GEMINI'],
+            array_map(static fn(array $call): mixed => $call[1]['mind'] ?? null, $gateway->calls),
+        );
+    }
+
     /**
      * A signed-in client connecting, or sending another message.
      *
@@ -126,6 +158,7 @@ final class McpHostTest extends TestCase
             'protocolVersion' => '2025-06-18', 'capabilities' => [],
             'clientInfo' => ['name' => 'test', 'version' => '1'],
         ]],
+        string $client = 'claude',
     ): ResponseInterface {
         $key = openssl_pkey_new(['private_key_type' => OPENSSL_KEYTYPE_RSA, 'private_key_bits' => 2048]);
         $rsa = openssl_pkey_get_details($key)['rsa'];
@@ -139,7 +172,7 @@ final class McpHostTest extends TestCase
         ]]];
         $issuer = 'https://issuer.example.test';
         $token = JWT::encode([
-            'iss' => $issuer, 'aud' => 'claude', 'sub' => 'agent-1', 'email' => 'owner@example.test',
+            'iss' => $issuer, 'aud' => $client, 'sub' => 'agent-1', 'email' => 'owner@example.test',
             'email_verified' => true, 'iat' => time(), 'exp' => time() + 300,
         ], $key, 'RS256', 'test-key');
         $login = new Login(static fn(): Guard => new Guard(
@@ -148,7 +181,7 @@ final class McpHostTest extends TestCase
             'owner@example.test',
             new MockHttpClient(new MockResponse(json_encode($keys))),
             tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-keys'),
-            ['claude'],
+            ['claude', 'chatgpt', 'gemini'],
             ['https://client.example.test'],
             'http://identity.example.test/keys',
         ));
