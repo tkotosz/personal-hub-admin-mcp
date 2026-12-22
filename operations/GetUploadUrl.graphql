@@ -1,0 +1,6 @@
+mutation GetUploadUrl($name: String!, $mediaType: String) {
+  createUploadUrl(name: $name, mediaType: $mediaType) {
+    upload { url path expiresAt }
+    userErrors { path code message }
+  }
+}

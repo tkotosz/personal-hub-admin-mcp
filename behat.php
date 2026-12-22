@@ -10,6 +10,7 @@ use App\Tests\Application\AddItemNoteContext;
 use App\Tests\Application\AddPurchaseContext;
 use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AssignBillContext;
+use App\Tests\Application\AttachFileContext;
 use App\Tests\Application\BillsContext;
 use App\Tests\Application\CallerContext;
 use App\Tests\Application\CancelReminderContext;
@@ -35,6 +36,7 @@ use App\Tests\Application\GetItemContext;
 use App\Tests\Application\GetPhotoContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
+use App\Tests\Application\GetUploadUrlContext;
 use App\Tests\Application\InventoryContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
@@ -46,6 +48,7 @@ use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkItemGoneContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
+use App\Tests\Application\MoveFileContext;
 use App\Tests\Application\PhotosContext;
 use App\Tests\Application\ReadMemoryContext;
 use App\Tests\Application\ReadSkillContext;
@@ -96,6 +99,9 @@ return new Config()->withProfile(
             SnoozeReminderContext::class,
             UpdateReminderContext::class,
             CancelReminderContext::class,
+            GetUploadUrlContext::class,
+            MoveFileContext::class,
+            AttachFileContext::class,
             DeleteMemoryContext::class,
             VoteOnMemoriesContext::class,
             ListMemoriesContext::class,

@@ -714,3 +714,27 @@ extend type Query {
   photos(first: Int = 20, after: String, filter: PhotoFilterInput): PhotoConnection!
   photo(id: ID!): Photo
 }
+
+# Files: a one-use upload address, a move, one file read; and a file recorded on an item, a purchase or a memory.
+type File { id: ID!, path: String!, name: String!, size: Float!, mediaType: String!, deletedAt: DateTime }
+type FilePayload { file: File, userErrors: [UserError!]! }
+type UploadUrl { url: String!, path: String!, expiresAt: DateTime! }
+type UploadUrlPayload { upload: UploadUrl, userErrors: [UserError!]! }
+type PurchaseFilePayload { file: InventoryFile, purchase: Purchase, userErrors: [UserError!]! }
+input AddItemFileInput {
+  itemId: ID!, fileId: ID!, path: String!, name: String!, mediaType: String, size: Int, role: ItemFileRole = OTHER
+}
+input AddPurchaseFileInput {
+  purchaseId: ID!, fileId: ID!, path: String!, name: String!, mediaType: String, size: Int, role: ItemFileRole = RECEIPT
+}
+input AttachBrainFileInput {
+  memoryId: ID!, fileId: ID!, path: String!, name: String!, mediaType: String, size: Int, context: String, reason: String
+}
+extend type Query { file(id: ID!): File }
+extend type Mutation {
+  createUploadUrl(name: String!, mediaType: String): UploadUrlPayload!
+  moveFile(id: ID!, to: String!, overwrite: Boolean = false): FilePayload!
+  addItemFile(input: AddItemFileInput!): ItemEntryPayload!
+  addPurchaseFile(input: AddPurchaseFileInput!): PurchaseFilePayload!
+  attachBrainFile(input: AttachBrainFileInput!): BrainMemoryPayload!
+}

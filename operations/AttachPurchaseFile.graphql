@@ -1,0 +1,6 @@
+mutation AttachPurchaseFile($input: AddPurchaseFileInput!) {
+  addPurchaseFile(input: $input) {
+    purchase { id shop }
+    userErrors { path code message }
+  }
+}

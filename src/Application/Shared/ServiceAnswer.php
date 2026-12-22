@@ -1,0 +1,112 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Application\Shared;
+
+use App\Application\Shared\Inventory\InventoryAnswer;
+use App\Domain\Problem;
+use App\Domain\Reply;
+
+/**
+ * What a service answered, read the same way for each: its record, or the problem to give. A refusal keeps the
+ * service's own reason and says what to do next.
+ */
+final readonly class ServiceAnswer
+{
+    private const int MESSAGE_LENGTH = 300;
+
+    /**
+     * @param string $check what to do when it is not known whether a change was saved
+     * @param array<string, array{string, string}> $refusals by the service's code: the kind of problem, the next step
+     */
+    public function __construct(private string $service, private string $check, private array $refusals)
+    {
+    }
+
+    /**
+     * The payload of a change that was made: with the record it names.
+     *
+     * @return array<mixed>|Problem
+     */
+    public function changed(Reply|Problem $result, string $field, string $record): array|Problem
+    {
+        if ($result instanceof Problem) {
+            return $result->kind === 'uncertain' ? $this->uncertain() : $result;
+        }
+        $payload = $result->data[$field] ?? null;
+        if (!is_array($payload) || !is_array($payload['userErrors'] ?? null)) {
+            return $this->uncertain();
+        }
+        if ($payload['userErrors'] !== []) {
+            return $this->refusal($payload['userErrors'][0] ?? null);
+        }
+
+        return is_array($payload[$record] ?? null) ? $payload[$record] : $this->uncertain();
+    }
+
+    /**
+     * One record read by its ID: null is one that does not exist.
+     *
+     * @return array<mixed>|Problem
+     */
+    public function one(Reply|Problem $result, string $field): array|Problem
+    {
+        if ($result instanceof Problem) {
+            return $result;
+        }
+        $record = $result->data[$field] ?? null;
+
+        return match (true) {
+            is_array($record) => $record,
+            $record === null && array_key_exists($field, $result->data) => new Problem(
+                'not_found',
+                "No such $field. " . $this->nextStep('NOT_FOUND'),
+            ),
+            default => $this->unavailable(),
+        };
+    }
+
+    /**
+     * A page of a list.
+     *
+     * @return array{nodes: list<array<mixed>>, totalCount: int, nextCursor: string|null}|Problem
+     */
+    public function page(Reply|Problem $result, string $field): array|Problem
+    {
+        $page = InventoryAnswer::page($result, $field);
+
+        return $result instanceof Reply && $page instanceof Problem ? $this->unavailable() : $page;
+    }
+
+    public function uncertain(): Problem
+    {
+        return new Problem('uncertain', "The change may already be saved. {$this->check}");
+    }
+
+    public function unavailable(): Problem
+    {
+        return new Problem('unavailable', "The {$this->service} service gave no usable answer. Try again shortly.");
+    }
+
+    private function refusal(mixed $error): Problem
+    {
+        if (!is_array($error) || !is_string($error['code'] ?? null)) {
+            return $this->uncertain();
+        }
+        $code = $error['code'];
+        $message = is_string($error['message'] ?? null)
+            ? rtrim(mb_substr($error['message'], 0, self::MESSAGE_LENGTH, 'UTF-8'), '.')
+            : 'No reason given';
+
+        return new Problem(
+            $this->refusals[$code][0] ?? 'invalid_input',
+            "Nothing was changed ($code): $message. " . $this->nextStep($code),
+        );
+    }
+
+    private function nextStep(string $code): string
+    {
+        return $this->refusals[$code][1] ?? 'Correct the request and try again.';
+    }
+}
