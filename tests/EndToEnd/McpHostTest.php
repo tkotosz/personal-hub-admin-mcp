@@ -91,6 +91,8 @@ final class McpHostTest extends TestCase
             'counted' => [['memoryId' => $memory, 'score' => 1, 'inCore' => true]], 'userErrors' => [],
         ]]);
 
+        // every call is logged
+        $this->expectErrorLog();
         $answer = (string) self::connect(
             ['Host' => 'admin.example.test'],
             [
