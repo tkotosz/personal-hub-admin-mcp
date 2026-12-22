@@ -48,6 +48,6 @@ final readonly class Changes
     /** An alias given by its text, not its ID (`owner/<uuid>`). */
     public static function isText(string $alias): bool
     {
-        return preg_match('~^(owner|claude)/[0-9a-f-]{36}$~D', strtolower($alias)) !== 1;
+        return preg_match('~^(owner|claude|chatgpt|gemini)/[0-9a-f-]{36}$~D', strtolower($alias)) !== 1;
     }
 }

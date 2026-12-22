@@ -58,10 +58,10 @@ final readonly class SearchMemoriesContext implements Context
         $this->run(['words' => $words]);
     }
 
-    #[When('I search Claude\'s deleted notes of December for :words')]
+    #[When('I search my own deleted notes of December for :words')]
     public function searchNarrowed(string $words): void
     {
-        $this->run(['words' => $words, 'mind' => 'CLAUDE', 'kind' => 'NOTE', 'happenedFrom' => '2026-12-01',
+        $this->run(['words' => $words, 'mind' => 'OWN', 'kind' => 'NOTE', 'happenedFrom' => '2026-12-01',
             'happenedTo' => '2026-12-31', 'deleted' => true, 'first' => 5]);
     }
 
@@ -71,6 +71,7 @@ final readonly class SearchMemoriesContext implements Context
         $this->run(match ($problem) {
             'no words' => ['words' => ' '],
             'an unknown mind' => ['words' => 'ride', 'mind' => 'OTHER'],
+            'another agent\'s mind' => ['words' => 'ride', 'mind' => 'CHATGPT'],
             'an unknown kind' => ['words' => 'ride', 'kind' => 'GADGET'],
             'a time that is none' => ['words' => 'ride', 'happenedFrom' => 'yesterday'],
             'too many at once' => ['words' => 'ride', 'first' => 51],
@@ -93,17 +94,17 @@ final readonly class SearchMemoriesContext implements Context
         $this->sees(['memories' => [], 'total' => 0, 'meaningSkipped' => true]);
     }
 
-    #[Then('Brain was asked to look in both minds for the first 20')]
-    public function askedBoth(): void
+    #[Then('Brain was asked to look in every mind for the first 20')]
+    public function askedAll(): void
     {
-        Assert::eq($this->gateway->variables, ['words' => 'what do I ride', 'mind' => 'BOTH', 'deleted' => false,
+        Assert::eq($this->gateway->variables, ['words' => 'what do I ride', 'mind' => 'ALL', 'deleted' => false,
             'first' => 20]);
     }
 
-    #[Then('Brain was asked for exactly that')]
-    public function askedNarrowed(): void
+    #[Then('Brain was asked for exactly that in :mind')]
+    public function askedNarrowed(string $mind): void
     {
-        Assert::eq($this->gateway->variables, ['words' => 'ride', 'mind' => 'CLAUDE', 'deleted' => true,
+        Assert::eq($this->gateway->variables, ['words' => 'ride', 'mind' => $mind, 'deleted' => true,
             'kind' => 'NOTE', 'happenedFrom' => '2026-12-01', 'happenedTo' => '2026-12-31', 'first' => 5]);
     }
 

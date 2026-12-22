@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp;
 
+use App\Domain\Caller;
 use App\Infrastructure\Auth\AuthenticationFailed;
 use App\Infrastructure\Correlation;
 use App\Infrastructure\Events\ToolCalls;
@@ -28,6 +29,7 @@ final readonly class ServeMcp
 {
     public function __construct(
         private Login $login,
+        private Caller $caller,
         private Catalog $catalog,
         private Pipelines $pipelines,
         private Correlation $correlation,
@@ -44,7 +46,8 @@ final readonly class ServeMcp
             $guard = $this->login->guard();
             $origin = $request->hasHeader('Origin') ? $request->getHeaderLine('Origin') : null;
             try {
-                $guard->authenticate($request->getHeaderLine('Authorization'), $origin);
+                $principal = $guard->authenticate($request->getHeaderLine('Authorization'), $origin);
+                $this->caller->signIn($principal->agent);
             } catch (AuthenticationFailed $e) {
                 if ($e->getMessage() === 'Untrusted origin.') {
                     return new Response(403);
@@ -55,7 +58,7 @@ final readonly class ServeMcp
                 return new Response(413);
             }
             $tools = $this->catalog->enabled();
-            $builder = Server::builder()->setServerInfo('hub-admin', '0.11.0')
+            $builder = Server::builder()->setServerInfo('hub-admin', '0.12.0')
                 ->setInstructions(Instructions::about(array_keys($tools)));
             foreach ($tools as $tool) {
                 $builder->add(new Tool(
@@ -95,8 +98,8 @@ final readonly class ServeMcp
     private function observe(string $tool, string $outcome, float $ms): void
     {
         $this->metrics->observe($tool, $outcome, $ms);
-        error_log(json_encode(['correlation' => $this->correlation->id, 'tool' => $tool,
-            'outcome' => $outcome, 'duration_ms' => $ms]));
+        error_log(json_encode(['correlation' => $this->correlation->id,
+            'agent' => $this->caller->agent()->value, 'tool' => $tool, 'outcome' => $outcome, 'duration_ms' => $ms]));
         $this->toolCalls->announce($tool, $outcome);
     }
 }

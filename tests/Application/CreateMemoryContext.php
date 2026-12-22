@@ -124,10 +124,10 @@ final readonly class CreateMemoryContext implements Context
         ]);
     }
 
-    #[When('I create a Claude topic :title from :origin')]
-    public function createClaudeTopic(string $title, string $origin): void
+    #[When('I create a topic of my own :title from :origin')]
+    public function createOwnTopic(string $title, string $origin): void
     {
-        $this->create(['kind' => 'TOPIC', 'mind' => 'CLAUDE', 'title' => $title, 'origin' => $origin]);
+        $this->create(['kind' => 'TOPIC', 'mind' => 'OWN', 'title' => $title, 'origin' => $origin]);
     }
 
     #[When('I create a topic :title worth knowing when :appliesWhen')]
@@ -147,6 +147,7 @@ final readonly class CreateMemoryContext implements Context
             'no origin' => array_diff_key($valid, ['origin' => 1]),
             'a kind nobody knows' => ['kind' => 'GADGET'] + $valid,
             'a mind nobody knows' => $valid + ['mind' => 'OTHER'],
+            'the mind of another agent' => $valid + ['mind' => 'GEMINI'],
             'a moment that is no date' => $valid + ['happenedFrom' => 'yesterday'],
             'properties that are a list' => $valid + ['properties' => ['a', 'b']],
             'an alias that is empty' => $valid + ['aliases' => ['  ']],
@@ -215,11 +216,11 @@ final readonly class CreateMemoryContext implements Context
         ]]);
     }
 
-    #[Then('Brain was asked to create it as Claude\'s own memory')]
-    public function claudeOwn(): void
+    #[Then('Brain was asked to create it in :mind')]
+    public function madeIn(string $mind): void
     {
         Assert::same($this->gateway->calls[0][1], ['input' => [
-            'mind' => 'CLAUDE', 'kind' => 'TOPIC', 'title' => 'Prefers short answers', 'origin' => 'the owner said so',
+            'mind' => $mind, 'kind' => 'TOPIC', 'title' => 'Prefers short answers', 'origin' => 'the owner said so',
             'context' => 'Admin MCP',
         ]]);
     }

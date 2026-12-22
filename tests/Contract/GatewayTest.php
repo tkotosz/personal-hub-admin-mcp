@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Contract;
 
+use App\Domain\Agent;
+use App\Domain\Caller;
 use App\Domain\Gateway;
 use App\Domain\Problem;
 use App\Domain\Reply;
@@ -28,6 +30,7 @@ final class GatewayTest extends TestCase
         string $secret = '',
         string $url = self::URL,
         ?Correlation $correlation = null,
+        Agent $agent = Agent::Claude,
     ): RegisteredGateway {
         return new RegisteredGateway(
             $http,
@@ -35,6 +38,7 @@ final class GatewayTest extends TestCase
             $secret === '' ? str_repeat('a', 64) : $secret,
             $correlation ?? new Correlation(),
             new Operations(dirname(__DIR__) . '/fixtures/manifest.json'),
+            new Caller($agent),
         );
     }
 
@@ -126,6 +130,17 @@ final class GatewayTest extends TestCase
         self::assertSame([0, 3.0, 4.0], [$options['max_redirects'], $options['timeout'], $options['max_duration']]);
         $id = 'sha256:' . hash('sha256', Operations::document('Search'));
         self::assertSame('{"id":"' . $id . '","variables":{}}', $options['body']);
+    }
+
+    public function testSaysWhichAgentIsCalling(): void
+    {
+        foreach ([Agent::Claude, Agent::ChatGpt, Agent::Gemini] as $agent) {
+            $sent = new MockResponse('{"data":{"search":[]}}');
+            self::real(self::answering([$sent]), agent: $agent)->execute('Search', []);
+            $headers = $sent->getRequestOptions()['normalized_headers'];
+            self::assertIsArray($headers);
+            self::assertSame(["X-Hub-Client: $agent->value"], $headers['x-hub-client']);
+        }
     }
 
     public function testAWriteIsGivenAMinute(): void

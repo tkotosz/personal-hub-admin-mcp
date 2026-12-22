@@ -7,23 +7,30 @@ namespace App\Application\CreateMemory\Component;
 use App\Application\CreateMemory\Data\NewMemory;
 use App\Application\Shared\Additions;
 use App\Application\Shared\MemoryFields;
+use App\Application\Shared\Minds;
 use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\WebPage;
 
 final readonly class PrepareMemory
 {
+    public const array MINDS = [Minds::OWNER, Minds::OWN];
+
+    public function __construct(private Minds $minds)
+    {
+    }
+
     public function __invoke(Input $input): NewMemory|Problem
     {
         $data = $input->data;
         $kind = $data['kind'] ?? null;
-        $mind = $data['mind'] ?? 'OWNER';
+        $mind = $data['mind'] ?? Minds::OWNER;
         if (!is_string($kind) || !in_array($kind, MemoryFields::KINDS_TO_MAKE, true)) {
             return new Problem('invalid_input', 'kind must be one of '
                 . implode(', ', MemoryFields::KINDS_TO_MAKE) . '.');
         }
-        if (!in_array($mind, ['OWNER', 'CLAUDE'], true)) {
-            return new Problem('invalid_input', 'mind must be OWNER or CLAUDE.');
+        if (!is_string($mind) || !in_array($mind, self::MINDS, true)) {
+            return new Problem('invalid_input', 'mind must be ' . implode(' or ', self::MINDS) . '.');
         }
         $fields = [
             'title' => MemoryFields::text($data['title'] ?? null, 'title', MemoryFields::MAX_TITLE),
@@ -72,7 +79,7 @@ final readonly class PrepareMemory
         }
 
         return new NewMemory(
-            ['mind' => $mind, 'kind' => $kind] + $fields,
+            ['mind' => $this->minds->inBrain($mind), 'kind' => $kind] + $fields,
             new Additions($notes, $aliases, $links, $references),
         );
     }

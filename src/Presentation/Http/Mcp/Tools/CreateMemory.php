@@ -4,8 +4,10 @@ declare(strict_types=1);
 
 namespace App\Presentation\Http\Mcp\Tools;
 
+use App\Application\CreateMemory\Component\PrepareMemory;
 use App\Application\CreateMemory\CreateMemory as CreateMemoryUseCase;
 use App\Application\Shared\MemoryFields;
+use App\Application\Shared\Minds;
 use App\Presentation\Http\Mcp\MoreOperations;
 use App\Presentation\Http\Mcp\Tool;
 
@@ -18,7 +20,7 @@ final class CreateMemory implements Tool, MoreOperations
 
     public function description(): string
     {
-        return 'Make a new Brain memory (an owner memory by default; mind CLAUDE for Claude\'s own know-how about '
+        return 'Make a new Brain memory (in the owner\'s mind by default; mind OWN for your own know-how about '
             . 'working with the owner). Supply its kind, title and origin (where it came from: experienced it, '
             . 'the owner said so, read it in a mail), its text as notes, and optionally when and where it '
             . 'happened, its kind\'s properties, other names (aliases), links to existing memories and '
@@ -49,9 +51,9 @@ final class CreateMemory implements Tool, MoreOperations
                 ],
                 'mind' => [
                     'type' => 'string',
-                    'enum' => ['OWNER', 'CLAUDE'],
-                    'default' => 'OWNER',
-                    'description' => 'OWNER: the owner\'s life (default). CLAUDE: Claude\'s own know-how.',
+                    'enum' => PrepareMemory::MINDS,
+                    'default' => Minds::OWNER,
+                    'description' => Minds::DESCRIPTION,
                 ],
                 'happenedFrom' => BrainSchema::moment('When it happened, or began: a day or a day and time with its '
                     . 'offset.'),

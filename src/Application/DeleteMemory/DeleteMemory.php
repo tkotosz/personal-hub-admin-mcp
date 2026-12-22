@@ -13,7 +13,7 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** A memory is deleted, unless it guides Claude: only the owner takes guidance away. */
+/** A memory is deleted, unless it guides the agents: only the owner takes guidance away. */
 final readonly class DeleteMemory
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

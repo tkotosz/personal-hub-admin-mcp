@@ -6,13 +6,18 @@ namespace App\Application\SearchMemories\Component;
 
 use App\Application\Shared\MemoryFields;
 use App\Application\Shared\MemoryFilters;
+use App\Application\Shared\Minds;
 use App\Domain\Input;
 use App\Domain\Problem;
 
 final readonly class CheckSearch
 {
-    public const array MINDS = ['OWNER', 'CLAUDE', 'BOTH'];
+    public const array MINDS = [Minds::OWNER, Minds::OWN, Minds::ALL];
     public const int MAX_WORDS = 500;
+
+    public function __construct(private Minds $minds)
+    {
+    }
 
     public function __invoke(Input $input): Input|Problem
     {
@@ -21,8 +26,8 @@ final readonly class CheckSearch
         if ($words instanceof Problem) {
             return $words;
         }
-        $mind = $data['mind'] ?? 'BOTH';
-        if (!in_array($mind, self::MINDS, true)) {
+        $mind = $data['mind'] ?? Minds::ALL;
+        if (!is_string($mind) || !in_array($mind, self::MINDS, true)) {
             return new Problem('invalid_input', 'mind must be one of ' . implode(', ', self::MINDS) . '.');
         }
         $deleted = $data['deleted'] ?? false;
@@ -37,6 +42,10 @@ final readonly class CheckSearch
 
         return $page instanceof Problem
             ? $page
-            : new Input(['words' => $words, 'mind' => $mind, 'deleted' => $deleted] + $filters + $page);
+            : new Input([
+                'words' => $words,
+                'mind' => $this->minds->inBrain($mind),
+                'deleted' => $deleted,
+            ] + $filters + $page);
     }
 }

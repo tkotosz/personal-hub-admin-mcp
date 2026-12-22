@@ -17,8 +17,8 @@ final class ListMemories implements Tool
     public function description(): string
     {
         return 'List the owner\'s Brain memories of one kind without searching (every topic, every contract): the '
-            . 'latest to happen first, those without a time last, paged with the returned cursor. Claude\'s own '
-            . 'memories are not listed: find them with search_memories.';
+            . 'latest to happen first, those without a time last, paged with the returned cursor. Those in '
+            . 'your own mind are not listed: find them with search_memories.';
     }
 
     /** @return array<string, mixed> */

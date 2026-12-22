@@ -2,6 +2,8 @@
 
 declare(strict_types=1);
 
+use App\Domain\Agent;
+use App\Domain\Caller;
 use App\Domain\Gateway;
 use App\Infrastructure\Auth\Guard;
 use App\Infrastructure\InMemoryGateway;
@@ -42,6 +44,8 @@ return [
     ),
     Operations::class => new Operations(__DIR__ . "/fixtures/manifest.json"),
     Gateway::class => InMemoryGateway::class,
+    // Claude is signed in, until a test signs in another agent
+    Caller::class => static fn(): Caller => new Caller(Agent::Claude),
     // the day a scenario says it is; the real time until it does
     ClockInterface::class => TestClock::class,
 

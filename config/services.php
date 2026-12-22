@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use App\Domain\Caller;
 use App\Domain\Gateway;
 use App\Infrastructure\Auth\Guard;
 use App\Infrastructure\Correlation;
@@ -47,6 +48,7 @@ return [
             (string)$env->variable('GATEWAY_SECRET'),
             $c->get(Correlation::class),
             $c->get(Operations::class),
+            $c->get(Caller::class),
         );
     },
     // Every tool call told to the hub (`admin-mcp.tool.called`) when it has a message broker. The
@@ -66,7 +68,7 @@ return [
                 return new AmqpPublisher(new AMQPChannel($connection));
             }),
             'admin-mcp',
-            [new FromTheRequest($correlation)],
+            [new FromTheRequest($correlation, $c->get(Caller::class))],
         ), $correlation);
     },
     // Resolve login settings only on protected routes. Health and the CLI map work before setup.

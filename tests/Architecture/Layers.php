@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Architecture;
 
+use BackedEnum;
 use Closure;
 use DateTimeImmutable;
 use DateTimeZone;
@@ -37,6 +38,7 @@ final class Layers
                 Selector::inNamespace('App\Domain'),
                 Selector::inNamespace('Tkotosz\NoThrow'),
                 Selector::classname(RuntimeException::class),
+                Selector::classname(BackedEnum::class),
                 // a value that can't be made (InvalidName) is a domain error, as the pipeline knows them
                 Selector::classname(DomainError::class),
                 // a web address read as browsers read it, PHP's own

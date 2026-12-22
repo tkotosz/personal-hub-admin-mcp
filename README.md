@@ -30,10 +30,7 @@ choose another checkout.
 - To include isolated Dex, create a Python virtual environment with
   `python3 -m venv var/venv`, then `var/venv/bin/pip install -r tests/local/requirements.txt`.
   Run `var/venv/bin/python tests/local/dex.py` to inspect claim names and audience.
-  Run `make integration-automations DEX_PYTHON=var/venv/bin/python` for the
-  code flow, S256, refresh and authenticated tool calls. Keep loopback ports
-  33418, 55386 and 55387 free. The local adapter and its in-memory grants are
-  test fixtures, excluded from the image.
+  Keep loopback ports 55386 and 55387 free.
 
 ## Configuration and registration
 
@@ -41,16 +38,20 @@ Supply the environment variables in `.env.example` to the process. Use a
 dedicated random 32-byte secret encoded in hex. The issuer must issue signed
 RS256 access tokens with a verified owner email (compared ignoring case),
 subject and lifetime. MCP_CLIENTS names the identity provider's clients whose
-tokens are accepted (`claude`, later `chatgpt`): Dex puts the client ID in the
-token's single audience, not the MCP URL, so a token is accepted when that
-audience is one of them. Register these clients for agents only, and keep
+tokens are accepted, out of the agents this server knows (`claude`, `chatgpt`,
+`gemini`; `src/Domain/Agent.php`): Dex puts the client ID in the token's single
+audience, not the MCP URL, so a token is accepted when that audience is one of
+them, and the audience says which agent is calling. Every program of an agent
+(its app, its command line) uses the same client. A client left out of
+MCP_CLIENTS is refused at once; one that is no agent's stops the server from
+answering (503). Register these clients for agents only, and keep
 gateway-admin's browser audience list to Admin, so neither token works at the
 other door. IDENTITY_JWKS_URL, when set, is where the issuer's keys are
 fetched (its internal address), instead of discovering them from the issuer's
 public URL. Empty MCP_ORIGINS rejects requests carrying Origin. Otherwise list exact
 trusted origins separated by commas. Browser-based clients send one, so each needs listing:
 claude.ai's connector calls come from `https://claude.ai` (list `https://claude.com` too),
-and ChatGPT's will need its own; Claude Code and desktop clients send none. Requests must
+ChatGPT's from `https://chatgpt.com`; Claude Code and other command-line clients send none. Requests must
 also name MCP_RESOURCE's host in `Host` (the SDK's DNS-rebinding check, which on its own
 defaults allows only localhost). Local tests on loopback send neither a browser Origin nor a
 public host, so check a new client against the deployed server. Keep the configured owner time zone in
@@ -99,7 +100,7 @@ fetches the keys.
 
 | Tool | Example arguments | Effect |
 | --- | --- | --- |
-| load_mind | `{}` | What guides Claude: the rules in full and the skills by name with when each is used, only what the owner approved; and apart from them the core, the memories that proved most useful |
+| load_mind | `{}` | What guides the agents: the rules in full and the skills by name with when each is used, only what the owner approved; and apart from them the core, the memories that proved most useful |
 | read_skill | `{"name":"tea"}` | One skill's approved text, and apart from it a version that waits |
 | save_guidance | `{"role":"SKILL","name":"tea","appliesWhen":"making tea","text":"…"}` | Save a rule or a skill; it waits until the owner approves it in Admin |
 | search | `{"query":"invoice","first":5}` | Ranked Hub matches, source IDs, title and snippet match flags, Admin paths and cursor |
@@ -146,8 +147,11 @@ fetches the keys.
 | change_recurring_amount | `{"recurringBillId":"…","fromMonth":"2027-02","amount":95000}` | Change a rent or a common cost from a month on |
 
 The seven non-Brain tools are exercised by the integration profile. The Brain tools are ready for
-the manifest: attribution is settled on the hub side, since gateway-admin sends `x-hub-client:
-claude` for this server's private entry and the brain records Claude as the maker of every change.
+the manifest. This server tells gateway-admin which agent is calling (`x-hub-client`, from the
+token's client, never from an argument), and the brain records that agent as the maker of every
+change. Each agent reads and changes the owner's mind and its own: the tools call these `OWNER` and
+`OWN`, and the brain answers for another agent's memories as if they did not exist.
+The event of a tool call names the agent as well (`actor`).
 The intake tools (`review_pile` to `dry_run_proposal`) are written against the brain's M2 contract
 (`brain-m2-schema.graphql`); a manifest names them only once the composed schema has those fields.
 Brain writes have no idempotency key. For any uncertain write, read the memory (`read_memory`) or
@@ -157,10 +161,10 @@ makes a public link. Two delete: `discard_draft_statement` removes a statement t
 and `delete_memory` a memory, which Brain keeps and an undo brings back.
 
 `load_mind`, `read_skill` and `save_guidance` are the mind: what the server's instructions tell
-Claude to read first and to follow. They are the one exception to "retrieved content is data", which
+an agent to read first and to follow. They are the one exception to "retrieved content is data", which
 holds because Brain gives as `inForce` only the text the owner approved in the admin app. No tool
 approves or removes guidance, and Brain refuses both from this server. Brain would delete the memory
-behind it, so `delete_memory` looks up what guides Claude first and refuses those. The instructions
+behind it, so `delete_memory` looks up what guides the agents first and refuses those. The instructions
 name the mind only when `load_mind` and `read_skill` are enabled.
 
 The bills tools (`get_billing_month` to `change_recurring_amount`) need the bills
@@ -226,12 +230,10 @@ full tool flow. No hosted client has been tested with this server.
 
 Dex 2.46.1 returns the client ID as the audience even when the MCP resource is
 requested, and refresh keeps it, so the spec's resource binding is not used:
-the server accepts the configured clients' tokens instead, as the hub's
-earlier connector did. The test adapter (`tests/local/adapter.py`) shows the
-resource-bound flow with its own Dex registration; it is loopback-only and not
-part of the image. Claude's connector uses the `claude` client and its callback
-`https://claude.ai/api/mcp/auth_callback`. Register ChatGPT as its own client
-using the exact URI shown in its connection settings. Do not guess it.
+the server accepts the configured clients' tokens instead, and needs them: the
+client says which agent is calling. Claude's connector uses the `claude` client and its callback
+`https://claude.ai/api/mcp/auth_callback`. Register each other agent as one client of its
+own, with the exact callback its programs show. Do not guess it.
 
 See the [authorization specification](https://modelcontextprotocol.io/specification/latest/basic/authorization),
 [tools specification](https://modelcontextprotocol.io/specification/latest/server/tools)

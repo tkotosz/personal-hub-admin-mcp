@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit;
 
+use App\Domain\Agent;
 use App\Infrastructure\Auth\AuthenticationFailed;
 use App\Infrastructure\Auth\Guard;
 use Firebase\JWT\JWT;
@@ -143,6 +144,7 @@ final class GuardTest extends TestCase
         $principal = $guard->authenticate('Bearer ' . $this->token(), 'https://client.example.test');
         self::assertSame('agent-123', $principal->subject);
         self::assertSame(self::OWNER, $principal->owner);
+        self::assertSame(Agent::Claude, $principal->agent);
         $arrayAudience = '  bEaReR ' . $this->token(['aud' => ['claude']]) . ' ';
         self::assertEquals($principal, $guard->authenticate($arrayAudience));
         self::assertSame(2, $http->getRequestsCount());
@@ -528,6 +530,19 @@ final class GuardTest extends TestCase
     {
         $principal = $this->guard()->authenticate('Bearer ' . $this->token(['aud' => 'chatgpt']));
         self::assertSame('agent-123', $principal->subject);
+        self::assertSame(Agent::ChatGpt, $principal->agent);
+    }
+
+    public function testATokenOfAnAgentWhoseClientIsNotAcceptedIsRefused(): void
+    {
+        $this->expectExceptionObject(new AuthenticationFailed('Token issued to another client.'));
+        $this->guard()->authenticate('Bearer ' . $this->token(['aud' => 'gemini']));
+    }
+
+    public function testAnAcceptedClientMustBeAnAgents(): void
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('No agent has the client admin.'));
+        new Guard(self::ISSUER, self::RESOURCE, self::OWNER, new MockHttpClient(), $this->cache, ['claude', 'admin']);
     }
 
     /** @return iterable<string, array{list<string>}> */

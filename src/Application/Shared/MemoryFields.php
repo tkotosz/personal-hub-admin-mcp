@@ -164,7 +164,7 @@ final readonly class MemoryFields
             if ($memory instanceof Problem || !is_string($type) || !in_array($type, self::LINK_TYPES, true)) {
                 return new Problem(
                     'invalid_input',
-                    "Each of $name needs a memoryId (owner/<uuid> or claude/<uuid>) and a type, one of "
+                    "Each of $name needs a memoryId (such as owner/<uuid>) and a type, one of "
                         . implode(', ', self::LINK_TYPES) . '.',
                 );
             }

@@ -6,6 +6,7 @@ namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\SearchMemories\Component\CheckSearch;
 use App\Application\SearchMemories\SearchMemories as SearchMemoriesUseCase;
+use App\Application\Shared\Minds;
 use App\Presentation\Http\Mcp\Tool;
 
 final class SearchMemories implements Tool
@@ -18,10 +19,10 @@ final class SearchMemories implements Tool
     public function description(): string
     {
         return 'Find Brain memories by words and by meaning: a question finds what answers it, in another '
-            . 'language too. Looks in both minds unless mind says otherwise, in titles, aliases, notes and '
-            . 'evidence, best first. Prefer it to search when a memory is what you look for; search covers '
-            . 'every hub service, by words only. meaningSkipped true: only words were used, so try again a '
-            . 'little later when nothing fits. read_memory gives a hit in full.';
+            . 'language too. Looks in the owner\'s mind and in your own unless mind says otherwise, in titles, '
+            . 'aliases, notes and evidence, best first. Prefer it to search when a memory is what you look for; '
+            . 'search covers every hub service, by words only. meaningSkipped true: only words were used, so try '
+            . 'again a little later when nothing fits. read_memory gives a hit in full.';
     }
 
     /** @return array<string, mixed> */
@@ -34,8 +35,8 @@ final class SearchMemories implements Tool
                 'mind' => [
                     'type' => 'string',
                     'enum' => CheckSearch::MINDS,
-                    'default' => 'BOTH',
-                    'description' => 'OWNER: the owner\'s life. CLAUDE: Claude\'s own know-how.',
+                    'default' => Minds::ALL,
+                    'description' => Minds::DESCRIPTION,
                 ],
                 'kind' => BrainSchema::kind(),
                 'happenedFrom' => BrainSchema::moment('Only memories that happened from then on.'),

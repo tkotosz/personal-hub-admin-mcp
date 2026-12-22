@@ -4,6 +4,8 @@ declare(strict_types=1);
 
 namespace App\Tests\Unit\Infrastructure\Events;
 
+use App\Domain\Agent;
+use App\Domain\Caller;
 use App\Infrastructure\Correlation;
 use App\Infrastructure\Events\FromTheRequest;
 use App\Infrastructure\Events\SentAtOnce;
@@ -48,7 +50,7 @@ final class ToolCallsTest extends TestCase
             $event->getData(),
         );
         self::assertSame($correlation->id, $event->getExtension('correlationid'));
-        self::assertSame('claude', $event->getExtension('actor'));
+        self::assertSame('gemini', $event->getExtension('actor'));
         self::assertSame($correlation->traceparent(), $event->getExtension('traceparent'));
     }
 
@@ -97,7 +99,9 @@ final class ToolCallsTest extends TestCase
     private static function calls(callable $connect, Correlation $correlation): ToolCalls
     {
         return new ToolCalls(
-            new EventRecorder(new SentAtOnce($connect(...)), 'admin-mcp', [new FromTheRequest($correlation)]),
+            new EventRecorder(new SentAtOnce($connect(...)), 'admin-mcp', [
+                new FromTheRequest($correlation, new Caller(Agent::Gemini)),
+            ]),
             $correlation,
         );
     }
