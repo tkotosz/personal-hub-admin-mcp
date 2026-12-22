@@ -10,5 +10,6 @@ containers, labels and volumes, is decided in personal-hub (`services/admin-mcp.
 checkout on the local hub (there: `make dev service=admin-mcp`).
 
 **A release** is a GitHub release `vX.Y.Z` on `main` (`gh release create v1.2.3 --generate-notes`): it runs the
-checks and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`, once; the tag is the only version. Its notes say
-when a release needs a new setting, container or event label, which then changes in personal-hub with the version.
+checks (not the mutation tests: main's run has them) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`,
+once; the tag is the only version. Its notes say when a release needs a new setting, container or event label,
+which then changes in personal-hub with the version.
