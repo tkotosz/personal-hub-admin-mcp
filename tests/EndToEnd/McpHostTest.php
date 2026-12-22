@@ -21,7 +21,9 @@ use Symfony\Component\HttpClient\Response\MockResponse;
 use Turnout\Kernel;
 use Turnout\Testing\Requests;
 
+use function Safe\file_get_contents;
 use function Safe\file_put_contents;
+use function Safe\ini_set;
 use function Safe\json_encode;
 use function Safe\openssl_pkey_get_details;
 use function Safe\openssl_pkey_new;
@@ -133,14 +135,27 @@ final class McpHostTest extends TestCase
             'name' => 'search_memories', 'arguments' => ['words' => 'tea', 'mind' => 'OWN'],
         ]];
 
-        $this->expectErrorLog();
-        foreach (['claude', 'chatgpt', 'gemini'] as $client) {
-            self::connect(['Host' => 'admin.example.test'], $services, $search, $client);
+        $log = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-log');
+        $before = ini_set('error_log', $log);
+        try {
+            foreach (['claude', 'chatgpt', 'gemini'] as $client) {
+                self::connect(['Host' => 'admin.example.test'], $services, $search, $client);
+            }
+        } finally {
+            ini_set('error_log', $before);
         }
 
         self::assertSame(
-            ['CLAUDE', 'CHATGPT', 'GEMINI'],
-            array_map(static fn(array $call): mixed => $call[1]['mind'] ?? null, $gateway->calls),
+            array_map(static fn(string $mind): array => ['SearchMemories', [
+                'words' => 'tea', 'mind' => $mind, 'deleted' => false, 'first' => 20,
+            ]], ['CLAUDE', 'CHATGPT', 'GEMINI']),
+            $gateway->calls,
+        );
+        // the log says who called, and never with what
+        self::assertMatchesRegularExpression(
+            '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search_memories","outcome":"ok",'
+                . '"duration_ms":[0-9.]+\}\n[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n$~',
+            file_get_contents($log),
         );
     }
 

@@ -55,5 +55,9 @@ final class InstructionsTest extends TestCase
     public function testTheBillsToolsBringTheirRules(): void
     {
         self::assertStringEndsWith('never add them up.', Instructions::about(['get_billing_month']));
+        self::assertStringEndsWith(
+            'never add them up.',
+            Instructions::about(['load_mind', 'read_skill', 'vote_on_memories', 'get_billing_month']),
+        );
     }
 }
