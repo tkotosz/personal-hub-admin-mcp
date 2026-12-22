@@ -1,0 +1,11 @@
+query ReadCoupon($id: ID!) {
+  brainMemory(id: $id) {
+    id
+    kind
+    title
+    deletedAt
+    properties
+    notes { id }
+    links { type outgoing }
+  }
+}

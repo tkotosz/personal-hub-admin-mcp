@@ -1,0 +1,6 @@
+mutation AddCouponNote($input: AddBrainNoteInput!) {
+  addBrainNote(input: $input) {
+    actionId
+    userErrors { path code message }
+  }
+}

@@ -24,6 +24,7 @@ final readonly class Catalog
             new Tools\CreateMemory(), new Tools\ChangeMemory(), new Tools\UndoMemoryChange(),
             new Tools\ReviewPile(), new Tools\AnswerReview(), new Tools\FilterRules(),
             new Tools\AddFilterRule(), new Tools\RemoveFilterRule(), new Tools\DryRunProposal(),
+            new Tools\AddCoupon(), new Tools\ListCoupons(), new Tools\UseCoupon(),
             new Tools\GetBillingMonth(), new Tools\ListBills(), new Tools\GetBill(),
             new Tools\ListStatements(), new Tools\GetStatement(), new Tools\GetBillCosts(),
             new Tools\AssignBill(), new Tools\CorrectBill(),

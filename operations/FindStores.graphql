@@ -1,0 +1,5 @@
+query FindStores($store: String!) {
+  brainSearch(words: $store, kind: PLACE, first: 50) {
+    hits { memory { id title } }
+  }
+}

@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Tests\Application\ActivityStatisticsContext;
+use App\Tests\Application\AddCouponContext;
 use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AssignBillContext;
@@ -11,6 +12,7 @@ use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\ChangeRecurringAmountContext;
 use App\Tests\Application\CompleteReminderContext;
 use App\Tests\Application\CorrectBillContext;
+use App\Tests\Application\CouponsContext;
 use App\Tests\Application\CreateMemoryContext;
 use App\Tests\Application\DiscardDraftStatementContext;
 use App\Tests\Application\DraftStatementContext;
@@ -25,6 +27,7 @@ use App\Tests\Application\GetContextContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\ListBillsContext;
+use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListStatementsContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkStatementPaidContext;
@@ -40,6 +43,7 @@ use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\UndoMemoryChangeContext;
+use App\Tests\Application\UseCouponContext;
 use App\Tests\Application\VoidStatementContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
@@ -78,6 +82,10 @@ return new Config()->withProfile(
             AddFilterRuleContext::class,
             RemoveFilterRuleContext::class,
             DryRunProposalContext::class,
+            CouponsContext::class,
+            AddCouponContext::class,
+            ListCouponsContext::class,
+            UseCouponContext::class,
             GetBillingMonthContext::class,
             ListBillsContext::class,
             GetBillContext::class,

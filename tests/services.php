@@ -8,6 +8,8 @@ use App\Infrastructure\InMemoryGateway;
 use App\Infrastructure\Operations;
 use App\Presentation\Http\Mcp\Login;
 use App\Tests\Application\CurrentExample;
+use App\Tests\Support\TestClock;
+use Psr\Clock\ClockInterface;
 use Symfony\Component\HttpClient\MockHttpClient;
 use Tkotosz\Container\Container;
 use Turnout\Trace\Keep;
@@ -40,6 +42,8 @@ return [
     ),
     Operations::class => new Operations(__DIR__ . "/fixtures/manifest.json"),
     Gateway::class => InMemoryGateway::class,
+    // the day a scenario says it is; the real time until it does
+    ClockInterface::class => TestClock::class,
 
     // no runs kept, unless TURNOUT_EXAMPLES asks for the example runs: every run of a use case
     // the scenarios run, with its values (test data), labeled with the scenario running
