@@ -53,7 +53,7 @@ final readonly class ServeMcp
                 return new Response(413);
             }
             $tools = $this->catalog->enabled();
-            $builder = Server::builder()->setServerInfo('hub-admin', '0.8.0')
+            $builder = Server::builder()->setServerInfo('hub-admin', '0.8.1')
                 ->setInstructions(Instructions::about(array_keys($tools)));
             foreach ($tools as $tool) {
                 $builder->add(new Tool(

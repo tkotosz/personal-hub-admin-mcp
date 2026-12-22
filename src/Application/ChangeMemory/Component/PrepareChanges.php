@@ -24,6 +24,13 @@ final readonly class PrepareChanges
         if (array_key_exists('title', $data)) {
             $fields['title'] = MemoryFields::text($data['title'], 'title', MemoryFields::MAX_TITLE);
         }
+        if (array_key_exists('appliesWhen', $data)) {
+            $fields['appliesWhen'] = $data['appliesWhen'] === null ? null : MemoryFields::text(
+                $data['appliesWhen'],
+                'appliesWhen',
+                MemoryFields::MAX_APPLIES_WHEN,
+            );
+        }
         foreach (['happenedFrom', 'happenedTo'] as $name) {
             if (array_key_exists($name, $data)) {
                 // given as null, the moment is emptied

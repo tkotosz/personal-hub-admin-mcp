@@ -25,6 +25,8 @@ final readonly class MemoryFields
 
     public const int MAX_TITLE = 500;
     public const int MAX_ORIGIN = 1000;
+    /** What the core shows of it: longer would be cut there. */
+    public const int MAX_APPLIES_WHEN = 200;
     public const int MAX_ALIAS = 200;
     public const int MAX_NOTE = 4000;
     public const int MAX_ADDRESS = 2000;

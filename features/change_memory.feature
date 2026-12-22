@@ -36,6 +36,16 @@ Feature: Change memory
     Then I receive the receipt of the bicycle with 1 actions
     And Brain was asked to change the moments and the properties
 
+  Scenario Outline: Say when a memory is worth knowing, or no longer say it
+    Given Brain accepts every change of the bicycle
+    When I set when the bicycle is worth knowing to "<when>"
+    Then Brain was asked to change only when it is worth knowing, to "<when>"
+
+    Examples:
+      | when               |
+      | a ride is planned  |
+      | nothing            |
+
   Scenario: A link of a type the memory does not have is refused
     Given Brain knows the bicycle's alias and its link with the helmet
     When I unlink the helmet from the bicycle by a type it has no link of
@@ -71,6 +81,7 @@ Feature: Change memory
     Examples:
       | problem                  |
       | an empty title           |
+      | an empty when it applies |
       | a moment that is no date |
       | an empty set of properties |
       | an alias that is empty   |

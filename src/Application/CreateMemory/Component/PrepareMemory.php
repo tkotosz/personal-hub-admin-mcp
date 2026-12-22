@@ -27,6 +27,13 @@ final readonly class PrepareMemory
             'title' => MemoryFields::text($data['title'] ?? null, 'title', MemoryFields::MAX_TITLE),
             'origin' => MemoryFields::text($data['origin'] ?? null, 'origin', MemoryFields::MAX_ORIGIN),
         ];
+        if (isset($data['appliesWhen'])) {
+            $fields['appliesWhen'] = MemoryFields::text(
+                $data['appliesWhen'],
+                'appliesWhen',
+                MemoryFields::MAX_APPLIES_WHEN,
+            );
+        }
         foreach (['happenedFrom', 'happenedTo'] as $name) {
             if (isset($data[$name])) {
                 $fields[$name] = MemoryFields::moment($data[$name], $name);

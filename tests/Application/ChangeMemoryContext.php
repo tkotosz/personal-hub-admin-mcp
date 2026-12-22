@@ -153,6 +153,12 @@ final readonly class ChangeMemoryContext implements Context
         $this->change(['happenedFrom' => null, 'happenedTo' => '2026-12-20', 'properties' => ['sport' => 'cycling']]);
     }
 
+    #[When('I set when the bicycle is worth knowing to :when')]
+    public function setAppliesWhen(string $when): void
+    {
+        $this->change(['appliesWhen' => $when === 'nothing' ? null : $when]);
+    }
+
     #[When('I rewrite the first note of the bicycle as :text and remove the second')]
     public function rewriteAndRemove(string $text): void
     {
@@ -212,6 +218,7 @@ final readonly class ChangeMemoryContext implements Context
     {
         $this->change(match ($problem) {
             'an empty title' => ['title' => ' '],
+            'an empty when it applies' => ['appliesWhen' => ' '],
             'a moment that is no date' => ['happenedTo' => 'tomorrow'],
             'an empty set of properties' => ['properties' => []],
             'an alias that is empty' => ['addAliases' => ['']],
@@ -278,6 +285,15 @@ final readonly class ChangeMemoryContext implements Context
         Assert::same(BrainReplies::operations($this->gateway), ['RemoveMemoryAlias']);
         Assert::same($this->gateway->calls[0][1], ['input' => ['aliasId' => self::OLD_ALIAS, 'context' => 'Admin '
             . 'MCP']]);
+    }
+
+    #[Then('Brain was asked to change only when it is worth knowing, to :when')]
+    public function appliesWhen(string $when): void
+    {
+        Assert::same($this->gateway->calls[0][1], ['input' => [
+            'memoryId' => BrainReplies::BICYCLE, 'appliesWhen' => $when === 'nothing' ? null : $when,
+            'context' => 'Admin MCP',
+        ]]);
     }
 
     #[Then('Brain was asked to change the moments and the properties')]
