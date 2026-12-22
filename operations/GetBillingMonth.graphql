@@ -1,0 +1,37 @@
+query GetBillingMonth {
+  properties {
+    id name
+    recurringBills { id label type frequency currency firstMonth lastMonth amounts { fromMonth amount } }
+  }
+  waiting: bills(filter: { inStatement: false }, first: 100) {
+    nodes {
+      id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      state propertyId
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+  unassigned: bills(filter: { state: UNASSIGNED }, first: 100) {
+    nodes {
+      id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      state propertyId propertyName personal statement { id month status }
+      reason placeAddress numbers { kind value }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+  unreadable: bills(filter: { state: UNREADABLE }, first: 100) {
+    nodes {
+      id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      state propertyId propertyName personal statement { id month status }
+      reason placeAddress numbers { kind value }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+  statements(first: 24) {
+    nodes { id propertyId month status total currency }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

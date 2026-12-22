@@ -1,0 +1,8 @@
+mutation MarkStatementSent($id: ID!, $approvedTotal: Int!, $message: String!) {
+  markStatementSent(id: $id, input: { approvedTotal: $approvedTotal, message: $message, share: false }) {
+    statement {
+      id propertyId propertyName month status total currency sentAt paidAt share { url expiresAt }
+    }
+    userErrors { path code message }
+  }
+}

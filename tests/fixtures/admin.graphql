@@ -221,3 +221,318 @@ extend type Mutation {
   addBrainFilterRule(input: AddBrainFilterRuleInput!): BrainFilterRulePayload!
   removeBrainFilterRule(input: RemoveBrainFilterRuleInput!): BrainFilterRulePayload!
 }
+
+# The bills service, as its schema/admin.graphql has it: what the bills tools use.
+type Property {
+  id: ID!
+  name: String!
+  address: PropertyAddress!
+  archived: Boolean!
+  archivedAt: DateTime
+  createdAt: DateTime!
+  identifiers: [PropertyIdentifier!]!
+  recurringBills: [RecurringBill!]!
+}
+
+type PropertyAddress {
+  postcode: String!
+  city: String!
+  street: String!
+  number: String!
+  floorDoor: String
+  text: String!
+}
+
+type PropertyIdentifier {
+  value: String!
+  kind: BillNumberKind!
+  ambiguous: Boolean!
+}
+
+enum BillType { ELECTRICITY GAS WATER HEATING COMMON_COST RENT MORTGAGE PHONE INTERNET INSURANCE SUBSCRIPTION OTHER }
+
+enum RecurringFrequency { MONTHLY QUARTERLY YEARLY }
+
+enum CostGrouping { MONTH TYPE PROPERTY PROVIDER }
+
+enum BillKind { REGULAR PARTIAL SETTLEMENT }
+
+enum BillState { UNASSIGNED UNREADABLE PARSED }
+
+enum BillOrigin { IMPORTED MANUAL RECURRING }
+
+enum BillNumberKind { PLACE_OF_USE METER CONTRACT_ACCOUNT CUSTOMER PAYER }
+
+enum BillCharge { AMOUNT_TO_PAY TOTAL }
+
+enum StatementStatus { DRAFT SENT PAID VOID }
+
+type Bill {
+  id: ID!
+  origin: BillOrigin!
+  state: BillState!
+  reason: String
+  propertyId: ID
+  propertyName: String
+  personal: Boolean!
+  provider: String
+  type: BillType
+  number: String
+  issuedOn: String
+  periodFrom: String
+  periodTo: String
+  dueOn: String
+  kind: BillKind
+  total: Int
+  amountToPay: Int
+  balance: Int
+  currency: String!
+  label: String
+  numbers: [BillNumber!]!
+  placeAddress: String
+  document: BillDocument
+  parser: String
+  corrected: [String!]!
+  recurringBillId: ID
+  recurringMonth: String
+  statement: BillStatementRef
+  handledOutside: BillHandledOutside
+  createdAt: DateTime!
+  updatedAt: DateTime!
+}
+
+type BillHandledOutside {
+  note: String!
+  at: DateTime!
+}
+
+type BillNumber {
+  kind: BillNumberKind!
+  value: String!
+}
+
+type BillDocument {
+  fileId: String!
+  path: String!
+  name: String!
+  sha256: String!
+  mediaType: String
+}
+
+type BillStatementRef {
+  id: ID!
+  month: String!
+  status: StatementStatus!
+}
+
+type BillConnection {
+  nodes: [Bill!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+type RecurringBill {
+  id: ID!
+  propertyId: ID
+  personal: Boolean!
+  frequency: RecurringFrequency!
+  label: String!
+  type: BillType!
+  amounts: [RecurringAmount!]!
+  firstMonth: String!
+  lastMonth: String
+  currency: String!
+  createdAt: DateTime!
+}
+
+type RecurringAmount {
+  fromMonth: String!
+  amount: Int!
+}
+
+type Statement {
+  id: ID!
+  propertyId: ID!
+  propertyName: String
+  month: String!
+  status: StatementStatus!
+  bills: [StatementBill!]!
+  lines: [StatementLine!]!
+  subtotals: [StatementSubtotal!]!
+  total: Int
+  currency: String!
+  message: String
+  createdAt: DateTime!
+  sentAt: DateTime
+  paidAt: DateTime
+  voidedAt: DateTime
+  share: StatementShare
+}
+
+type StatementBill {
+  bill: Bill!
+  charge: BillCharge!
+  amount: Int
+}
+
+type StatementLine {
+  label: String!
+  amount: Int!
+}
+
+type StatementSubtotal {
+  type: BillType!
+  amount: Int!
+}
+
+type StatementShare {
+  url: String!
+  fileId: String!
+  path: String!
+  expiresAt: DateTime
+}
+
+type StatementConnection {
+  nodes: [Statement!]!
+  pageInfo: PageInfo!
+  totalCount: Int!
+}
+
+input BillFilter {
+  propertyId: ID
+  state: BillState
+  type: BillType
+  provider: String
+  periodFrom: String
+  periodTo: String
+  inStatement: Boolean
+  personal: Boolean
+}
+
+input StatementFilter {
+  propertyId: ID
+  status: StatementStatus
+}
+
+type CostAmount {
+  currency: String!
+  amount: Int!
+}
+
+type CostGroup {
+  key: String!
+  label: String!
+  totals: [CostAmount!]!
+}
+
+type Costs {
+  from: String!
+  to: String!
+  groupBy: CostGrouping!
+  groups: [CostGroup!]!
+  totals: [CostAmount!]!
+  notCounted: Int!
+  unassigned: Int!
+}
+
+input AssignBillInput {
+  billId: ID!
+  propertyId: ID
+  personal: Boolean = false
+}
+
+input CorrectBillInput {
+  provider: String
+  type: BillType
+  number: String
+  issuedOn: String
+  periodFrom: String
+  periodTo: String
+  dueOn: String
+  kind: BillKind
+  total: Int
+  amountToPay: Int
+  balance: Int
+  currency: String
+}
+
+input ChangeRecurringAmountInput {
+  recurringBillId: ID!
+  fromMonth: String!
+  amount: Int!
+}
+
+input StatementBillInput {
+  billId: ID!
+  charge: BillCharge
+}
+
+input StatementLineInput {
+  label: String!
+  amount: Int!
+}
+
+input CreateStatementInput {
+  propertyId: ID!
+  month: String!
+  bills: [StatementBillInput!]!
+  lines: [StatementLineInput!]
+  message: String
+}
+
+input UpdateStatementInput {
+  bills: [StatementBillInput!]
+  lines: [StatementLineInput!]
+  message: String
+}
+
+input MarkStatementSentInput {
+  approvedTotal: Int!
+  message: String
+  share: Boolean = true
+}
+
+type BillPayload {
+  bill: Bill
+  userErrors: [UserError!]!
+}
+
+type RecurringBillPayload {
+  recurringBill: RecurringBill
+  bills: [Bill!]!
+  removedBillIds: [ID!]!
+  userErrors: [UserError!]!
+}
+
+type StatementPayload {
+  statement: Statement
+  userErrors: [UserError!]!
+}
+
+type MarkStatementSentPayload {
+  statement: Statement
+  shareProblem: String
+  userErrors: [UserError!]!
+}
+
+extend type Query {
+  properties(archivedToo: Boolean = false): [Property!]!
+  bills(filter: BillFilter, first: Int, after: String): BillConnection!
+  bill(id: ID!): Bill
+  statements(filter: StatementFilter, first: Int, after: String): StatementConnection!
+  statement(id: ID!): Statement
+  costs(from: String!, to: String!, groupBy: CostGrouping = MONTH): Costs!
+}
+
+extend type Mutation {
+  assignBill(input: AssignBillInput!): BillPayload!
+  correctBill(id: ID!, input: CorrectBillInput!): BillPayload!
+  changeRecurringAmount(input: ChangeRecurringAmountInput!): RecurringBillPayload!
+  createStatement(input: CreateStatementInput!): StatementPayload!
+  updateStatement(id: ID!, input: UpdateStatementInput!): StatementPayload!
+  deleteStatement(id: ID!): StatementPayload!
+  markStatementSent(id: ID!, input: MarkStatementSentInput!): MarkStatementSentPayload!
+  markStatementPaid(id: ID!): StatementPayload!
+  voidStatement(id: ID!): StatementPayload!
+  shareStatement(id: ID!): StatementPayload!
+}

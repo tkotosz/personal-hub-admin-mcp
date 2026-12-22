@@ -23,6 +23,12 @@ final readonly class Catalog
             new Tools\CreateMemory(), new Tools\ChangeMemory(), new Tools\UndoMemoryChange(),
             new Tools\ReviewPile(), new Tools\AnswerReview(), new Tools\FilterRules(),
             new Tools\AddFilterRule(), new Tools\RemoveFilterRule(), new Tools\DryRunProposal(),
+            new Tools\GetBillingMonth(), new Tools\ListBills(), new Tools\GetBill(),
+            new Tools\ListStatements(), new Tools\GetStatement(), new Tools\GetBillCosts(),
+            new Tools\AssignBill(), new Tools\CorrectBill(),
+            new Tools\DraftStatement(), new Tools\ReviseStatement(), new Tools\DiscardDraftStatement(),
+            new Tools\MarkStatementSent(), new Tools\ShareStatement(), new Tools\MarkStatementPaid(),
+            new Tools\VoidStatement(), new Tools\ChangeRecurringAmount(),
         ];
         $byName = [];
         foreach ($tools as $tool) {

@@ -1,0 +1,8 @@
+mutation ShareStatement($id: ID!) {
+  shareStatement(id: $id) {
+    statement {
+      id propertyId propertyName month status total currency sentAt paidAt share { url expiresAt }
+    }
+    userErrors { path code message }
+  }
+}

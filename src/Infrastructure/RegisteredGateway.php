@@ -13,6 +13,12 @@ use Symfony\Contracts\HttpClient\HttpClientInterface;
 
 final readonly class RegisteredGateway implements Gateway
 {
+    /** The seconds without a byte, and in all, before a read is given up: it is tried twice. */
+    private const array READ_LIMITS = [3, 4];
+
+    /** A write is sent once and may move files or make a ZIP of them: giving up early only makes it uncertain. */
+    private const array WRITE_LIMITS = [60, 60];
+
     public function __construct(
         private HttpClientInterface $http,
         private string $url,
@@ -36,13 +42,14 @@ final readonly class RegisteredGateway implements Gateway
         }
         // Only a positively identified query may be retried.
         $read = str_starts_with($document, 'query ');
+        [$silence, $duration] = $read ? self::READ_LIMITS : self::WRITE_LIMITS;
         for ($attempt = 0; $attempt < ($read ? 2 : 1); ++$attempt) {
             try {
                 $response = $this->http->request('POST', $this->url, [
                     'auth_bearer' => $this->secret,
                     'headers' => ['X-Correlation-Id' => $this->correlation->id],
                     'json' => ['id' => $id, 'variables' => (object)$variables],
-                    'max_redirects' => 0, 'timeout' => 3, 'max_duration' => 4,
+                    'max_redirects' => 0, 'timeout' => $silence, 'max_duration' => $duration,
                 ]);
                 $status = $response->getStatusCode();
                 if (in_array($status, [502,503,504], true)) {

@@ -1,0 +1,11 @@
+mutation AssignBill($input: AssignBillInput!) {
+  assignBill(input: $input) {
+    bill {
+      id provider type kind label periodFrom periodTo issuedOn dueOn total amountToPay balance currency document { fileId }
+      state propertyId propertyName personal statement { id month status }
+      reason placeAddress numbers { kind value }
+      number origin parser corrected recurringBillId recurringMonth handledOutside { note at }
+    }
+    userErrors { path code message }
+  }
+}
