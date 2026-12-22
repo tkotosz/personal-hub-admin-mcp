@@ -272,6 +272,7 @@ Keep old private routing and metadata together until client and workflow review,
 then switch both together with an approved versioned image. Roll back both routes
 and the image together. Preserve public MCP, its loaders and the Automations catalog.
 
-A release is a GitHub release `vX.Y.Z` on `main`: it runs the checks and publishes
-`tkotosz/personal-hub-admin-mcp:X.Y.Z`, once. `ServeMcp` tells clients the server's version: raise it in the
-same change. Which version runs is decided in personal-hub (`services/admin-mcp.yaml`).
+A release is a GitHub release `vX.Y.Z` on `main`: it runs the checks (not the mutation tests: `main`'s run
+has them) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`, once. `ServeMcp` tells clients the
+server's version: raise it in the same change. Which version runs is decided in personal-hub
+(`services/admin-mcp.yaml`).

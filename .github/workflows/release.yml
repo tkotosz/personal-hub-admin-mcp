@@ -1,6 +1,7 @@
 # Publishes admin-mcp's image when a version is released: a GitHub release (or a pushed tag) vX.Y.Z becomes
-# tkotosz/personal-hub-admin-mcp:X.Y.Z on Docker Hub, once the checks passed on that commit. A version is
-# published once and never overwritten. Nothing is deployed: what runs where is not decided here.
+# tkotosz/personal-hub-admin-mcp:X.Y.Z on Docker Hub, once the checks passed on that commit (all
+# but the mutation tests, which run on main). A version is published once and never overwritten. Nothing is
+# deployed: what runs where is not decided here.
 #
 # Setup: a Docker Hub access token with Read & Write permission, saved as the repository
 # secret DOCKERHUB_TOKEN.
@@ -23,6 +24,9 @@ jobs:
 
   image:
     needs: checks
+    # The checks skip their mutation job for a release, and GitHub skips a job that comes after a
+    # skipped one unless its condition says otherwise. A failed check still stops it.
+    if: ${{ !cancelled() && !failure() }}
     runs-on: ubuntu-24.04
     timeout-minutes: 30
     steps:

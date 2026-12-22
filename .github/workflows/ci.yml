@@ -6,7 +6,7 @@ on:
   push:
     branches: [main]
   pull_request:
-  # a release runs them again (release.yml)
+  # a release runs them again, all but the mutation tests (release.yml)
   workflow_call:
   workflow_dispatch:
   # Daily run: an advisory published since composer.lock was written fails the audit
@@ -69,8 +69,11 @@ jobs:
 
   mutation:
     name: Mutation testing
+    # Not for a release: its commit is on main, where the same run takes over 20 minutes, and the
+    # pull request's run has already tried the changed lines.
+    if: github.ref_type != 'tag'
     runs-on: ubuntu-24.04
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
         with:
