@@ -41,9 +41,10 @@ subject and lifetime. MCP_CLIENTS names the identity provider's clients whose
 tokens are accepted, out of the agents this server knows (`claude`, `chatgpt`,
 `gemini`; `src/Domain/Agent.php`): Dex puts the client ID in the token's single
 audience, not the MCP URL, so a token is accepted when that audience is one of
-them, and the audience says which agent is calling. Every program of an agent
-(its app, its command line) uses the same client. A client left out of
-MCP_CLIENTS is refused at once; one that is no agent's stops the server from
+them, and the audience says which agent is calling. Dex keeps one login per
+client and user, so only one program of an agent can sign in by itself; the
+others come through it (Claude Code, Codex). A client left out of MCP_CLIENTS is
+refused at once; one that is no agent's stops the server from
 answering (503). Register these clients for agents only, and keep
 gateway-admin's browser audience list to Admin, so neither token works at the
 other door. IDENTITY_JWKS_URL, when set, is where the issuer's keys are
