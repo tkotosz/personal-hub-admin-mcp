@@ -1,0 +1,7 @@
+mutation SaveGuidance($input: SaveBrainGuidanceInput!) {
+  saveBrainGuidance(input: $input) {
+    guidance { memoryId role waits current { name } inForce { name } }
+    actionId
+    userErrors { path code message }
+  }
+}

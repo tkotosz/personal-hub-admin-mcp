@@ -118,6 +118,26 @@ final class BrainSchema
         ];
     }
 
+    /**
+     * A text of guidance, with what a tool gives beside it.
+     *
+     * @param array<string, mixed> $more
+     * @return array<string, mixed>
+     */
+    public static function guidanceText(array $more = []): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => $more + [
+                'name' => ['type' => 'string'],
+                'appliesWhen' => ['type' => ['string', 'null']],
+                'why' => ['type' => ['string', 'null']],
+                'text' => ['type' => ['string', 'null']],
+            ],
+            'required' => ['name', ...array_keys($more)],
+        ];
+    }
+
     /** @return array<string, mixed> a filter rule */
     public static function rule(): array
     {

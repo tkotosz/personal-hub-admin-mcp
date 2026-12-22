@@ -26,12 +26,15 @@ use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListStatementsContext;
+use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
+use App\Tests\Application\ReadSkillContext;
 use App\Tests\Application\RememberContext;
 use App\Tests\Application\RemoveFilterRuleContext;
 use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\ReviseStatementContext;
+use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
@@ -91,6 +94,9 @@ return new Config()->withProfile(
             MarkStatementPaidContext::class,
             VoidStatementContext::class,
             ChangeRecurringAmountContext::class,
+            LoadMindContext::class,
+            ReadSkillContext::class,
+            SaveGuidanceContext::class,
         ),
     ),
 );
