@@ -160,6 +160,8 @@ fetches the keys.
 | get_upload_url | `{"name":"invoice.pdf","mediaType":"application/pdf"}` | A one-use address, valid for 15 minutes, to which the agent itself sends one file; it arrives in `inbox/` |
 | move_file | `{"fileId":"…","to":"inventory/<item id>/manual.pdf"}` | Put a file where it belongs, or rename it; a taken path is refused |
 | attach_file | `{"fileId":"…","itemId":"…","role":"MANUAL"}` | Record a file on an item, a purchase (`purchaseId`) or a memory (`memoryId`): exactly one of the three |
+| find_media | `{"words":"hoshi","statuses":["FINISHED"],"minRating":8}` | What the owner watched, read and played, or wants to, filtered and paged |
+| save_media | `{"id":"…","status":"FINISHED","rating":{"score":8},"finishedOn":"2026-12","times":1}` | Add an entry (without `id`), or change the fields given; null clears one |
 | find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
 | get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
 
@@ -206,6 +208,9 @@ The file tools (`get_upload_url`, `move_file`, `attach_file`) need the admin sch
 now. Inventory and the brain keep that path and don't follow a later move, so a file still in `inbox/` is refused. No tool
 lists or deletes files: `search` finds them by name.
 
+`find_media` and `save_media` need the media service's admin schema. `save_media` adds without `id` and changes with it:
+a field left out stays and one given as null is cleared. Deleting, restoring and the imports stay in Admin.
+
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
 structured content; the full size is only in Google Photos, at `link`.
@@ -240,12 +245,12 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`, `find_photos`, `get_photo`) are read-only; `set_reminder`, `remember`,
+`list_item_categories`, `find_photos`, `get_photo`, `find_media`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `get_upload_url` and `attach_file` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
-`remove_item_entry`, `move_file` and the other bills tools
+`remove_item_entry`, `move_file`, `save_media` and the other bills tools
 change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
@@ -253,7 +258,7 @@ proposal decided, the rule gone), as are `mark_item_gone` and `remove_item_entry
 fields again, and `move_file` the same path; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url` and `attach_file` are not.
+`add_item_note`, `get_upload_url`, `attach_file` and `save_media` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

@@ -738,3 +738,40 @@ extend type Mutation {
   addPurchaseFile(input: AddPurchaseFileInput!): PurchaseFilePayload!
   attachBrainFile(input: AttachBrainFileInput!): BrainMemoryPayload!
 }
+
+# Media: the owner's entries found, added and changed, as personal-hub-media's schema/admin.graphql has them.
+enum MediaKind { MOVIE SERIES ANIME MANGA BOOK GAME }
+enum MediaStatus { FINISHED IN_PROGRESS PAUSED DROPPED WANT_TO }
+enum MediaEntryOrder { ADDED TITLE RATING FINISHED }
+type MediaTitles { hungarian: String, english: String, original: String }
+type MediaLink { site: String!, url: String! }
+type MediaRating { score: Int!, scale: Int!, outOfTen: Float! }
+type MediaEntry {
+  id: ID!, kind: MediaKind!, title: String!, titles: MediaTitles!, format: String, year: Int, creators: [String!]!
+  links: [MediaLink!]!, status: MediaStatus!, rating: MediaRating, note: String, progress: String
+  startedOn: String, finishedOn: String, ratedOn: String, times: Int!
+}
+type MediaEntryConnection { nodes: [MediaEntry!]!, pageInfo: PageInfo!, totalCount: Int! }
+type MediaEntryPayload { entry: MediaEntry, userErrors: [UserError!]! }
+input MediaLinkInput { site: String!, url: String! }
+input MediaRatingInput { score: Int!, scale: Int = 10 }
+input CreateMediaEntryInput {
+  kind: MediaKind!, hungarianTitle: String, englishTitle: String, originalTitle: String, format: String, year: Int
+  creators: [String!], links: [MediaLinkInput!], status: MediaStatus!, rating: MediaRatingInput, note: String
+  progress: String, startedOn: String, finishedOn: String, ratedOn: String, times: Int
+}
+input UpdateMediaEntryInput {
+  id: ID!, kind: MediaKind, hungarianTitle: String, englishTitle: String, originalTitle: String, format: String
+  year: Int, creators: [String!], links: [MediaLinkInput!], status: MediaStatus, rating: MediaRatingInput
+  note: String, progress: String, startedOn: String, finishedOn: String, ratedOn: String, times: Int
+}
+extend type Query {
+  mediaEntries(
+    first: Int = 20, after: String, order: MediaEntryOrder = ADDED, kinds: [MediaKind!], statuses: [MediaStatus!]
+    minOutOfTen: Float, text: String, deleted: Boolean = false, finishedFrom: String
+  ): MediaEntryConnection!
+}
+extend type Mutation {
+  createMediaEntry(input: CreateMediaEntryInput!): MediaEntryPayload!
+  updateMediaEntry(input: UpdateMediaEntryInput!): MediaEntryPayload!
+}

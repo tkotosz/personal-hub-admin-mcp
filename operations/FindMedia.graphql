@@ -1,0 +1,16 @@
+query FindMedia(
+  $first: Int, $after: String, $order: MediaEntryOrder, $kinds: [MediaKind!], $statuses: [MediaStatus!]
+  $minOutOfTen: Float, $text: String, $finishedFrom: String
+) {
+  mediaEntries(
+    first: $first, after: $after, order: $order, kinds: $kinds, statuses: $statuses
+    minOutOfTen: $minOutOfTen, text: $text, finishedFrom: $finishedFrom
+  ) {
+    nodes {
+      id kind title titles { hungarian english original } format year creators links { site url } status
+      rating { score scale outOfTen } note progress startedOn finishedOn ratedOn times
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
