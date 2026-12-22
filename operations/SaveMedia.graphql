@@ -1,0 +1,9 @@
+mutation SaveMedia($input: CreateMediaEntryInput!) {
+  createMediaEntry(input: $input) {
+    entry {
+      id kind title titles { hungarian english original } format year creators links { site url } status
+      rating { score scale outOfTen } note progress startedOn finishedOn ratedOn times
+    }
+    userErrors { path code message }
+  }
+}

@@ -10965,6 +10965,639 @@
             "AttachMemoryFile"
         ]
     ],
+    "find_media": [
+        "What the owner watched, read and played, or wants to: movies, series, anime, manga, books and games, a page at a time. words: every one has to be in the titles or creators, case and accents do not matter. Use it to find an entry before save_media changes it, and before recommending something: FINISHED with a high rating was loved, DROPPED was not, WANT_TO is on the list already. Anime is seldom rated and games never: there the status and the progress (hours played) tell. totalCount counts all that match, not the page.",
+        {
+            "type": "object",
+            "properties": {
+                "words": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "kinds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "MOVIE",
+                            "SERIES",
+                            "ANIME",
+                            "MANGA",
+                            "BOOK",
+                            "GAME"
+                        ]
+                    },
+                    "minItems": 1
+                },
+                "statuses": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "enum": [
+                            "FINISHED",
+                            "IN_PROGRESS",
+                            "PAUSED",
+                            "DROPPED",
+                            "WANT_TO"
+                        ]
+                    },
+                    "minItems": 1
+                },
+                "minRating": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 10,
+                    "description": "Out of 10; only rated ones then."
+                },
+                "finishedFrom": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Finished on this day or later."
+                },
+                "order": {
+                    "type": "string",
+                    "enum": [
+                        "ADDED",
+                        "TITLE",
+                        "RATING",
+                        "FINISHED"
+                    ],
+                    "default": "ADDED",
+                    "description": "ADDED, RATING and FINISHED: the latest or highest first."
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                },
+                "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The previous page's nextCursor."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "entries": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "title": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "titles": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "format": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "year": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "creators": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "links": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object"
+                                }
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "rating": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "progress": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "startedOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "finishedOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ratedOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "times": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "kind",
+                            "title",
+                            "titles",
+                            "format",
+                            "year",
+                            "creators",
+                            "links",
+                            "status",
+                            "rating",
+                            "note",
+                            "progress",
+                            "startedOn",
+                            "finishedOn",
+                            "ratedOn",
+                            "times",
+                            "adminPath"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "nextCursor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "entries",
+                "totalCount",
+                "nextCursor"
+            ]
+        },
+        "FindMedia",
+        true,
+        false,
+        true
+    ],
+    "save_media": [
+        "Keep what the owner watched, read or played, or wants to. Without id it adds an entry (kind, status and one title at least): look with find_media first, a repeat adds a second one. Only a MOVIE in WANT_TO with its IMDb link is given back as it is when it is there already. With id it changes that entry: a field left out stays as it is, one given as null is cleared, creators and links are replaced as a whole. Finished with a rating: id, status FINISHED, rating {score: 8}, finishedOn, and times, which a change does not count by itself: one more than the entry has. Deleting is done in Admin.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_media: the entry to change. Left out: a new one."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "MOVIE",
+                        "SERIES",
+                        "ANIME",
+                        "MANGA",
+                        "BOOK",
+                        "GAME"
+                    ]
+                },
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "FINISHED",
+                        "IN_PROGRESS",
+                        "PAUSED",
+                        "DROPPED",
+                        "WANT_TO"
+                    ]
+                },
+                "hungarianTitle": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "englishTitle": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "originalTitle": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 300,
+                            "description": "In the original language; a Japanese one in Latin letters."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "format": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "description": "Such as OVA, TV mini series, paperback."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "year": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 1800,
+                            "maximum": 2200
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "creators": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200
+                            },
+                            "maxItems": 30,
+                            "description": "All of them: directors, authors, studios, developers."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "links": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "site": {
+                                        "type": "string",
+                                        "pattern": "^[a-z0-9][a-z0-9-]{0,29}$",
+                                        "description": "imdb, myanimelist, goodreads, steam or another short id."
+                                    },
+                                    "url": {
+                                        "type": "string",
+                                        "minLength": 1,
+                                        "maxLength": 2000,
+                                        "description": "An http or https address."
+                                    }
+                                },
+                                "required": [
+                                    "site",
+                                    "url"
+                                ],
+                                "additionalProperties": false
+                            },
+                            "maxItems": 30,
+                            "description": "All of them. Only addresses you looked up, never guessed."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "rating": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "score": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 10
+                                },
+                                "scale": {
+                                    "type": "integer",
+                                    "enum": [
+                                        5,
+                                        10
+                                    ],
+                                    "default": 10
+                                }
+                            },
+                            "required": [
+                                "score"
+                            ],
+                            "additionalProperties": false
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "note": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "progress": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "description": "12/24 episodes, 45 chapters, 30 hours played."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "startedOn": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                            "description": "YYYY-MM-DD, or only YYYY-MM or YYYY."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "finishedOn": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                            "description": "YYYY-MM-DD, or only YYYY-MM or YYYY."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "ratedOn": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "pattern": "^[0-9]{4}(-(0[1-9]|1[0-2])(-[0-9]{2})?)?$",
+                            "description": "YYYY-MM-DD, or only YYYY-MM or YYYY."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "times": {
+                    "anyOf": [
+                        {
+                            "type": "integer",
+                            "minimum": 0,
+                            "maximum": 1000,
+                            "description": "How many times finished. 1 for a new entry that is finished."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "entry": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "titles": {
+                            "type": [
+                                "object",
+                                "null"
+                            ]
+                        },
+                        "format": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "year": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "creators": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "links": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "object"
+                            }
+                        },
+                        "status": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "rating": {
+                            "type": [
+                                "object",
+                                "null"
+                            ]
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "progress": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "startedOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "finishedOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "ratedOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "times": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "kind",
+                        "title",
+                        "titles",
+                        "format",
+                        "year",
+                        "creators",
+                        "links",
+                        "status",
+                        "rating",
+                        "note",
+                        "progress",
+                        "startedOn",
+                        "finishedOn",
+                        "ratedOn",
+                        "times",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "entry"
+            ]
+        },
+        "SaveMedia",
+        false,
+        true,
+        false,
+        [
+            "ChangeMedia"
+        ]
+    ],
     "find_photos": [
         "Find the owner's photos and videos in Google Photos by when, where, who is on them or words, the latest taken first, a page at a time. Everything given has to hold. link opens the photo in Google Photos: give it to the owner. get_photo shows the picture. text looks only in the caption and the file's name, not at what is on the picture; people are the names Google recognized. For the photos of an activity or a trip, give its start and end. New photos arrive about once a month.",
         {

@@ -27,6 +27,7 @@ use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
 use App\Tests\Application\FindItemsContext;
+use App\Tests\Application\FindMediaContext;
 use App\Tests\Application\FindPhotosContext;
 use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
@@ -48,6 +49,7 @@ use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MarkItemGoneContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
+use App\Tests\Application\MediaContext;
 use App\Tests\Application\MoveFileContext;
 use App\Tests\Application\PhotosContext;
 use App\Tests\Application\ReadMemoryContext;
@@ -58,6 +60,7 @@ use App\Tests\Application\RemoveItemEntryContext;
 use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\ReviseStatementContext;
 use App\Tests\Application\SaveGuidanceContext;
+use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SearchMemoriesContext;
 use App\Tests\Application\SetReminderContext;
@@ -102,6 +105,9 @@ return new Config()->withProfile(
             GetUploadUrlContext::class,
             MoveFileContext::class,
             AttachFileContext::class,
+            MediaContext::class,
+            FindMediaContext::class,
+            SaveMediaContext::class,
             DeleteMemoryContext::class,
             VoteOnMemoriesContext::class,
             ListMemoriesContext::class,
