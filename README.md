@@ -157,6 +157,8 @@ fetches the keys.
 | mark_item_gone | `{"itemId":"…","status":"SOLD","amount":{"amount":"80.00","currency":"EUR"}}` | Mark what the owner no longer has: returned, sold, given away, thrown out, lost or broken |
 | add_item_note | `{"itemId":"…","text":"The zip was replaced under warranty."}` | A note on an item, or a web page (`url` with its `title`): exactly one of the two |
 | remove_item_entry | `{"entryId":"…"}` | Take one note, page or file record off an item for good |
+| find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
+| get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
 
 The seven non-Brain tools are exercised by the integration profile. The Brain tools are ready for
 the manifest. This server tells gateway-admin which agent is calling (`x-hub-client`, from the
@@ -194,6 +196,10 @@ A category's name that is not there yet makes a new category, so the description
 `NOT_KNOWN`, which is not `NONE`. Results link to an item as `/inventory?item=<id>`. Amounts are repeated as the
 service gives them, never added up.
 
+`find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
+midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
+structured content; the full size is only in Google Photos, at `link`.
+
 `create_memory` and `change_memory` carry out one request as several registered mutations, one after
 the other (a memory, then each note, alias, link and reference). Each step is reported with its
 action ID, the first refusal stops the rest, and the problem names what was done before it, so that
@@ -224,7 +230,7 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`) are read-only; `set_reminder`, `remember`,
+`list_item_categories`, `find_photos`, `get_photo`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item` and
 `add_item_note` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,

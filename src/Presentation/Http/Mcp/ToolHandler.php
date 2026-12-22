@@ -8,6 +8,7 @@ use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
 use Closure;
+use Mcp\Schema\Content\ImageContent;
 use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\ClientGateway;
@@ -43,7 +44,11 @@ final readonly class ToolHandler implements ToolHandlerInterface
                 return $this->failure($outcome);
             }
             $text = json_encode($result->data, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE);
-            return new CallToolResult([new TextContent($text)], structuredContent: $result->data);
+            $content = [new TextContent($text)];
+            if ($result->picture !== null) {
+                $content[] = new ImageContent($result->picture, 'image/webp');
+            }
+            return new CallToolResult($content, structuredContent: $result->data);
         } catch (Throwable) {
             return $this->failure($outcome);
         } finally {

@@ -696,3 +696,21 @@ extend type Mutation {
   addItemLink(input: AddItemLinkInput!): ItemEntryPayload!
   removeItemEntry(id: ID!): RemoveItemEntryPayload!
 }
+
+# Photos: the owner's photos in Google Photos, as personal-hub-photos' schema/admin.graphql has them.
+enum PhotoKind { PHOTO VIDEO }
+type PhotoPosition { latitude: Float!, longitude: Float! }
+type Photo {
+  id: ID!, link: String!, fileName: String!, kind: PhotoKind!, takenAt: DateTime!, position: PhotoPosition
+  description: String, people: [String!]!, width: Int, height: Int, durationSeconds: Float, camera: String
+  thumbnail: String
+}
+type PhotoConnection { nodes: [Photo!]!, pageInfo: PageInfo!, totalCount: Int! }
+input PhotosNearInput { latitude: Float!, longitude: Float!, meters: Float! = 1000 }
+input PhotoFilterInput {
+  from: DateTime, to: DateTime, near: PhotosNearInput, person: String, text: String, kind: PhotoKind
+}
+extend type Query {
+  photos(first: Int = 20, after: String, filter: PhotoFilterInput): PhotoConnection!
+  photo(id: ID!): Photo
+}

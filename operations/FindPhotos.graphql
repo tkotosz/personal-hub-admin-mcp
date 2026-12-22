@@ -1,0 +1,9 @@
+query FindPhotos($filter: PhotoFilterInput, $first: Int, $after: String) {
+  photos(filter: $filter, first: $first, after: $after) {
+    nodes {
+      id link fileName kind takenAt position { latitude longitude } description people durationSeconds
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
