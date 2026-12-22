@@ -12,6 +12,7 @@ use Mcp\Schema\Content\TextContent;
 use Mcp\Schema\Result\CallToolResult;
 use Mcp\Server\ClientGateway;
 use Mcp\Server\Handler\ToolHandlerInterface;
+use stdClass;
 use Throwable;
 use Turnout\Pipelines;
 
@@ -33,7 +34,7 @@ final readonly class ToolHandler implements ToolHandlerInterface
         try {
             // The tool names its use case by class, so its result type is unknown here: checked below.
             // @phpstan-ignore argument.templateType, argument.templateType
-            $result = $this->pipelines->run($this->tool->useCase(), new Input($arguments));
+            $result = $this->pipelines->run($this->tool->useCase(), new Input(array_map(self::plain(...), $arguments)));
             if ($result instanceof Problem) {
                 $outcome = $result->kind;
                 return CallToolResult::error([new TextContent($outcome . ': ' . $result->message)]);
@@ -49,6 +50,16 @@ final readonly class ToolHandler implements ToolHandlerInterface
             $ms = (hrtime(true) - $start) / 1000000;
             ($this->observe)($this->tool->name(), $outcome, $ms);
         }
+    }
+
+    /** The SDK gives the objects inside the arguments as stdClass; a use case reads arrays only. */
+    private static function plain(mixed $value): mixed
+    {
+        if ($value instanceof stdClass) {
+            $value = get_object_vars($value);
+        }
+
+        return is_array($value) ? array_map(self::plain(...), $value) : $value;
     }
 
     private function failure(string &$outcome): CallToolResult

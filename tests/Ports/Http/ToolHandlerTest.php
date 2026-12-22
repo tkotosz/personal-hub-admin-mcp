@@ -34,6 +34,23 @@ final class ToolHandlerTest extends TestCase
         self::assertSame('{"totalCount":2}', $answer->content[0]->text);
     }
 
+    public function testTheObjectsInsideTheArgumentsAreGivenAsArrays(): void
+    {
+        $search = StandIn::giving(new Reply([]));
+        $pipelines = TestContainer::create()->get(Pipelines::class)->with([Search::class => $search]);
+        $handler = new ToolHandler(new Tools\Search(), $pipelines, static function (): void {
+        });
+        $handler->execute(
+            ['one' => (object) ['deep' => (object) ['n' => 1.5]], 'many' => [(object) ['ok' => true], 'text', null]],
+            self::createStub(ClientGateway::class),
+        );
+
+        self::assertEquals(
+            new Input(['one' => ['deep' => ['n' => 1.5]], 'many' => [['ok' => true], 'text', null]]),
+            $search->received(),
+        );
+    }
+
     public function testRefusalIsAnMcpToolError(): void
     {
         $search = StandIn::giving(new Problem('unavailable', 'Check later.'));
