@@ -46,7 +46,8 @@ final class FoodReplies
     public static function day(string $day): array
     {
         return [
-            'day' => $day, 'missing' => ['BREAKFAST', 'DINNER'], 'complete' => true, 'values' => self::VALUES,
+            'day' => $day, 'missing' => ['BREAKFAST', 'DINNER'], 'complete' => true, 'goal' => -200,
+            'values' => self::VALUES,
             'meals' => [['kind' => 'LUNCH', 'ordered' => true, 'kcal' => 370.0, 'lines' => [self::LINE]]],
         ];
     }

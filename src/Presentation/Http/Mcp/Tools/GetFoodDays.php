@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\GetFoodDays\GetFoodDays as GetFoodDaysUseCase;
+use App\Presentation\Http\Mcp\MoreOperations;
 use App\Presentation\Http\Mcp\Tool;
 
-final class GetFoodDays implements Tool
+final class GetFoodDays implements Tool, MoreOperations
 {
     public function name(): string
     {
@@ -19,8 +20,12 @@ final class GetFoodDays implements Tool
         return 'What the owner ate, day by day: each meal with its calories, and the lunch ordered from Teletál '
             . '(also for days to come: what is for lunch). A lunch that was ordered counts by itself, one portion '
             . 'of each dish, until something else is told. missingMeals are those nobody told of yet, so the day '
-            . 'had more than eaten says: never call such a day a light one. A null is not known, never zero. All '
-            . 'of it is an estimate.';
+            . 'had more than eaten says: never call such a day a light one, nor compare it with target. target is '
+            . 'how many calories there were to eat: usuallyBurned (a day\'s average in the four weeks before) and '
+            . 'the owner\'s goal, which is below zero to lose weight and is set in Admin at /food/goal. burned is '
+            . 'the whole day\'s from the watch, activities included, and today only so far. A null is not known, '
+            . 'never zero. All of it is an estimate: compare weeks, not days, and the weight (get_weight) tells '
+            . 'whether the target holds.';
     }
 
     /** @return array<string, mixed> */
@@ -42,6 +47,7 @@ final class GetFoodDays implements Tool
     {
         return InventorySchema::record([
             'days' => InventorySchema::listOf(FoodSchema::day([
+                ...FoodSchema::energy(),
                 'orderedLunch' => FoodSchema::orNull(FoodSchema::ordered()),
             ])),
         ]);
@@ -65,6 +71,12 @@ final class GetFoodDays implements Tool
     public function operation(): string
     {
         return 'GetFoodDays';
+    }
+
+    /** @return list<string> */
+    public function moreOperations(): array
+    {
+        return ['GetBurnedDays'];
     }
 
     public function useCase(): string

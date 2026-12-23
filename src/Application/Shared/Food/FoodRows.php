@@ -27,6 +27,24 @@ final readonly class FoodRows
 
     /**
      * @param array<mixed> $day
+     * @param array<mixed> $burned the health service's of the same day; empty when it has none
+     * @return array<string, mixed> the calories burned on a day, and how many there were to eat
+     */
+    public static function energy(array $day, array $burned): array
+    {
+        $usual = $burned['usual'] ?? null;
+        $goal = $day['goal'] ?? null;
+
+        return [
+            'burned' => $burned['total'] ?? null,
+            'usuallyBurned' => $usual,
+            'goal' => $goal,
+            'target' => is_int($usual) && is_int($goal) ? $usual + $goal : null,
+        ];
+    }
+
+    /**
+     * @param array<mixed> $day
      * @return array<string, mixed> what was ordered from Teletál for a day
      */
     public static function ordered(array $day): array

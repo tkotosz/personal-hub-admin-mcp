@@ -89,6 +89,12 @@ final class FoodSchema
         ]);
     }
 
+    /** @return array<string, array<string, mixed>> the calories burned on a day, and how many there were to eat */
+    public static function energy(): array
+    {
+        return array_fill_keys(['burned', 'usuallyBurned', 'goal', 'target'], InventorySchema::numberOrNull());
+    }
+
     /** @return array<string, mixed> what was ordered from Teletál for a day */
     public static function ordered(): array
     {

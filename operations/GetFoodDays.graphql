@@ -1,6 +1,6 @@
 query GetFoodDays($from: String!, $through: String!) {
   foodDays(from: $from, through: $through) {
-    day missing complete
+    day missing complete goal
     values { kcal protein carbohydrate fat }
     meals {
       kind ordered kcal
