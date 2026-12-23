@@ -166,7 +166,7 @@ fetches the keys.
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
 | get_sleep_and_heart | `{"by":"WEEK","from":"2026-10-01"}` | The latest night and heart rate, and sleep, resting heart rate and its variability by day, week or month |
 | get_weather | `{"place":"Riverton","hours":12}` | The weather now, the coming hours and a week of days at a place the owner follows, the first one without a place |
-| get_food_days | `{"from":"2027-01-04","through":"2027-01-10"}` | What was eaten each day, meal by meal, with what nobody told of yet, and the lunch ordered from Teletál, also for days to come |
+| get_food_days | `{"from":"2027-01-04","through":"2027-01-10"}` | What was eaten each day, meal by meal, with what nobody told of yet, the calories burned and the target, and the lunch ordered from Teletál, also for days to come |
 | find_foods | `{"words":"oats"}` | The owner's own table of foods by words of their names, and every usual meal |
 | save_food | `{"name":"Oats","unit":"GRAM","values":{"kcal":370},"source":"the label"}` | Add a food after the owner's yes, or correct one by its ID; meals already entered keep their values |
 | save_usual_meal | `{"name":"Usual breakfast","foods":[{"foodId":"…","amount":60}]}` | Give foods often eaten together a name, or change one |
@@ -242,6 +242,10 @@ schema from health 1.1.0 on; it takes days only, the owner's own, and a night be
 
 `get_weather` needs the weather service's admin schema. It answers from the forecast the hub keeps, tells the wind in km/h, and
 says when that forecast could not be renewed (`isOlder`). Asked for a place the owner does not follow, it names those they do.
+
+`get_food_days` and the other food tools need the food service's admin schema from food 1.2.0 on, and `get_food_days` the
+health service's from health 1.2.0 on, for the calories burned: when health does not answer, the meals are given with
+nulls for `burned` and `target`. No tool sets the goal: the owner does, in Admin.
 
 The rule tools (`list_rules` to `switch_rule`) need the automations service's admin schema. A rule acts by itself, so an
 agent may not save one with a step that has `allowDestructive`: such a step deletes, publishes or sends mail, and

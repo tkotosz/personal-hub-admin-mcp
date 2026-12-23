@@ -23,6 +23,9 @@ final readonly class GetFoodDaysContext implements Context
     ];
     private const array COURSE = ['name' => 'Bean soup', 'kcal' => 370.0, 'allergens' => ['CELERY']];
 
+    /** Without the health service. */
+    private const array ENERGY = ['burned' => null, 'usuallyBurned' => null, 'goal' => -200, 'target' => null];
+
     public function __construct(
         private Pipelines $pipelines,
         private LastResult $last,
@@ -46,6 +49,32 @@ final readonly class GetFoodDaysContext implements Context
     public function knowsUnordered(string $day): void
     {
         $this->answers(['foodDays' => [FoodReplies::day($day)], 'foodOrderedDays' => []]);
+    }
+
+    #[Given('the owner burned :total on :day, and usually :usual')]
+    public function burned(string $total, string $day, string $usual): void
+    {
+        $number = static fn(string $text): ?int => $text === 'an unknown number' ? null : (int) $text;
+        $this->gateway->answers['GetBurnedDays'] = new Reply(['burnedDays' => [
+            ['day' => '2027-01-03', 'total' => 1, 'usual' => 1],
+            ['day' => $day, 'total' => $number($total), 'usual' => $number($usual)],
+        ]]);
+    }
+
+    #[Given('the health service gives something else')]
+    public function burnedSomethingElse(): void
+    {
+        $this->gateway->answers['GetBurnedDays'] = new Reply(['burnedDays' => [['total' => 1, 'usual' => 1]]]);
+    }
+
+    #[Then('the day has :burned burned and a target of :target')]
+    public function hasTarget(string $burned, string $target): void
+    {
+        $number = static fn(string $text): ?int => $text === 'unknown' ? null : (int) $text;
+        $days = $this->data()['days'] ?? null;
+        Assert::isArray($days);
+        Assert::isArray($days[0]);
+        Assert::same([$days[0]['burned'], $days[0]['target']], [$number($burned), $number($target)]);
     }
 
     #[Given('/^the food service (is down|answers without (?:meals|orders)) for days$/')]
@@ -86,6 +115,7 @@ final readonly class GetFoodDaysContext implements Context
     {
         Assert::same($this->data(), ['days' => [[
             ...FoodReplies::givenDay('2027-01-04'),
+            ...self::ENERGY,
             'orderedLunch' => [
                 'price' => 2400, 'kcal' => 740.0,
                 'dishes' => [[...self::DISH, 'detailsKnown' => true, 'courses' => [self::COURSE]]],
@@ -104,14 +134,15 @@ final readonly class GetFoodDaysContext implements Context
     {
         Assert::same(
             $this->data(),
-            ['days' => [[...FoodReplies::givenDay('2027-01-05'), 'orderedLunch' => null]]],
+            ['days' => [[...FoodReplies::givenDay('2027-01-05'), ...self::ENERGY, 'orderedLunch' => null]]],
         );
     }
 
     #[Then('the food service was asked for :from through :through')]
     public function wasAsked(string $from, string $through): void
     {
-        Assert::same($this->gateway->calls, [['GetFoodDays', ['from' => $from, 'through' => $through]]]);
+        $days = ['from' => $from, 'through' => $through];
+        Assert::same($this->gateway->calls, [['GetFoodDays', $days], ['GetBurnedDays', $days]]);
     }
 
     /** @param array<string, mixed> $answer */

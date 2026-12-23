@@ -1,0 +1,3 @@
+query GetBurnedDays($from: String!, $through: String!) {
+  burnedDays(from: $from, through: $through) { day total usual }
+}

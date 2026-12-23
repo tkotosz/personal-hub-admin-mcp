@@ -917,6 +917,8 @@ type SleepTrendPoint {
 enum HrvStatus { BALANCED UNBALANCED LOW POOR }
 type Hrv { lastNight: Int!, weekly: Int, usualFrom: Int, usualTo: Int, status: HrvStatus }
 type HeartDay { id: ID!, day: String!, resting: Int, lowest: Int!, highest: Int!, hrv: Hrv }
+type BurnedDay { day: String!, total: Int, resting: Int, active: Int, usual: Int }
+
 type HeartDayConnection { nodes: [HeartDay!]!, pageInfo: PageInfo!, totalCount: Int! }
 type HeartTrendPoint {
   startsOn: String!, count: Int!, averageResting: Float, lowestResting: Int, highestResting: Int, averageHrv: Float
@@ -932,6 +934,7 @@ extend type Query {
   nights(first: Int = 20, after: String, from: String, to: String): NightConnection!
   sleepTrend(by: WeightTrendPeriod! = WEEK, from: String, to: String): [SleepTrendPoint!]!
   heartDays(first: Int = 20, after: String, from: String, to: String): HeartDayConnection!
+  burnedDays(from: String!, through: String!): [BurnedDay!]!
   heartTrend(by: WeightTrendPeriod! = WEEK, from: String, to: String): [HeartTrendPoint!]!
   healthStatus: HealthStatus!
 }
@@ -1044,7 +1047,7 @@ type FoodMealLine {
 }
 type FoodMeal { kind: FoodMealKind!, ordered: Boolean!, lines: [FoodMealLine!]!, kcal: Float }
 type FoodDay {
-  day: String!, meals: [FoodMeal!]!, missing: [FoodMealKind!]!, values: FoodValues!, complete: Boolean!
+  day: String!, meals: [FoodMeal!]!, missing: [FoodMealKind!]!, values: FoodValues!, complete: Boolean!, goal: Int!
 }
 input FoodValuesInput { kcal: Float!, protein: Float, carbohydrate: Float, fat: Float }
 input SaveFoodInput {
