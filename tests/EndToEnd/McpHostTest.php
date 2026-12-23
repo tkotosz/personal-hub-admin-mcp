@@ -150,22 +150,28 @@ final class McpHostTest extends TestCase
     /** Whose mind "your own" is follows from the client the token was issued to, whoever the test wiring signs in. */
     public function testTheLoginSaysWhichAgentIsCalling(): void
     {
-        $document = Operations::document('SearchMemories');
+        $documents = [];
+        foreach (['Search', 'SearchOwnMind'] as $operation) {
+            $document = Operations::document($operation);
+            $documents['sha256:' . hash('sha256', $document)] = $document;
+        }
         $manifest = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-manifest');
         file_put_contents($manifest, json_encode([
-            'version' => 1, 'operations' => ['sha256:' . hash('sha256', $document) => $document],
+            'version' => 1, 'operations' => $documents,
         ]));
         $gateway = new InMemoryGateway();
-        $gateway->answers['SearchMemories'] = new Reply(['brainSearch' => [
-            'hits' => [], 'total' => 0, 'meaningSkipped' => false,
+        $gateway->answers['Search'] = new Reply(['search' => [
+            'nodes' => [], 'pageInfo' => ['hasNextPage' => false, 'endCursor' => null], 'totalCount' => 0,
+            'meaningSkipped' => false,
         ]]);
+        $gateway->answers['SearchOwnMind'] = new Reply(['brainSearch' => ['hits' => []]]);
         $services = [
             Operations::class => new Operations($manifest),
             Gateway::class => $gateway,
             Metrics::class => new Metrics(tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-metrics')),
         ];
         $search = ['method' => 'tools/call', 'params' => [
-            'name' => 'search_memories', 'arguments' => ['words' => 'tea', 'mind' => 'OWN'],
+            'name' => 'search', 'arguments' => ['query' => 'tea'],
         ]];
 
         $log = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-log');
@@ -179,14 +185,17 @@ final class McpHostTest extends TestCase
         }
 
         self::assertSame(
-            array_map(static fn(string $mind): array => ['SearchMemories', [
-                'words' => 'tea', 'mind' => $mind, 'deleted' => false, 'first' => 20,
+            array_map(static fn(string $mind): array => ['SearchOwnMind', [
+                'words' => 'tea', 'mind' => $mind, 'first' => 5,
             ]], ['CLAUDE', 'CHATGPT', 'GEMINI']),
-            $gateway->calls,
+            array_values(array_filter(
+                $gateway->calls,
+                static fn(array $call): bool => $call[0] === 'SearchOwnMind',
+            )),
         );
         // the log says who called, and never with what
         self::assertMatchesRegularExpression(
-            '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search_memories",'
+            '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search",'
                 . '"outcome":"ok","duration_ms":[0-9.]+\}\n'
                 . '[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n$~',
             file_get_contents($log),

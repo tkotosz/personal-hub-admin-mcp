@@ -21,7 +21,7 @@ final readonly class Catalog
             new Tools\Search(), new Tools\ActivityStatistics(), new Tools\GetSpending(),
             new Tools\GetAgenda(), new Tools\SetReminder(), new Tools\CompleteReminder(), new Tools\SnoozeReminder(),
             new Tools\UpdateReminder(), new Tools\CancelReminder(),
-            new Tools\SearchMemories(), new Tools\ListMemories(), new Tools\ReadMemory(),
+            new Tools\ListMemories(), new Tools\ReadMemory(),
             new Tools\Remember(), new Tools\CreateMemory(), new Tools\ChangeMemory(), new Tools\DeleteMemory(),
             new Tools\VoteOnMemories(),
             new Tools\ListMemoryChanges(), new Tools\UndoMemoryChange(),

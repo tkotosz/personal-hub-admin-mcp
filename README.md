@@ -113,7 +113,6 @@ fetches the keys.
 | complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
 | update_reminder | `{"id":"…","occurrence":"…","time":"10:30","repeat":null}` | Correct an open reminder of the owner; what is left out stays, null takes the time or the repeat off |
 | cancel_reminder | `{"id":"…","occurrence":"…"}` | End a reminder for good, with its whole series |
-| search_memories | `{"words":"when does my insurance end"}` | Memories of both minds by words and by meaning, best first |
 | list_memories | `{"kind":"CONTRACT"}` | The owner's memories of one kind, paged |
 | read_memory | `{"memoryId":"owner/<uuid>"}` | One memory of either mind in full: notes, links, aliases, references, properties, time and place |
 | remember | `{"memoryId":"owner/<uuid>","text":"…"}` | Add a note to an existing memory of either mind |
@@ -277,7 +276,7 @@ changes only what was given and sends all of it back. It refuses a reminder that
 is completed or canceled: `newOccurrence`, which would open it again, is never sent.
 
 Each tool's MCP annotations follow the specification's meaning: the reads (`load_mind`,
-`read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`, `search_memories`,
+`read_skill`, `search`, `activity_statistics`, `get_spending`, `get_agenda`,
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,

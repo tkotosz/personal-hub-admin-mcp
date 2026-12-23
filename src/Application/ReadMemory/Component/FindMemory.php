@@ -29,7 +29,7 @@ final readonly class FindMemory
             return $result;
         }
         if (array_key_exists('brainMemory', $result->data) && $result->data['brainMemory'] === null) {
-            return new Problem('not_found', 'There is no memory with this ID. Find it with search_memories.');
+            return new Problem('not_found', 'There is no memory with this ID. Find it with search.');
         }
         $memory = $result->data['brainMemory'] ?? null;
         if (

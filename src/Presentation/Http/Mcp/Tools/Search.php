@@ -39,6 +39,12 @@ final class Search implements Tool, MoreOperations
             'additionalProperties' => false,
         ];
     }
+    /**
+     * Extra fields are not forbidden: a conversation keeps the schema it started with, and would refuse
+     * the answers of a later version that gives more.
+     *
+     * @return array<string, mixed>
+     */
     public function outputSchema(): array
     {
         return [
@@ -75,7 +81,6 @@ final class Search implements Tool, MoreOperations
                             'foundBy',
                             'memoryId',
                         ],
-                        'additionalProperties' => false,
                     ],
                 ],
                 'pageInfo' => [
@@ -85,7 +90,6 @@ final class Search implements Tool, MoreOperations
                         'endCursor' => ['type' => ['string', 'null']],
                     ],
                     'required' => ['hasNextPage', 'endCursor'],
-                    'additionalProperties' => false,
                 ],
                 'totalCount' => ['type' => 'integer'],
                 'meaningSkipped' => ['type' => 'boolean'],
@@ -106,7 +110,6 @@ final class Search implements Tool, MoreOperations
             'type' => 'object',
             'properties' => ['text' => ['type' => 'string'], 'match' => ['type' => 'boolean']],
             'required' => ['text', 'match'],
-            'additionalProperties' => false,
         ];
     }
     public function readOnly(): bool

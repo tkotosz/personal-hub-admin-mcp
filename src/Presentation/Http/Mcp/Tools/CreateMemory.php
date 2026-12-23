@@ -26,7 +26,7 @@ final class CreateMemory implements Tool, MoreOperations
             . 'happened, its kind\'s properties, other names (aliases), links to existing memories and '
             . 'references. The memory is made first, then each note, alias, link and reference is added one by '
             . 'one and reported: the first refusal stops the rest, and the reply says what was done (with each '
-            . 'action ID, to undo it by with undo_memory_change). Search first (search_memories) so that the '
+            . 'action ID, to undo it by with undo_memory_change). Search first (search) so that the '
             . 'memory does not exist already. A web page to find again is a BOOKMARK: its title, and its address '
             . 'as the only reference, without what only tracks who shared it (utm_source, fbclid); a page that a '
             . 'memory has already is refused, naming that memory. This is not idempotent: a retry makes a second '
