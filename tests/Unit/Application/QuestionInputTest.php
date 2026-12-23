@@ -6,6 +6,8 @@ namespace App\Tests\Unit\Application;
 
 use App\Application\Shared\Questions\QuestionAnswer;
 use App\Application\Shared\Questions\QuestionInput;
+use App\Domain\Problem;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 final class QuestionInputTest extends TestCase
@@ -23,6 +25,52 @@ final class QuestionInputTest extends TestCase
             [['label' => 'Yes', 'do' => []]],
             QuestionInput::choices([['label' => 'Yes', 'color' => 'red']], 'choices'),
         );
+    }
+
+    #[DataProvider('wrongChoices')]
+    public function testWrongChoicesAreRefusedAtTheirPlace(mixed $choices, string $message): void
+    {
+        self::assertEquals(new Problem('invalid_input', $message), QuestionInput::choices($choices, 'choices'));
+    }
+
+    /** @return iterable<string, array{mixed, string}> */
+    public static function wrongChoices(): iterable
+    {
+        $list = 'choices must be a list of 1 to 5 choices.';
+        $yes = ['label' => 'Yes'];
+        yield 'a word' => ['Yes', $list];
+        yield 'none' => [[], $list];
+        yield 'by name' => [['yes' => $yes], $list];
+        yield 'six' => [array_fill(0, 6, $yes), $list];
+        yield 'a word as choice' => [[$yes, 'No'], 'Choice 2 needs a label.'];
+        yield 'no label' => [
+            [$yes, $yes, ['do' => []]],
+            'Choice 3: label must be 1 to 60 characters, not only spaces.',
+        ];
+        $steps = 'Choice 1: do must be a list of at most 10 steps.';
+        yield 'a word as steps' => [[$yes + ['do' => 'stop']], $steps];
+        yield 'steps by name' => [[$yes + ['do' => ['first' => ['stop' => true]]]], $steps];
+        yield 'eleven steps' => [[$yes + ['do' => array_fill(0, 11, ['stop' => true])]], $steps];
+    }
+
+    public function testOnlyAPathOfAdminIsALink(): void
+    {
+        $problem = new Problem('invalid_input', 'link must be a path in the Admin app, starting with /.');
+        foreach (['bills', '//example.com', 'https://example.com/', '', 7, null] as $wrong) {
+            self::assertEquals($problem, QuestionInput::link($wrong, 'link'));
+        }
+        self::assertEquals(
+            new Problem('invalid_input', 'expiresIn must be a length of time: 90m, 12h or 14d.'),
+            QuestionInput::duration(14, 'expiresIn'),
+        );
+    }
+
+    public function testTheAnswerIsTheLabelOfTheChoiceMade(): void
+    {
+        $choices = [['index' => 1, 'label' => 'Yes'], ['index' => 2, 'label' => 'No']];
+        $row = QuestionAnswer::row(['choice' => 2, 'choices' => $choices]);
+        self::assertSame(['Yes', 'No'], $row['choices']);
+        self::assertSame('No', $row['answer']);
     }
 
     public function testLengthsOfTimeAndPaths(): void
