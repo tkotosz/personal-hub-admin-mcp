@@ -867,7 +867,7 @@ extend type Query {
   syncSources(first: Int = 20, after: String): SyncSourceConnection!
   syncItems(first: Int = 20, after: String, source: String, since: DateTime): SyncItemConnection!
 }
-# The health service, as its schema/admin.graphql has it: what get_weight uses.
+# The health service, as its schema/admin.graphql has it: what get_weight and get_sleep_and_heart use.
 enum WeightTrendPeriod { DAY WEEK MONTH }
 type WeighIn {
   id: ID!, measuredAt: DateTime!, day: String!, weightKilograms: Float!, bmi: Float, bodyFatPercent: Float
@@ -878,6 +878,23 @@ type WeightTrendPoint {
   startsOn: String!, count: Int!, averageKilograms: Float!, lowestKilograms: Float!, highestKilograms: Float!
   bodyFatPercent: Float, muscleMassKilograms: Float
 }
+type Night {
+  id: ID!, day: String!, startedAt: DateTime!, endedAt: DateTime!, bedtime: String!, wakeTime: String!
+  asleepMinutes: Int!, napMinutes: Int!, deepMinutes: Int, lightMinutes: Int, remMinutes: Int, awakeMinutes: Int
+  score: Int, averageHeartRate: Int
+}
+type NightConnection { nodes: [Night!]!, pageInfo: PageInfo!, totalCount: Int! }
+type SleepTrendPoint {
+  startsOn: String!, count: Int!, averageMinutes: Int!, shortestMinutes: Int!, longestMinutes: Int!, deepMinutes: Int
+  lightMinutes: Int, remMinutes: Int, awakeMinutes: Int, score: Float, averageHeartRate: Float
+}
+enum HrvStatus { BALANCED UNBALANCED LOW POOR }
+type Hrv { lastNight: Int!, weekly: Int, usualFrom: Int, usualTo: Int, status: HrvStatus }
+type HeartDay { id: ID!, day: String!, resting: Int, lowest: Int!, highest: Int!, hrv: Hrv }
+type HeartDayConnection { nodes: [HeartDay!]!, pageInfo: PageInfo!, totalCount: Int! }
+type HeartTrendPoint {
+  startsOn: String!, count: Int!, averageResting: Float, lowestResting: Int, highestResting: Int, averageHrv: Float
+}
 type HealthSyncProblem { message: String!, whatToDo: String!, ownerMustAct: Boolean! }
 type HealthStatus {
   lastSyncAt: DateTime, lastSuccessAt: DateTime, failingSince: DateTime, problem: HealthSyncProblem
@@ -886,5 +903,9 @@ type HealthStatus {
 extend type Query {
   weighIns(first: Int = 20, after: String, from: DateTime, to: DateTime): WeighInConnection!
   weightTrend(by: WeightTrendPeriod! = WEEK, from: DateTime, to: DateTime): [WeightTrendPoint!]!
+  nights(first: Int = 20, after: String, from: String, to: String): NightConnection!
+  sleepTrend(by: WeightTrendPeriod! = WEEK, from: String, to: String): [SleepTrendPoint!]!
+  heartDays(first: Int = 20, after: String, from: String, to: String): HeartDayConnection!
+  heartTrend(by: WeightTrendPeriod! = WEEK, from: String, to: String): [HeartTrendPoint!]!
   healthStatus: HealthStatus!
 }
