@@ -1,0 +1,6 @@
+mutation WithdrawQuestion($id: ID!) {
+  withdrawAutomationDecision(id: $id) {
+    decision { id question status choices { index label } choice comment error runId askedAt expiresAt endedAt }
+    userErrors { path code message }
+  }
+}

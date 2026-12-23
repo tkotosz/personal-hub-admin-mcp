@@ -49,7 +49,8 @@ final class RuleInputTest extends TestCase
         self::assertSame($document, RuleInput::document($document, 'document'));
         self::assertEquals(
             new Problem('invalid_input', 'Step 2 has allowDestructive: a step that deletes, publishes or sends mail '
-                . 'is allowed by the owner only. Give them the document to save in Admin (/automations).'),
+                . 'is allowed by the owner only. Give them the document to save in Admin (/automations), '
+                . 'or put the step in a choice of an ask step: the owner sees it there each time, and picks it.'),
             RuleInput::documentToSave($document, 'document'),
         );
     }

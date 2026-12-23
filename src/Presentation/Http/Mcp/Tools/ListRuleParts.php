@@ -20,7 +20,8 @@ final class ListRuleParts implements Tool
         return 'What an automation rule can be built from: the events that can start it or that it can '
             . 'wait for, and the actions a call step can run. Without arguments every one by name. '
             . 'Then give actions the names you want to use, to get what each does and takes. '
-            . 'ownerOnly: it deletes, publishes or sends mail, so save_rule refuses it.';
+            . 'ownerOnly: it deletes, publishes or sends mail, so save_rule takes it only in a choice of an '
+            . 'ask step, and ask_owner in a choice.';
     }
 
     /** @return array<string, mixed> */

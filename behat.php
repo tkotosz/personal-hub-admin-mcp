@@ -9,6 +9,7 @@ use App\Tests\Application\AddItemContext;
 use App\Tests\Application\AddItemNoteContext;
 use App\Tests\Application\AddPurchaseContext;
 use App\Tests\Application\AnswerReviewContext;
+use App\Tests\Application\AskOwnerContext;
 use App\Tests\Application\AssignBillContext;
 use App\Tests\Application\AttachFileContext;
 use App\Tests\Application\BillsContext;
@@ -50,6 +51,7 @@ use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
 use App\Tests\Application\ListMemoriesContext;
 use App\Tests\Application\ListMemoryChangesContext;
+use App\Tests\Application\ListQuestionsContext;
 use App\Tests\Application\ListRulePartsContext;
 use App\Tests\Application\ListRulesContext;
 use App\Tests\Application\ListSourceItemsContext;
@@ -61,6 +63,7 @@ use App\Tests\Application\MarkStatementSentContext;
 use App\Tests\Application\MediaContext;
 use App\Tests\Application\MoveFileContext;
 use App\Tests\Application\PhotosContext;
+use App\Tests\Application\QuestionsContext;
 use App\Tests\Application\ReadMemoryContext;
 use App\Tests\Application\ReadSkillContext;
 use App\Tests\Application\RememberContext;
@@ -85,6 +88,7 @@ use App\Tests\Application\UpdateReminderContext;
 use App\Tests\Application\UseCouponContext;
 use App\Tests\Application\VoidStatementContext;
 use App\Tests\Application\VoteOnMemoriesContext;
+use App\Tests\Application\WithdrawQuestionContext;
 use App\Tests\TestContainer;
 use Behat\Config\Config;
 use Behat\Config\Profile;
@@ -123,6 +127,10 @@ return new Config()->withProfile(
             SaveMediaContext::class,
             DeleteMemoryContext::class,
             RulesContext::class,
+            QuestionsContext::class,
+            AskOwnerContext::class,
+            ListQuestionsContext::class,
+            WithdrawQuestionContext::class,
             ListRulesContext::class,
             GetRuleContext::class,
             GetRuleRunContext::class,

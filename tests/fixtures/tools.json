@@ -13033,7 +13033,7 @@
         true
     ],
     "list_rule_parts": [
-        "What an automation rule can be built from: the events that can start it or that it can wait for, and the actions a call step can run. Without arguments every one by name. Then give actions the names you want to use, to get what each does and takes. ownerOnly: it deletes, publishes or sends mail, so save_rule refuses it.",
+        "What an automation rule can be built from: the events that can start it or that it can wait for, and the actions a call step can run. Without arguments every one by name. Then give actions the names you want to use, to get what each does and takes. ownerOnly: it deletes, publishes or sends mail, so save_rule takes it only in a choice of an ask step, and ask_owner in a choice.",
         {
             "type": "object",
             "properties": {
@@ -13210,7 +13210,7 @@
         true
     ],
     "save_rule": [
-        "Make an automation rule, or with ruleId replace one (its whole document; get_rule has the present one). A rule acts by itself from then on and a new one is on at once, so save only what the owner asked for, after try_rule. document is {\"trigger\": T, \"steps\": [S, …]}. T: {\"event\": \"sync.item.received\"}, {\"schedule\": {\"cron\": \"0 8 * * 1-5\"}} (the owner's time zone; or {\"at\": moment}, {\"every\": \"1h\"}) or {\"manual\": {\"inputs\": {\"name\": \"String\"}}}. S has an optional id and if (a condition or a list; the step is skipped unless they hold) and one of: check (conditions; the run stops quietly unless all hold), call (an action from list_rule_parts) with inputs, wait (events with match) with timeout, delay (\"2d\"), notify {title, text, link, urgency: low|normal|high, once: true to switch the rule off after its first notification}, reminder, stop. A condition is {\"value\": \"{{ trigger.data.source }}\", \"equals\": \"telex\"}, with one of equals, notEquals, in, notIn, exists, contains, hasAny, hasPhrase, lacksPhrase, matches (* is any text), greaterThan, lessThan, within, olderThan. References: {{ trigger.data.… }}, {{ trigger.inputs.… }}, {{ steps.<id>.… }}. A step with allowDestructive is refused: the owner saves such a rule in Admin.",
+        "Make an automation rule, or with ruleId replace one (its whole document; get_rule has the present one). A rule acts by itself from then on and a new one is on at once, so save only what the owner asked for, after try_rule. document is {\"trigger\": T, \"steps\": [S, …]}. T: {\"event\": \"sync.item.received\"}, {\"schedule\": {\"cron\": \"0 8 * * 1-5\"}} (the owner's time zone; or {\"at\": moment}, {\"every\": \"1h\"}) or {\"manual\": {\"inputs\": {\"name\": \"String\"}}}. S has an optional id and if (a condition or a list; the step is skipped unless they hold) and one of: check (conditions; the run stops quietly unless all hold), call (an action from list_rule_parts) with inputs, wait (events with match) with timeout, delay (\"2d\"), notify {title, text, link, urgency: low|normal|high, once: true to switch the rule off after its first notification}, reminder, stop, ask {question, text, link, key, expiresIn, choices: [{label, do: [S, …]}]} (the owner picks on the page To decide, then the steps of that choice run). A condition is {\"value\": \"{{ trigger.data.source }}\", \"equals\": \"telex\"}, with one of equals, notEquals, in, notIn, exists, contains, hasAny, hasPhrase, lacksPhrase, matches (* is any text), greaterThan, lessThan, within, olderThan. References: {{ trigger.data.… }}, {{ trigger.inputs.… }}, {{ steps.<id>.… }}. A step with allowDestructive is refused: the owner saves such a rule in Admin; in a choice of ask it is allowed, as the owner sees it and picks it.",
         {
             "type": "object",
             "properties": {
@@ -13445,6 +13445,474 @@
         [
             "SwitchRuleOff"
         ]
+    ],
+    "ask_owner": [
+        "Put a question on the owner's page To decide, with a notification: for a decision that need not be made in this conversation, or for something only the owner may do. When they are here, ask them here. Each choice carries what it does: once the owner picks it, its steps run at once, without you. do is a list of steps as in save_rule (call an action from list_rule_parts with inputs, reminder, notify, delay, wait, check, stop); left out, the answer is only kept. The owner sees every action with its inputs, so an ownerOnly action is allowed here, with allowDestructive: true on its step. Values are fixed now; a step may only refer to earlier steps of its own choice, {{ steps.<id>.… }}. With one or two short choices the notification has buttons. Reuse key to make a retry safe. list_questions has the answer.",
+        {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Short and complete, in the owner's words."
+                },
+                "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "What to know to decide."
+                },
+                "link": {
+                    "type": "string",
+                    "pattern": "^/([^/]|$)",
+                    "description": "Where to read more: an adminPath."
+                },
+                "choices": {
+                    "type": "array",
+                    "minItems": 1,
+                    "maxItems": 5,
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "label": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 60,
+                                "description": "What the button says."
+                            },
+                            "do": {
+                                "type": "array",
+                                "maxItems": 10,
+                                "items": {
+                                    "type": "object"
+                                }
+                            }
+                        },
+                        "required": [
+                            "label"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "expiresIn": {
+                    "type": "string",
+                    "pattern": "^[1-9][0-9]{0,5}[mhd]$",
+                    "description": "12h, 14d: after that it no longer matters. Left out: it waits."
+                },
+                "urgency": {
+                    "type": "string",
+                    "enum": [
+                        "low",
+                        "normal",
+                        "high"
+                    ],
+                    "default": "normal"
+                },
+                "key": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What it is about, the same for a retry."
+                }
+            },
+            "required": [
+                "question",
+                "choices",
+                "key"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "question": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": [
+                                "OPEN",
+                                "ANSWERED",
+                                "EXPIRED",
+                                "WITHDRAWN"
+                            ]
+                        },
+                        "choices": {
+                            "type": "array",
+                            "items": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "answer": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "comment": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "error": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "runId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "askedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "expiresAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "endedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "question",
+                        "status",
+                        "choices",
+                        "answer",
+                        "comment",
+                        "error",
+                        "runId",
+                        "askedAt",
+                        "expiresAt",
+                        "endedAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "question"
+            ]
+        },
+        "AskOwner",
+        false,
+        false,
+        true
+    ],
+    "list_questions": [
+        "The questions you put to the owner with ask_owner, newest first, with what became of each: OPEN (error says why it is open again: what the answer started did not work), ANSWERED (answer is the label of the choice, comment what the owner added; its steps have run, or are running), EXPIRED or WITHDRAWN. One that is over is kept for 90 days.",
+        {
+            "type": "object",
+            "properties": {
+                "status": {
+                    "type": "string",
+                    "enum": [
+                        "OPEN",
+                        "ANSWERED",
+                        "EXPIRED",
+                        "WITHDRAWN"
+                    ],
+                    "description": "Left out: every one."
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20
+                },
+                "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The previous page's nextCursor."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "questions": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "question": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": "string",
+                                "enum": [
+                                    "OPEN",
+                                    "ANSWERED",
+                                    "EXPIRED",
+                                    "WITHDRAWN"
+                                ]
+                            },
+                            "choices": {
+                                "type": "array",
+                                "items": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "answer": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "comment": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "error": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "runId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "askedAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "expiresAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "endedAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "question",
+                            "status",
+                            "choices",
+                            "answer",
+                            "comment",
+                            "error",
+                            "runId",
+                            "askedAt",
+                            "expiresAt",
+                            "endedAt",
+                            "adminPath"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "nextCursor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "questions",
+                "totalCount",
+                "nextCursor"
+            ]
+        },
+        "ListQuestions",
+        true,
+        false,
+        true
+    ],
+    "withdraw_question": [
+        "Take back an open question of yours, when it no longer matters or was settled in another way: it leaves the owner's page and devices. To ask it differently, ask a new one with another key.",
+        {
+            "type": "object",
+            "properties": {
+                "questionId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From list_questions or ask_owner."
+                }
+            },
+            "required": [
+                "questionId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "question": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "question": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "status": {
+                            "type": "string",
+                            "enum": [
+                                "OPEN",
+                                "ANSWERED",
+                                "EXPIRED",
+                                "WITHDRAWN"
+                            ]
+                        },
+                        "choices": {
+                            "type": "array",
+                            "items": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "answer": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "comment": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "error": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "runId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "askedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "expiresAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "endedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "question",
+                        "status",
+                        "choices",
+                        "answer",
+                        "comment",
+                        "error",
+                        "runId",
+                        "askedAt",
+                        "expiresAt",
+                        "endedAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "question"
+            ]
+        },
+        "WithdrawQuestion",
+        false,
+        true,
+        true
     ],
     "browse_files": [
         "What is in a folder of the hub's files: its folders, and its files by name with their ids. Without a path the folders at the top. Use it to see what is there (what waits in inbox, which papers a folder has); to find a file by its words use search. The content of a file can't be read here: give the owner its adminPath.",
