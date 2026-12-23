@@ -363,7 +363,7 @@
         false
     ],
     "search": [
-        "Find matching records across Hub services. Use filters to narrow results and page with the returned cursor.",
+        "Find anything in the hub, by words and by meaning: a question finds what answers it, in another language too. Best first: the owner's memories, things, bills, activities, files, media and more. memoryId is the memory to read with read_memory (the hit itself, or the one about it). ownMemories are the best few of your own mind; null when they were not looked for (a later page, or a filter that leaves memories out) or could not be. Narrow with services (brain, inventory, bills…) or types (memory, item, bill…), page with the returned cursor. meaningSkipped true: only words were used, so try again a little later when nothing fits.",
         {
             "type": "object",
             "properties": {
@@ -467,6 +467,22 @@
                                     "null"
                                 ],
                                 "format": "date-time"
+                            },
+                            "foundBy": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string",
+                                    "enum": [
+                                        "WORDS",
+                                        "MEANING"
+                                    ]
+                                }
+                            },
+                            "memoryId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
                             }
                         },
                         "required": [
@@ -477,7 +493,9 @@
                             "titleParts",
                             "snippet",
                             "link",
-                            "date"
+                            "date",
+                            "foundBy",
+                            "memoryId"
                         ],
                         "additionalProperties": false
                     }
@@ -503,18 +521,74 @@
                 },
                 "totalCount": {
                     "type": "integer"
+                },
+                "meaningSkipped": {
+                    "type": "boolean"
+                },
+                "ownMemories": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "matchedIn": {
+                                "type": "array",
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "memoryId": {
+                                "type": "string",
+                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            },
+                            "kind": {
+                                "type": "string"
+                            },
+                            "title": {
+                                "type": "string"
+                            },
+                            "happenedFrom": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "happenedTo": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "deleted": {
+                                "type": "boolean"
+                            }
+                        },
+                        "required": [
+                            "memoryId",
+                            "kind",
+                            "title",
+                            "matchedIn"
+                        ]
+                    }
                 }
             },
             "required": [
                 "nodes",
                 "pageInfo",
-                "totalCount"
+                "totalCount",
+                "meaningSkipped",
+                "ownMemories"
             ]
         },
         "Search",
         true,
         false,
-        true
+        true,
+        [
+            "SearchOwnMind"
+        ]
     ],
     "activity_statistics": [
         "Get activity totals grouped by period or sport; distances and climbing are meters, durations are seconds, and periods use UTC.",

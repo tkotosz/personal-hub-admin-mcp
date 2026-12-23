@@ -5,8 +5,9 @@ const schema = buildSchema(readFileSync('schema.graphql','utf8'));
 const row={id:'r1',title:'Dentist',date:'2027-01-15',occurrence:'jan',dueAt:'2027-01-15T08:00:00Z',status:'OPEN',revision:1,source:'owner',sourceRevision:1,key:'first',definition:{}};
 const pageInfo={hasNextPage:false,endCursor:null};
 const rootValue={
-  search:({after,query})=>({nodes:[{service:'inventory',type:'item',documentId:after?'2':'1',title:query,titleParts:[{text:query,match:true}],link:'/inventory',snippet:[]}],
-    totalCount:2,pageInfo:after?pageInfo:{hasNextPage:true,endCursor:'next'}}),
+  search:({after,query})=>({nodes:[{service:'inventory',type:'item',documentId:after?'2':'1',title:query,titleParts:[{text:query,match:true}],link:'/inventory',snippet:[],foundBy:['WORDS']}],
+    totalCount:2,meaningSkipped:false,pageInfo:after?pageInfo:{hasNextPage:true,endCursor:'next'}}),
+  brainSearch:()=>({hits:[],total:0,meaningSkipped:false}),
   activityTotals:()=>[{key:'2026',count:3,distanceMeters:1234.5,durationSeconds:456,elevationGainMeters:20}],
   itemSpending:()=>[{year:2026,itemCount:2,totals:[{amount:'1.20',currency:'EUR'},{amount:'500',currency:'HUF'}]}],
   automationAgenda:()=>({nodes:[row],totalCount:1,userErrors:[],pageInfo}),

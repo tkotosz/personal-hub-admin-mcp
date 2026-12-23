@@ -2,10 +2,12 @@ scalar DateTime
 scalar JSON
 type PageInfo { hasNextPage: Boolean!, endCursor: String }
 type UserError { path: [String!], code: String!, message: String! }
-type SearchHitConnection { nodes: [SearchHit!]!, pageInfo: PageInfo!, totalCount: Int! }
+type SearchHitConnection { nodes: [SearchHit!]!, pageInfo: PageInfo!, totalCount: Int!, meaningSkipped: Boolean! }
+enum SearchFoundBy { WORDS MEANING }
 type TextPart { text: String!, match: Boolean! }
 type SearchHit {
   service: String!, type: String!, documentId: String!, title: String!, titleParts: [TextPart!]!, snippet: [TextPart!]!, link: String!, date: DateTime
+  foundBy: [SearchFoundBy!]!, memoryLink: String
 }
 enum TotalsGroup { YEAR MONTH WEEK SPORT ALL }
 type ActivityTotals { key: String!, count: Int!, distanceMeters: Float!, durationSeconds: Int!, elevationGainMeters: Float! }

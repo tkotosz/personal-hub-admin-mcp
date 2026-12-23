@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\Search\Search as SearchUseCase;
+use App\Presentation\Http\Mcp\MoreOperations;
 use App\Presentation\Http\Mcp\Tool;
 
-final class Search implements Tool
+final class Search implements Tool, MoreOperations
 {
     public function name(): string
     {
@@ -15,8 +16,13 @@ final class Search implements Tool
     }
     public function description(): string
     {
-        return 'Find matching records across Hub services. Use filters to narrow results and page '
-            . 'with the returned cursor.';
+        return 'Find anything in the hub, by words and by meaning: a question finds what answers it, in another '
+            . 'language too. Best first: the owner\'s memories, things, bills, activities, files, media and more. '
+            . 'memoryId is the memory to read with read_memory (the hit itself, or the one about it). ownMemories are '
+            . 'the best few of your own mind; null when they were not looked for (a later page, or a filter that '
+            . 'leaves memories out) or could not be. Narrow with services (brain, inventory, bills…) or types '
+            . '(memory, item, bill…), page with the returned cursor. meaningSkipped true: only words were used, so '
+            . 'try again a little later when nothing fits.';
     }
     public function inputSchema(): array
     {
@@ -51,6 +57,11 @@ final class Search implements Tool
                             'snippet' => ['type' => 'array', 'items' => self::part()],
                             'link' => ['type' => ['string', 'null']],
                             'date' => ['type' => ['string', 'null'], 'format' => 'date-time'],
+                            'foundBy' => [
+                                'type' => 'array',
+                                'items' => ['type' => 'string', 'enum' => ['WORDS', 'MEANING']],
+                            ],
+                            'memoryId' => ['type' => ['string', 'null']],
                         ],
                         'required' => [
                             'service',
@@ -61,6 +72,8 @@ final class Search implements Tool
                             'snippet',
                             'link',
                             'date',
+                            'foundBy',
+                            'memoryId',
                         ],
                         'additionalProperties' => false,
                     ],
@@ -75,8 +88,15 @@ final class Search implements Tool
                     'additionalProperties' => false,
                 ],
                 'totalCount' => ['type' => 'integer'],
+                'meaningSkipped' => ['type' => 'boolean'],
+                'ownMemories' => [
+                    'type' => ['array', 'null'],
+                    'items' => BrainSchema::memory([
+                        'matchedIn' => ['type' => 'array', 'items' => ['type' => 'string']],
+                    ]),
+                ],
             ],
-            'required' => ['nodes', 'pageInfo', 'totalCount'],
+            'required' => ['nodes', 'pageInfo', 'totalCount', 'meaningSkipped', 'ownMemories'],
         ];
     }
     /** @return array<string, mixed> */
@@ -106,6 +126,11 @@ final class Search implements Tool
     public function operation(): string
     {
         return 'Search';
+    }
+
+    public function moreOperations(): array
+    {
+        return ['SearchOwnMind'];
     }
 
     public function useCase(): string

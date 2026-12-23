@@ -9,14 +9,19 @@ use App\Domain\Input;
 use App\Domain\Problem;
 use App\Domain\Reply;
 
+/** What the hub's search finds, and beside it what the agent's own mind holds on the same words. */
 final readonly class FindResults
 {
-    public function __construct(private Gateway $gateway)
+    public function __construct(private Gateway $gateway, private OwnMind $ownMind)
     {
     }
 
     public function __invoke(Input $input): Reply|Problem
     {
-        return $this->gateway->execute('Search', $input->data);
+        $found = $this->gateway->execute('Search', $input->data);
+
+        return $found instanceof Problem
+            ? $found
+            : new Reply(['ownMemories' => $this->ownMind->memoriesFor($input)] + $found->data);
     }
 }

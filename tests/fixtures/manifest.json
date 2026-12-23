@@ -1,7 +1,8 @@
 {
   "version": 1,
   "operations": {
-    "sha256:062eb1a75f817cc54f54d630c482545a23b2a6beb7bf9059e28f2a13e1de7333": "query Search($query: String!, $services: [String!], $types: [String!], $first: Int = 20, $after: String) {\n  search(query: $query, services: $services, types: $types, first: $first, after: $after) {\n    nodes { service type documentId title titleParts { text match } snippet { text match } link date }\n    pageInfo { hasNextPage endCursor }\n    totalCount\n  }\n}\n",
-    "sha256:eca2a9b0a0524f5a543e76adf933990a50b81fb1053ee22f7056d2802529de9d": "mutation SetReminder($definition: JSON!, $key: String) {\n  createAutomationReminder(definition: $definition, key: $key) {\n    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source definition }\n    userErrors { path code message }\n  }\n}\n"
+    "sha256:36c7a7c65a6eed066e056870737cbbb800fd769915d58110867165a946e4142c": "query Search($query: String!, $services: [String!], $types: [String!], $first: Int = 20, $after: String) {\n  search(query: $query, services: $services, types: $types, first: $first, after: $after) {\n    nodes { service type documentId title titleParts { text match } snippet { text match } link date foundBy memoryLink }\n    pageInfo { hasNextPage endCursor }\n    totalCount\n    meaningSkipped\n  }\n}\n",
+    "sha256:eca2a9b0a0524f5a543e76adf933990a50b81fb1053ee22f7056d2802529de9d": "mutation SetReminder($definition: JSON!, $key: String) {\n  createAutomationReminder(definition: $definition, key: $key) {\n    reminder { id title status occurrence date dueAt nextAlert snoozedUntil revision source definition }\n    userErrors { path code message }\n  }\n}\n",
+    "sha256:0e8f3d8b9b564cefcc1dc7f246755c7e5c876906f7511fad10196bd26a103347": "query SearchOwnMind($words: String!, $mind: BrainSearchMind!, $first: Int!) {\n  brainSearch(words: $words, mind: $mind, first: $first) {\n    hits { memory { id kind title } matchedIn }\n  }\n}\n"
   }
 }

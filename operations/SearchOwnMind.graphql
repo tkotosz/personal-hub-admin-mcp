@@ -1,0 +1,5 @@
+query SearchOwnMind($words: String!, $mind: BrainSearchMind!, $first: Int!) {
+  brainSearch(words: $words, mind: $mind, first: $first) {
+    hits { memory { id kind title } matchedIn }
+  }
+}
