@@ -822,6 +822,28 @@ extend type Mutation {
   disableAutomationRule(id: ID!): AutomationRulePayload!
 }
 
+# Questions for the owner whose choices carry what they do (automations 1.1.0).
+enum AutomationDecisionStatus { OPEN ANSWERED EXPIRED WITHDRAWN }
+type AutomationDecision {
+  id: ID!, question: String!, text: String, link: String, askedBy: String!, ruleId: ID
+  status: AutomationDecisionStatus!, choices: [AutomationDecisionChoice!]!, choice: Int, comment: String, runId: ID
+  error: String, askedAt: DateTime!, expiresAt: DateTime, endedAt: DateTime
+}
+type AutomationDecisionChoice { index: Int!, label: String!, actions: [AutomationDecisionAction!]! }
+type AutomationDecisionAction { kind: String!, tool: String, destructive: Boolean!, details: JSON, conditions: JSON }
+type AutomationDecisionConnection { nodes: [AutomationDecision!]!, pageInfo: PageInfo!, totalCount: Int! }
+type AutomationDecisionPayload { decision: AutomationDecision, userErrors: [UserError!]! }
+input AskAutomationDecisionInput {
+  question: String!, text: String, link: String, choices: JSON!, expiresIn: String, urgency: String, key: String
+}
+extend type Query {
+  automationDecisions(status: AutomationDecisionStatus, first: Int, after: String): AutomationDecisionConnection!
+}
+extend type Mutation {
+  askAutomationDecision(input: AskAutomationDecisionInput!): AutomationDecisionPayload!
+  withdrawAutomationDecision(id: ID!): AutomationDecisionPayload!
+}
+
 # Folders of files, browsed.
 type Folder { name: String!, fileCount: Int!, size: Float! }
 type BrowsedFile { id: ID!, name: String!, size: Float!, mediaType: String!, updatedAt: DateTime! }

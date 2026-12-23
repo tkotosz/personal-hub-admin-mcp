@@ -43,6 +43,7 @@ final readonly class Catalog
             new Tools\GetSleepAndHeart(),
             new Tools\ListRules(), new Tools\GetRule(), new Tools\GetRuleRun(), new Tools\ListRuleParts(),
             new Tools\TryRule(), new Tools\SaveRule(), new Tools\SwitchRule(),
+            new Tools\AskOwner(), new Tools\ListQuestions(), new Tools\WithdrawQuestion(),
             new Tools\BrowseFiles(), new Tools\ListSourceItems(), new Tools\GetHubStatus(),
         ];
         $byName = [];

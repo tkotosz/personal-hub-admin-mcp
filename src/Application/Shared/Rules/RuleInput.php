@@ -26,7 +26,7 @@ final readonly class RuleInput
 
     /**
      * A document an agent may save: a rule runs by itself, so a step that deletes, publishes or sends
-     * mail is the owner's to allow.
+     * mail is the owner's to allow. In a choice of an `ask` step they do, each time they pick it.
      *
      * @return array<mixed>|Problem
      */
@@ -41,7 +41,8 @@ final readonly class RuleInput
             if (is_array($step) && ($step['allowDestructive'] ?? false) !== false) {
                 return new Problem('invalid_input', 'Step ' . ((int) $index + 1) . ' has allowDestructive: a step that '
                     . 'deletes, publishes or sends mail is allowed by the owner only. Give them the document to '
-                    . 'save in Admin (/automations).');
+                    . 'save in Admin (/automations), or put the step in a choice of an ask step: the owner sees it '
+                    . 'there each time, and picks it.');
             }
         }
 

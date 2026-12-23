@@ -1,0 +1,6 @@
+mutation AskOwner($input: AskAutomationDecisionInput!) {
+  askAutomationDecision(input: $input) {
+    decision { id question status choices { index label } choice comment error runId askedAt expiresAt endedAt }
+    userErrors { path code message }
+  }
+}

@@ -1,0 +1,7 @@
+query ListQuestions($status: AutomationDecisionStatus, $first: Int, $after: String) {
+  automationDecisions(status: $status, first: $first, after: $after) {
+    nodes { id question status choices { index label } choice comment error runId askedAt expiresAt endedAt }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

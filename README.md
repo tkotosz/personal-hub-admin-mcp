@@ -173,6 +173,9 @@ fetches the keys.
 | try_rule | `{"document":{"trigger":{"event":"sync.item.received"},"steps":[…]},"event":{…}}` | What a rule would do, without doing it, or everything wrong with it |
 | save_rule | `{"name":"Tell me about new ferries","document":{…}}` | Make a rule, on at once, or replace one (`ruleId`) |
 | switch_rule | `{"ruleId":"…","on":false}` | Turn a rule on or off |
+| ask_owner | `{"question":"Two bookmarks are the same page. Delete the older one?","choices":[{"label":"Delete it","do":[…]},{"label":"Keep both"}],"key":"bookmarks-1"}` | Ask the owner to decide; the steps of the choice they pick run at once |
+| list_questions | `{"status":"ANSWERED"}` | What the agent asked, with the owner's answers, paged |
+| withdraw_question | `{"questionId":"…"}` | Take back an open question of the agent's own |
 | browse_files | `{"path":"documents/2026"}` | The folders and files in a folder, or the folders at the top, paged |
 | list_source_items | `{"source":"ferry-news","since":"2026-12-20"}` | What came from the outside sources, with the fields a rule can use, paged |
 | get_hub_status | `{}` | The services that are not well, the connections, the outside sources and the latest failed runs |
@@ -236,7 +239,13 @@ agent may not save one with a step that has `allowDestructive`: such a step dele
 `save_rule` refuses it before anything is sent. The owner saves that rule in Admin. The automations service refuses a call
 to such an action without `allowDestructive`, so the two together keep them out. `list_rule_parts` marks these actions
 `ownerOnly`, and `try_rule` takes them, since it does nothing. A refused document is answered with everything wrong in it,
-each at its place. No tool deletes a rule, runs one now, or decides an uncertain run.
+each at its place. No tool deletes a rule, runs one now, or decides an uncertain run. In a choice of an `ask` step
+such a step is allowed: the owner sees it and picks it, each time.
+
+The question tools (`ask_owner`, `list_questions`, `withdraw_question`) need automations 1.1.0. Only the owner answers, in
+Admin: no tool does, and the service refuses an agent. So an agent may propose there what it may not do itself. The
+service gives an agent only its own questions. The same `key` again gives the question asked before; with other words it
+is a conflict.
 
 `list_source_items` needs the sync service's admin schema. `get_hub_status` asks the journal (`serviceStates`),
 connections, sync and automations in turn. A part that did not answer is null and named in `notKnown`; the tool fails only
@@ -273,16 +282,16 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `find_media`,
-`list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
+`list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url` and `attach_file` only add (not destructive);
+`add_item_note`, `ask_owner`, `get_upload_url` and `attach_file` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
-`remove_item_entry`, `move_file`, `save_media`, `save_rule`, `switch_rule` and the other bills tools
-change or end what is there (destructive). `set_reminder` is idempotent through its key, snooze,
+`remove_item_entry`, `move_file`, `save_media`, `save_rule`, `switch_rule`, `withdraw_question` and the other bills tools
+change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
-proposal decided, the rule gone), as are `mark_item_gone` and `remove_item_entry`; `update_item` sets the same
+proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry` and `withdraw_question`; `update_item` sets the same
 fields again, `move_file` the same path, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,

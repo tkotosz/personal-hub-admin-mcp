@@ -43,7 +43,7 @@ final readonly class RuleAnswer
     }
 
     /** Everything wrong in a document; null when nothing is, or when it is something else that went wrong. */
-    public static function wrongInDocument(mixed $errors): ?Problem
+    public static function wrongInDocument(mixed $errors, string $what = 'rule'): ?Problem
     {
         $places = [];
         foreach (is_array($errors) ? $errors : [] as $error) {
@@ -60,7 +60,7 @@ final readonly class RuleAnswer
         }
         $more = count($places) - self::MOST_PROBLEMS;
 
-        return new Problem('invalid_input', "The rule is not valid, nothing was changed:\n"
+        return new Problem('invalid_input', "The $what is not valid, nothing was changed:\n"
             . implode("\n", array_slice($places, 0, self::MOST_PROBLEMS))
             . ($more > 0 ? "\nand $more more." : ''));
     }

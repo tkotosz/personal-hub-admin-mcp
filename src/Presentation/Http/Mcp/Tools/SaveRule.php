@@ -27,12 +27,15 @@ final class SaveRule implements Tool, MoreOperations
             . 'skipped unless they hold) and one of: check (conditions; the run stops quietly unless '
             . 'all hold), call (an action from list_rule_parts) with inputs, wait (events with match) '
             . 'with timeout, delay ("2d"), notify {title, text, link, urgency: low|normal|high, once: '
-            . 'true to switch the rule off after its first notification}, reminder, stop. A condition '
+            . 'true to switch the rule off after its first notification}, reminder, stop, ask {question, '
+            . 'text, link, key, expiresIn, choices: [{label, do: [S, …]}]} (the owner picks on the page To '
+            . 'decide, then the steps of that choice run). A condition '
             . 'is {"value": "{{ trigger.data.source }}", "equals": "telex"}, with one of equals, '
             . 'notEquals, in, notIn, exists, contains, hasAny, hasPhrase, lacksPhrase, matches (* is '
             . 'any text), greaterThan, lessThan, within, olderThan. References: {{ trigger.data.… }}, '
             . '{{ trigger.inputs.… }}, {{ steps.<id>.… }}. A step with allowDestructive is refused: '
-            . 'the owner saves such a rule in Admin.';
+            . 'the owner saves such a rule in Admin; in a choice of ask it is allowed, as the owner sees it '
+            . 'and picks it.';
     }
 
     /** @return array<string, mixed> */
