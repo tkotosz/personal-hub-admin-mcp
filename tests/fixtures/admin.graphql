@@ -867,3 +867,24 @@ extend type Query {
   syncSources(first: Int = 20, after: String): SyncSourceConnection!
   syncItems(first: Int = 20, after: String, source: String, since: DateTime): SyncItemConnection!
 }
+# The health service, as its schema/admin.graphql has it: what get_weight uses.
+enum WeightTrendPeriod { DAY WEEK MONTH }
+type WeighIn {
+  id: ID!, measuredAt: DateTime!, day: String!, weightKilograms: Float!, bmi: Float, bodyFatPercent: Float
+  bodyWaterPercent: Float, muscleMassKilograms: Float, boneMassKilograms: Float
+}
+type WeighInConnection { nodes: [WeighIn!]!, pageInfo: PageInfo!, totalCount: Int! }
+type WeightTrendPoint {
+  startsOn: String!, count: Int!, averageKilograms: Float!, lowestKilograms: Float!, highestKilograms: Float!
+  bodyFatPercent: Float, muscleMassKilograms: Float
+}
+type HealthSyncProblem { message: String!, whatToDo: String!, ownerMustAct: Boolean! }
+type HealthStatus {
+  lastSyncAt: DateTime, lastSuccessAt: DateTime, failingSince: DateTime, problem: HealthSyncProblem
+  historyRead: Boolean!, syncAsked: Boolean!
+}
+extend type Query {
+  weighIns(first: Int = 20, after: String, from: DateTime, to: DateTime): WeighInConnection!
+  weightTrend(by: WeightTrendPeriod! = WEEK, from: DateTime, to: DateTime): [WeightTrendPoint!]!
+  healthStatus: HealthStatus!
+}

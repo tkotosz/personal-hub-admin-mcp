@@ -42,6 +42,7 @@ use App\Tests\Application\GetRuleRunContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\GetUploadUrlContext;
+use App\Tests\Application\GetWeightContext;
 use App\Tests\Application\InventoryContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
@@ -178,6 +179,7 @@ return new Config()->withProfile(
             PhotosContext::class,
             FindPhotosContext::class,
             GetPhotoContext::class,
+            GetWeightContext::class,
             LoadMindContext::class,
             ReadSkillContext::class,
             SaveGuidanceContext::class,

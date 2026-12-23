@@ -1,0 +1,12 @@
+query GetWeight($by: WeightTrendPeriod!, $from: DateTime, $to: DateTime) {
+  weighIns(first: 1, from: $from, to: $to) {
+    nodes {
+      measuredAt day weightKilograms bmi bodyFatPercent bodyWaterPercent muscleMassKilograms boneMassKilograms
+    }
+    totalCount
+  }
+  weightTrend(by: $by, from: $from, to: $to) {
+    startsOn count averageKilograms lowestKilograms highestKilograms bodyFatPercent muscleMassKilograms
+  }
+  healthStatus { lastSuccessAt problem { message whatToDo } }
+}
