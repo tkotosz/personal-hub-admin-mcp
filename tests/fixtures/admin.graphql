@@ -1020,6 +1020,7 @@ type WeatherPlace {
   hours(first: Int = 48): [HourlyWeather!]!
   "From today, a week ahead."
   days: [DailyWeather!]!
+}
 # The food service, as its schema/admin.graphql has it: what the food tools use.
 enum FoodAllergen {
   GLUTEN CRUSTACEANS EGG FISH PEANUT SOY MILK NUTS CELERY MUSTARD SESAME SULFITES LUPIN MOLLUSKS
