@@ -14,7 +14,6 @@ final readonly class Minds
 {
     public const string OWNER = 'OWNER';
     public const string OWN = 'OWN';
-    public const string ALL = 'ALL';
 
     public const string DESCRIPTION = 'OWNER: the owner\'s life. OWN: your own know-how about working with the owner.';
 

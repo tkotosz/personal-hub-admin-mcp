@@ -76,7 +76,6 @@ use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
 use App\Tests\Application\SearchContext;
-use App\Tests\Application\SearchMemoriesContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
@@ -145,7 +144,6 @@ return new Config()->withProfile(
             ListMemoriesContext::class,
             ListMemoryChangesContext::class,
             ReadMemoryContext::class,
-            SearchMemoriesContext::class,
             RememberContext::class,
             CreateMemoryContext::class,
             ChangeMemoryContext::class,
