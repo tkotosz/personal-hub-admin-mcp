@@ -12500,6 +12500,297 @@
         false,
         true
     ],
+    "get_weather": [
+        "The weather now and its forecast at a place the owner follows: the coming hours and a week of days, from Open-Meteo. Without a place it is their first one, usually where they are; places lists all of them. Hours start at UTC moments: say them in the place's timeZone; days are the place's own. Wind and gusts are in km/h, windFromDegrees is where the wind comes from (0 north, 90 east), precipitation is rain or snow in millimeters of water. isOlder means no newer forecast could be had since updatedAt. It knows no other places and no past weather.",
+        {
+            "type": "object",
+            "properties": {
+                "place": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The name of a followed place."
+                },
+                "hours": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 48,
+                    "default": 24
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "place": {
+                    "type": "object",
+                    "properties": {
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "region": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "timeZone": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "name",
+                        "region",
+                        "timeZone"
+                    ]
+                },
+                "places": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "updatedAt": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "isOlder": {
+                    "type": "boolean"
+                },
+                "now": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "at": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "temperatureCelsius": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "feelsLikeCelsius": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "sky": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "windKmh": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "gustsKmh": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "windFromDegrees": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "at",
+                                "temperatureCelsius",
+                                "feelsLikeCelsius",
+                                "sky",
+                                "windKmh",
+                                "gustsKmh",
+                                "windFromDegrees"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "hours": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "startsAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "temperatureCelsius": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "sky": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "precipitationChancePercent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "precipitationMillimeters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "windKmh": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "gustsKmh": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "windFromDegrees": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "startsAt",
+                            "temperatureCelsius",
+                            "sky",
+                            "precipitationChancePercent",
+                            "precipitationMillimeters",
+                            "windKmh",
+                            "gustsKmh",
+                            "windFromDegrees"
+                        ]
+                    }
+                },
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "day": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "highCelsius": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "lowCelsius": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "sky": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "precipitationChancePercent": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "precipitationMillimeters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "uvIndex": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "sunriseAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "sunsetAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "gustsKmh": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "day",
+                            "highCelsius",
+                            "lowCelsius",
+                            "sky",
+                            "precipitationChancePercent",
+                            "precipitationMillimeters",
+                            "uvIndex",
+                            "sunriseAt",
+                            "sunsetAt",
+                            "gustsKmh"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "place",
+                "places",
+                "updatedAt",
+                "isOlder",
+                "now",
+                "hours",
+                "days"
+            ]
+        },
+        "GetWeather",
+        true,
+        false,
+        true
+    ],
     "list_rules": [
         "The owner's automation rules by name (\"when this happens, do that\"): on or off, why one paused itself, and what starts it. Look here before save_rule, so that a rule is changed and not made twice. get_rule has what a rule does.",
         {

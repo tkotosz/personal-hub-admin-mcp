@@ -44,6 +44,7 @@ use App\Tests\Application\GetSleepAndHeartContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\GetUploadUrlContext;
+use App\Tests\Application\GetWeatherContext;
 use App\Tests\Application\GetWeightContext;
 use App\Tests\Application\InventoryContext;
 use App\Tests\Application\ListBillsContext;
@@ -188,6 +189,7 @@ return new Config()->withProfile(
             GetPhotoContext::class,
             GetWeightContext::class,
             GetSleepAndHeartContext::class,
+            GetWeatherContext::class,
             LoadMindContext::class,
             ReadSkillContext::class,
             SaveGuidanceContext::class,
