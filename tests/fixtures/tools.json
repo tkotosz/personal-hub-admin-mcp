@@ -432,8 +432,7 @@
                                     "required": [
                                         "text",
                                         "match"
-                                    ],
-                                    "additionalProperties": false
+                                    ]
                                 }
                             },
                             "snippet": {
@@ -451,8 +450,7 @@
                                     "required": [
                                         "text",
                                         "match"
-                                    ],
-                                    "additionalProperties": false
+                                    ]
                                 }
                             },
                             "link": {
@@ -496,8 +494,7 @@
                             "date",
                             "foundBy",
                             "memoryId"
-                        ],
-                        "additionalProperties": false
+                        ]
                     }
                 },
                 "pageInfo": {
@@ -516,8 +513,7 @@
                     "required": [
                         "hasNextPage",
                         "endCursor"
-                    ],
-                    "additionalProperties": false
+                    ]
                 },
                 "totalCount": {
                     "type": "integer"
