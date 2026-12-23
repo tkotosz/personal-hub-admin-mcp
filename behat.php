@@ -39,6 +39,7 @@ use App\Tests\Application\GetItemContext;
 use App\Tests\Application\GetPhotoContext;
 use App\Tests\Application\GetRuleContext;
 use App\Tests\Application\GetRuleRunContext;
+use App\Tests\Application\GetSleepAndHeartContext;
 use App\Tests\Application\GetSpendingContext;
 use App\Tests\Application\GetStatementContext;
 use App\Tests\Application\GetUploadUrlContext;
@@ -180,6 +181,7 @@ return new Config()->withProfile(
             FindPhotosContext::class,
             GetPhotoContext::class,
             GetWeightContext::class,
+            GetSleepAndHeartContext::class,
             LoadMindContext::class,
             ReadSkillContext::class,
             SaveGuidanceContext::class,

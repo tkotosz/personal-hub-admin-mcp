@@ -1,0 +1,21 @@
+query GetSleepAndHeart($by: WeightTrendPeriod!, $from: String, $to: String) {
+  nights(first: 1, from: $from, to: $to) {
+    nodes {
+      day bedtime wakeTime asleepMinutes napMinutes deepMinutes lightMinutes remMinutes awakeMinutes score
+      averageHeartRate
+    }
+    totalCount
+  }
+  heartDays(first: 1, from: $from, to: $to) {
+    nodes { day resting lowest highest hrv { lastNight weekly usualFrom usualTo status } }
+    totalCount
+  }
+  sleepTrend(by: $by, from: $from, to: $to) {
+    startsOn count averageMinutes shortestMinutes longestMinutes deepMinutes lightMinutes remMinutes awakeMinutes score
+    averageHeartRate
+  }
+  heartTrend(by: $by, from: $from, to: $to) {
+    startsOn count averageResting lowestResting highestResting averageHrv
+  }
+  healthStatus { lastSuccessAt problem { message whatToDo } }
+}

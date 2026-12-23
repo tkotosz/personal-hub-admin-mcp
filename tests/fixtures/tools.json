@@ -12139,6 +12139,426 @@
         false,
         true
     ],
+    "get_sleep_and_heart": [
+        "The owner's sleep, resting heart rate and heart rate variability (HRV), from the watch through Garmin: the latest night and day, and the course of both by day, week (from Monday) or month, the oldest first; one without data is left out. Say from when unless the whole history is wanted. A night belongs to the day of waking up. Sleep is in minutes, naps apart; heart rates in beats a minute; HRV in milliseconds, measured asleep. The latest day may be today, still going on; the course of the heart leaves today out. Sleep stages and the score are the watch's estimates. syncProblem says why newer days may be missing.",
+        {
+            "type": "object",
+            "properties": {
+                "by": {
+                    "type": "string",
+                    "enum": [
+                        "DAY",
+                        "WEEK",
+                        "MONTH"
+                    ],
+                    "default": "WEEK"
+                },
+                "from": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "That day or later."
+                },
+                "to": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Before that day: to have a day in it, give the next one."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "latestNight": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "day": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "bedtime": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "wakeTime": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "asleepMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "napMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "deepMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "lightMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "remMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "awakeMinutes": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "score": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "averageHeartRate": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "day",
+                                "bedtime",
+                                "wakeTime",
+                                "asleepMinutes",
+                                "napMinutes",
+                                "deepMinutes",
+                                "lightMinutes",
+                                "remMinutes",
+                                "awakeMinutes",
+                                "score",
+                                "averageHeartRate"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "nights": {
+                    "type": "integer",
+                    "description": "How many there are in the days asked for."
+                },
+                "latestHeartDay": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "day": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "resting": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "lowest": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "highest": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "hrv": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "lastNight": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weekly": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "usualFrom": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "usualTo": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "status": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "lastNight",
+                                                "weekly",
+                                                "usualFrom",
+                                                "usualTo",
+                                                "status"
+                                            ]
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "day",
+                                "resting",
+                                "lowest",
+                                "highest",
+                                "hrv"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "heartDays": {
+                    "type": "integer",
+                    "description": "How many there are in the days asked for."
+                },
+                "by": {
+                    "type": "string",
+                    "enum": [
+                        "DAY",
+                        "WEEK",
+                        "MONTH"
+                    ]
+                },
+                "sleepTrend": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "startsOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "count": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "averageMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "shortestMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "longestMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "deepMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "lightMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "remMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "awakeMinutes": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "score": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "averageHeartRate": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "startsOn",
+                            "count",
+                            "averageMinutes",
+                            "shortestMinutes",
+                            "longestMinutes",
+                            "deepMinutes",
+                            "lightMinutes",
+                            "remMinutes",
+                            "awakeMinutes",
+                            "score",
+                            "averageHeartRate"
+                        ]
+                    }
+                },
+                "heartTrend": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "startsOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "count": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "averageResting": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "lowestResting": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "highestResting": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "averageHrv": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "startsOn",
+                            "count",
+                            "averageResting",
+                            "lowestResting",
+                            "highestResting",
+                            "averageHrv"
+                        ]
+                    }
+                },
+                "readFromGarminAt": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "syncProblem": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "whatToDo": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "whatToDo"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "latestNight",
+                "nights",
+                "latestHeartDay",
+                "heartDays",
+                "by",
+                "sleepTrend",
+                "heartTrend",
+                "readFromGarminAt",
+                "syncProblem"
+            ]
+        },
+        "GetSleepAndHeart",
+        true,
+        false,
+        true
+    ],
     "list_rules": [
         "The owner's automation rules by name (\"when this happens, do that\"): on or off, why one paused itself, and what starts it. Look here before save_rule, so that a rule is changed and not made twice. get_rule has what a rule does.",
         {
