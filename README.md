@@ -104,7 +104,7 @@ fetches the keys.
 | load_mind | `{}` | What guides the agents: the rules in full and the skills by name with when each is used, only what the owner approved; and apart from them the core, the memories that proved most useful |
 | read_skill | `{"name":"tea"}` | One skill's approved text, and apart from it a version that waits |
 | save_guidance | `{"role":"SKILL","name":"tea","appliesWhen":"making tea","text":"…"}` | Save a rule or a skill; it waits until the owner approves it in Admin |
-| search | `{"query":"invoice","first":5}` | Ranked Hub matches, source IDs, title and snippet match flags, Admin paths and cursor |
+| search | `{"query":"invoice","first":5}` | Ranked Hub matches by words and by meaning, source IDs, title and snippet match flags, what found each, the memory to read, Admin paths and cursor; beside them the best few of the agent's own memories |
 | activity_statistics | `{"groupBy":"YEAR","sport":"cycling"}` | Read grouped service totals in meters and seconds |
 | get_spending | `{"groupBy":"CATEGORY","from":"2026-01-01"}` | Read Inventory totals in separate currencies |
 | get_agenda | `{"from":"2027-01-01","to":"2027-01-07"}` | Read occurrences including overdue items |
