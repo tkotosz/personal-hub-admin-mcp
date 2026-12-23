@@ -12791,6 +12791,1428 @@
         false,
         true
     ],
+    "get_food_days": [
+        "What the owner ate, day by day: each meal with its calories, and the lunch ordered from Teletál (also for days to come: what is for lunch). A lunch that was ordered counts by itself, one portion of each dish, until something else is told. missingMeals are those nobody told of yet, so the day had more than eaten says: never call such a day a light one. A null is not known, never zero. All of it is an estimate.",
+        {
+            "type": "object",
+            "properties": {
+                "from": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "through": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The last day, itself too; from alone is one day. At most 100 days."
+                }
+            },
+            "required": [
+                "from"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "days": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "day": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "eaten": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kcal": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "protein": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "carbohydrate": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "fat": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "kcal",
+                                            "protein",
+                                            "carbohydrate",
+                                            "fat"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "complete": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ],
+                                "description": "Whether the calories of all of it are known."
+                            },
+                            "missingMeals": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "meals": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "meal": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "asOrdered": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "kcal": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "lines": {
+                                            "type": "array",
+                                            "items": {
+                                                "type": "object",
+                                                "properties": {
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "amount": {
+                                                        "type": [
+                                                            "number",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "unit": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "foodId": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "dishCode": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "dishDay": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "values": {
+                                                        "anyOf": [
+                                                            {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "kcal": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "protein": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "carbohydrate": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "fat": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "kcal",
+                                                                    "protein",
+                                                                    "carbohydrate",
+                                                                    "fat"
+                                                                ]
+                                                            },
+                                                            {
+                                                                "type": "null"
+                                                            }
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "name",
+                                                    "amount",
+                                                    "unit",
+                                                    "foodId",
+                                                    "dishCode",
+                                                    "dishDay",
+                                                    "values"
+                                                ]
+                                            }
+                                        }
+                                    },
+                                    "required": [
+                                        "meal",
+                                        "asOrdered",
+                                        "kcal",
+                                        "lines"
+                                    ]
+                                }
+                            },
+                            "orderedLunch": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "price": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ],
+                                                "description": "Forints."
+                                            },
+                                            "kcal": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ],
+                                                "description": "Of all the portions."
+                                            },
+                                            "dishes": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "code": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "quantity": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "price": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "kcal": {
+                                                            "type": [
+                                                                "number",
+                                                                "null"
+                                                            ],
+                                                            "description": "Of one portion."
+                                                        },
+                                                        "detailsKnown": {
+                                                            "type": "boolean"
+                                                        },
+                                                        "courses": {
+                                                            "type": "array",
+                                                            "items": {
+                                                                "type": "object",
+                                                                "properties": {
+                                                                    "name": {
+                                                                        "type": [
+                                                                            "string",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "kcal": {
+                                                                        "type": [
+                                                                            "number",
+                                                                            "null"
+                                                                        ]
+                                                                    },
+                                                                    "allergens": {
+                                                                        "type": [
+                                                                            "array",
+                                                                            "null"
+                                                                        ],
+                                                                        "items": {
+                                                                            "type": "string"
+                                                                        }
+                                                                    }
+                                                                },
+                                                                "required": [
+                                                                    "name",
+                                                                    "kcal",
+                                                                    "allergens"
+                                                                ]
+                                                            }
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "code",
+                                                        "name",
+                                                        "quantity",
+                                                        "price",
+                                                        "kcal",
+                                                        "detailsKnown",
+                                                        "courses"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "price",
+                                            "kcal",
+                                            "dishes"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "day",
+                            "eaten",
+                            "complete",
+                            "missingMeals",
+                            "meals",
+                            "orderedLunch"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "days"
+            ]
+        },
+        "GetFoodDays",
+        true,
+        false,
+        true
+    ],
+    "find_foods": [
+        "The owner's own table of foods, by words of their names (without words, all of it), and every usual meal, such as the usual breakfast. Look here before save_meal: a food that is there is entered by its ID. unit says what the values are for: GRAM is 100 grams, PIECE one piece, PORTION one portion.",
+        {
+            "type": "object",
+            "properties": {
+                "words": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "All of them are in one of its names; accents do not matter."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "foods": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "otherNames": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "string"
+                                }
+                            },
+                            "unit": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "values": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "kcal": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "protein": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "carbohydrate": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "fat": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "kcal",
+                                            "protein",
+                                            "carbohydrate",
+                                            "fat"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "source": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "otherNames",
+                            "unit",
+                            "values",
+                            "source"
+                        ]
+                    }
+                },
+                "usualMeals": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kcal": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "foods": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "foodId": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "amount": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "unit": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "foodId",
+                                        "name",
+                                        "amount",
+                                        "unit"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "kcal",
+                            "foods"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "foods",
+                "usualMeals"
+            ]
+        },
+        "FindFoods",
+        true,
+        false,
+        true
+    ],
+    "save_food": [
+        "Add a food to the owner's table, or correct one (id, with all of its fields: what is left out is emptied). First look with find_foods, so that it is not there already. For a new food look its values up (the label the owner sent, a food table), show them with their source, and save only after the owner says yes. Meals already entered keep the values they have.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Of the food to correct, from find_foods."
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What the owner calls it."
+                },
+                "otherNames": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "maxItems": 20,
+                    "description": "What the owner calls it too."
+                },
+                "unit": {
+                    "type": "string",
+                    "enum": [
+                        "GRAM",
+                        "PIECE",
+                        "PORTION"
+                    ],
+                    "description": "What the values are for: 100 grams, one piece, one portion."
+                },
+                "values": {
+                    "type": "object",
+                    "properties": {
+                        "kcal": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000
+                        },
+                        "protein": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000
+                        },
+                        "carbohydrate": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000
+                        },
+                        "fat": {
+                            "type": "number",
+                            "minimum": 0,
+                            "maximum": 100000
+                        }
+                    },
+                    "required": [
+                        "kcal"
+                    ],
+                    "additionalProperties": false,
+                    "description": "Calories, and grams of protein, carbohydrate and fat when they are known."
+                },
+                "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Where the values come from: \"the label\", \"the owner's estimate\", a food table by name."
+                }
+            },
+            "required": [
+                "name",
+                "unit",
+                "values",
+                "source"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "food": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "otherNames": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "unit": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "values": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "kcal": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "protein": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "carbohydrate": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "fat": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "kcal",
+                                        "protein",
+                                        "carbohydrate",
+                                        "fat"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "source": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "otherNames",
+                        "unit",
+                        "values",
+                        "source"
+                    ]
+                }
+            },
+            "required": [
+                "food"
+            ]
+        },
+        "SaveFood",
+        false,
+        true,
+        false
+    ],
+    "save_usual_meal": [
+        "Give foods often eaten together a name, such as \"usual breakfast\", or change one (id, with all of its foods). save_meal then takes it in one line. The foods come from find_foods. Only when the owner asks for it.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Of the usual meal to change, from find_foods."
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What the owner calls it."
+                },
+                "foods": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "foodId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "From find_foods."
+                            },
+                            "amount": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 100000,
+                                "description": "Grams, pieces or portions, as the food's unit says."
+                            }
+                        },
+                        "required": [
+                            "foodId",
+                            "amount"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                }
+            },
+            "required": [
+                "name",
+                "foods"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "usualMeal": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kcal": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "foods": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "foodId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "amount": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "unit": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "foodId",
+                                    "name",
+                                    "amount",
+                                    "unit"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "kcal",
+                        "foods"
+                    ]
+                }
+            },
+            "required": [
+                "usualMeal"
+            ]
+        },
+        "SaveUsualMeal",
+        false,
+        true,
+        false
+    ],
+    "save_meal": [
+        "Tell what the owner ate at a meal of a day. The lines take the place of what is known of that meal; with add they are added to it, also to a lunch as it was ordered. No lines: nothing was eaten. A lunch from Teletál counts by itself, so save it only when it was eaten otherwise (half of it, or something else). Each line is one of: a food (foodId) with its amount, a usual meal, a dish ordered from Teletál, or a name with its values for something eaten once. Look with find_foods first; ask the owner when it is not clear how much it was, and say which values are your estimate.",
+        {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "None to come."
+                },
+                "meal": {
+                    "type": "string",
+                    "enum": [
+                        "BREAKFAST",
+                        "LUNCH",
+                        "DINNER",
+                        "SNACK"
+                    ],
+                    "description": "SNACK is all the snacks of the day."
+                },
+                "lines": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "foodId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "A food, from find_foods."
+                            },
+                            "usualMealId": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "A usual meal, from find_foods."
+                            },
+                            "dishCode": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "A dish ordered from Teletál, from get_food_days."
+                            },
+                            "dishDay": {
+                                "type": "string",
+                                "format": "date",
+                                "description": "The day that dish came for, when it is not this one."
+                            },
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "Something eaten once, with its values."
+                            },
+                            "values": {
+                                "type": "object",
+                                "properties": {
+                                    "kcal": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "protein": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "carbohydrate": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    },
+                                    "fat": {
+                                        "type": "number",
+                                        "minimum": 0,
+                                        "maximum": 100000
+                                    }
+                                },
+                                "required": [
+                                    "kcal"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Calories, and grams of protein, carbohydrate and fat when they are known."
+                            },
+                            "amount": {
+                                "type": "number",
+                                "exclusiveMinimum": 0,
+                                "maximum": 100000,
+                                "description": "Of a food grams, pieces or portions, as its unit says; of a usual meal and a dish portions (0.5 is half). One when left out, but a food in grams needs it."
+                            }
+                        },
+                        "additionalProperties": false
+                    },
+                    "maxItems": 50
+                },
+                "add": {
+                    "type": "boolean",
+                    "default": false
+                }
+            },
+            "required": [
+                "day",
+                "meal",
+                "lines"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "object",
+                    "properties": {
+                        "day": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "eaten": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "kcal": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "protein": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "carbohydrate": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "fat": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "kcal",
+                                        "protein",
+                                        "carbohydrate",
+                                        "fat"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "complete": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ],
+                            "description": "Whether the calories of all of it are known."
+                        },
+                        "missingMeals": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "meals": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "meal": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "asOrdered": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    },
+                                    "kcal": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "lines": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "unit": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "foodId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "dishCode": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "dishDay": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "values": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "kcal": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "protein": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "carbohydrate": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "fat": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "kcal",
+                                                                "protein",
+                                                                "carbohydrate",
+                                                                "fat"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "amount",
+                                                "unit",
+                                                "foodId",
+                                                "dishCode",
+                                                "dishDay",
+                                                "values"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "meal",
+                                    "asOrdered",
+                                    "kcal",
+                                    "lines"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "day",
+                        "eaten",
+                        "complete",
+                        "missingMeals",
+                        "meals"
+                    ]
+                }
+            },
+            "required": [
+                "day"
+            ]
+        },
+        "SaveMeal",
+        false,
+        true,
+        false
+    ],
+    "remove_meal": [
+        "Forget what was told of a meal of a day: then nobody told of it yet, and a lunch is again what was ordered. For a meal the owner skipped use save_meal without lines instead.",
+        {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "string",
+                    "format": "date"
+                },
+                "meal": {
+                    "type": "string",
+                    "enum": [
+                        "BREAKFAST",
+                        "LUNCH",
+                        "DINNER",
+                        "SNACK"
+                    ]
+                }
+            },
+            "required": [
+                "day",
+                "meal"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "day": {
+                    "type": "object",
+                    "properties": {
+                        "day": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "eaten": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "kcal": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "protein": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "carbohydrate": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "fat": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "kcal",
+                                        "protein",
+                                        "carbohydrate",
+                                        "fat"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "complete": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ],
+                            "description": "Whether the calories of all of it are known."
+                        },
+                        "missingMeals": {
+                            "type": [
+                                "array",
+                                "null"
+                            ],
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "meals": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "meal": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "asOrdered": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ]
+                                    },
+                                    "kcal": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "lines": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "amount": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "unit": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "foodId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "dishCode": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "dishDay": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "values": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "kcal": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "protein": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "carbohydrate": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "fat": {
+                                                                    "type": [
+                                                                        "number",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "kcal",
+                                                                "protein",
+                                                                "carbohydrate",
+                                                                "fat"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "name",
+                                                "amount",
+                                                "unit",
+                                                "foodId",
+                                                "dishCode",
+                                                "dishDay",
+                                                "values"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "meal",
+                                    "asOrdered",
+                                    "kcal",
+                                    "lines"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "day",
+                        "eaten",
+                        "complete",
+                        "missingMeals",
+                        "meals"
+                    ]
+                }
+            },
+            "required": [
+                "day"
+            ]
+        },
+        "RemoveMeal",
+        false,
+        true,
+        true
+    ],
     "list_rules": [
         "The owner's automation rules by name (\"when this happens, do that\"): on or off, why one paused itself, and what starts it. Look here before save_rule, so that a rule is changed and not made twice. get_rule has what a rule does.",
         {

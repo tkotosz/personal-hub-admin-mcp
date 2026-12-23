@@ -1,0 +1,6 @@
+query FindFoods($words: String!) {
+  foodTable(words: $words) {
+    foods { id name otherNames unit source values { kcal protein carbohydrate fat } }
+    usualMeals { id name kcal foods { amount food { id name unit } } }
+  }
+}

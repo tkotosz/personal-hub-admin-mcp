@@ -1020,4 +1020,52 @@ type WeatherPlace {
   hours(first: Int = 48): [HourlyWeather!]!
   "From today, a week ahead."
   days: [DailyWeather!]!
+# The food service, as its schema/admin.graphql has it: what the food tools use.
+enum FoodAllergen {
+  GLUTEN CRUSTACEANS EGG FISH PEANUT SOY MILK NUTS CELERY MUSTARD SESAME SULFITES LUPIN MOLLUSKS
+}
+enum FoodDetailsState { KNOWN PENDING NONE }
+enum FoodUnit { GRAM PIECE PORTION }
+enum FoodMealKind { BREAKFAST LUNCH DINNER SNACK }
+type FoodCourse { name: String!, kcal: Float!, allergens: [FoodAllergen!], ingredients: String }
+type FoodOrderedDish {
+  code: String!, name: String!, menu: String, quantity: Int!, price: Int!, kcal: Float, photo: String
+  details: FoodDetailsState!, courses: [FoodCourse!]!
+}
+type FoodOrderedDay { day: String!, dishes: [FoodOrderedDish!]!, kcal: Float, price: Int! }
+type FoodValues { kcal: Float!, protein: Float, carbohydrate: Float, fat: Float }
+type Food { id: ID!, name: String!, otherNames: [String!]!, unit: FoodUnit!, values: FoodValues!, source: String! }
+type FoodUsualMealFood { food: Food!, amount: Float! }
+type FoodUsualMeal { id: ID!, name: String!, foods: [FoodUsualMealFood!]!, kcal: Float! }
+type FoodTable { foods: [Food!]!, usualMeals: [FoodUsualMeal!]! }
+type FoodMealLine {
+  name: String!, amount: Float, unit: FoodUnit, values: FoodValues, foodId: ID, dishCode: String, dishDay: String
+}
+type FoodMeal { kind: FoodMealKind!, ordered: Boolean!, lines: [FoodMealLine!]!, kcal: Float }
+type FoodDay {
+  day: String!, meals: [FoodMeal!]!, missing: [FoodMealKind!]!, values: FoodValues!, complete: Boolean!
+}
+input FoodValuesInput { kcal: Float!, protein: Float, carbohydrate: Float, fat: Float }
+input SaveFoodInput {
+  id: ID, name: String!, otherNames: [String!] = [], unit: FoodUnit!, values: FoodValuesInput!, source: String!
+}
+input FoodAmountInput { foodId: ID!, amount: Float! }
+input SaveFoodUsualMealInput { id: ID, name: String!, foods: [FoodAmountInput!]! }
+input FoodMealLineInput {
+  amount: Float, foodId: ID, usualMealId: ID, dishCode: String, dishDay: String, name: String, values: FoodValuesInput
+}
+input SaveFoodMealInput { day: String!, kind: FoodMealKind!, lines: [FoodMealLineInput!]!, add: Boolean = false }
+type SaveFoodPayload { food: Food, userErrors: [UserError!]! }
+type SaveFoodUsualMealPayload { usualMeal: FoodUsualMeal, userErrors: [UserError!]! }
+type FoodMealPayload { day: FoodDay, userErrors: [UserError!]! }
+extend type Query {
+  foodOrderedDays(from: String!, through: String!): [FoodOrderedDay!]!
+  foodDays(from: String!, through: String!): [FoodDay!]!
+  foodTable(words: String = ""): FoodTable!
+}
+extend type Mutation {
+  saveFood(input: SaveFoodInput!): SaveFoodPayload!
+  saveFoodUsualMeal(input: SaveFoodUsualMealInput!): SaveFoodUsualMealPayload!
+  saveFoodMeal(input: SaveFoodMealInput!): FoodMealPayload!
+  removeFoodMeal(day: String!, kind: FoodMealKind!): FoodMealPayload!
 }

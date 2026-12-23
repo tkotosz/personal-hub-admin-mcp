@@ -1,0 +1,14 @@
+query GetFoodDays($from: String!, $through: String!) {
+  foodDays(from: $from, through: $through) {
+    day missing complete
+    values { kcal protein carbohydrate fat }
+    meals {
+      kind ordered kcal
+      lines { name amount unit foodId dishCode dishDay values { kcal protein carbohydrate fat } }
+    }
+  }
+  foodOrderedDays(from: $from, through: $through) {
+    day price kcal
+    dishes { code name quantity price kcal details courses { name kcal allergens } }
+  }
+}

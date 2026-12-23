@@ -166,6 +166,12 @@ fetches the keys.
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
 | get_sleep_and_heart | `{"by":"WEEK","from":"2026-10-01"}` | The latest night and heart rate, and sleep, resting heart rate and its variability by day, week or month |
 | get_weather | `{"place":"Riverton","hours":12}` | The weather now, the coming hours and a week of days at a place the owner follows, the first one without a place |
+| get_food_days | `{"from":"2027-01-04","through":"2027-01-10"}` | What was eaten each day, meal by meal, with what nobody told of yet, and the lunch ordered from Teletál, also for days to come |
+| find_foods | `{"words":"oats"}` | The owner's own table of foods by words of their names, and every usual meal |
+| save_food | `{"name":"Oats","unit":"GRAM","values":{"kcal":370},"source":"the label"}` | Add a food after the owner's yes, or correct one by its ID; meals already entered keep their values |
+| save_usual_meal | `{"name":"Usual breakfast","foods":[{"foodId":"…","amount":60}]}` | Give foods often eaten together a name, or change one |
+| save_meal | `{"day":"2027-01-04","meal":"DINNER","lines":[{"foodId":"…","amount":150},{"name":"Pancake","values":{"kcal":310}}]}` | Tell what a meal was, in place of what is known of it or added to it (`add`); no lines: nothing was eaten |
+| remove_meal | `{"day":"2027-01-04","meal":"DINNER"}` | Forget what was told of a meal; a lunch is what was ordered again |
 | list_rules | `{}` | The owner's automation rules by name: on or off, why one paused itself, what starts it, paged |
 | get_rule | `{"ruleId":"…"}` | One rule in full: its document and its 10 latest runs |
 | get_rule_run | `{"runId":"…"}` | One run step by step: what each was given, what it gave, what went wrong |
@@ -284,21 +290,21 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `find_media`,
+`list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`,
 `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `ask_owner`, `get_upload_url` and `attach_file` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
-`remove_item_entry`, `move_file`, `save_media`, `save_rule`, `switch_rule`, `withdraw_question` and the other bills tools
+`remove_item_entry`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
 proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry` and `withdraw_question`; `update_item` sets the same
-fields again, `move_file` the same path, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
+fields again, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url`, `attach_file`, `save_media` and `save_rule` (which may add) are not.
+`add_item_note`, `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal` and `save_rule` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`
