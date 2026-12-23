@@ -1,0 +1,11 @@
+query BrowseFiles($path: String!, $first: Int, $after: String) {
+  directory(path: $path) {
+    path
+    directories { path name }
+    files(first: $first, after: $after) {
+      nodes { id name size mediaType updatedAt }
+      pageInfo { hasNextPage endCursor }
+      totalCount
+    }
+  }
+}

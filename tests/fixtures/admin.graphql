@@ -775,3 +775,95 @@ extend type Mutation {
   createMediaEntry(input: CreateMediaEntryInput!): MediaEntryPayload!
   updateMediaEntry(input: UpdateMediaEntryInput!): MediaEntryPayload!
 }
+
+# Rules: the owner's automations read, tried and saved, as personal-hub-automations' schema/admin.graphql has them.
+enum AutomationTriggerKind { EVENT SCHEDULE MANUAL }
+enum AutomationRunStatus { UNCERTAIN RUNNING WAITING SUCCEEDED STOPPED FAILED CANCELLED TIMED_OUT }
+enum AutomationStepStatus { DONE SKIPPED WAITING STOPPED FAILED }
+type AutomationRule {
+  id: ID!, name: String!, document: JSON!, revision: Int!, nextStart: DateTime, scheduleWarning: String
+  triggerKind: AutomationTriggerKind!, triggerEvent: String, enabled: Boolean!, pausedReason: String
+  notifyOnFailure: Boolean!, createdAt: DateTime!, updatedAt: DateTime!
+  runs(first: Int, after: String): AutomationRunConnection!
+}
+type AutomationRuleConnection { nodes: [AutomationRule!]!, pageInfo: PageInfo!, totalCount: Int! }
+type AutomationRun {
+  id: ID!, ruleId: ID!, ruleName: String!, revision: Int!, trigger: JSON!, status: AutomationRunStatus!
+  steps: [AutomationRunStep!]!, waitingFor: JSON!, resumeAt: DateTime, startedAt: DateTime!, finishedAt: DateTime
+  error: String
+}
+type AutomationRunStep {
+  stepId: String!, kind: String!, status: AutomationStepStatus!, inputs: JSON, result: JSON, error: String
+  attempts: Int!, startedAt: DateTime!, finishedAt: DateTime
+}
+type AutomationRunConnection { nodes: [AutomationRun!]!, pageInfo: PageInfo!, totalCount: Int! }
+type AutomationCatalog { tools: [AutomationTool!]!, events: [String!]! }
+type AutomationTool {
+  name: String!, service: String!, description: String!, inputs: [AutomationToolInput!]!, retrySafe: Boolean!
+  writes: Boolean!, destructive: Boolean!
+}
+type AutomationToolInput { name: String!, type: String!, required: Boolean! }
+type AutomationPreview { times: [DateTime!]!, decisions: JSON!, userErrors: [UserError!]! }
+type AutomationRulePayload { rule: AutomationRule, userErrors: [UserError!]! }
+input CreateAutomationRuleInput { name: String!, document: JSON!, notifyOnFailure: Boolean }
+input UpdateAutomationRuleInput { id: ID!, name: String!, document: JSON!, notifyOnFailure: Boolean }
+extend type Query {
+  automationRules(first: Int, after: String): AutomationRuleConnection!
+  automationRule(id: ID!): AutomationRule
+  automationRuns(ruleId: ID, status: AutomationRunStatus, first: Int, after: String): AutomationRunConnection!
+  automationRun(id: ID!): AutomationRun
+  automationCatalog: AutomationCatalog!
+  dryRunAutomationRule(document: JSON!, event: JSON, inputs: JSON, time: String, results: JSON): AutomationPreview!
+}
+extend type Mutation {
+  createAutomationRule(input: CreateAutomationRuleInput!): AutomationRulePayload!
+  updateAutomationRule(input: UpdateAutomationRuleInput!): AutomationRulePayload!
+  enableAutomationRule(id: ID!): AutomationRulePayload!
+  disableAutomationRule(id: ID!): AutomationRulePayload!
+}
+
+# Folders of files, browsed.
+type Folder { name: String!, fileCount: Int!, size: Float! }
+type BrowsedFile { id: ID!, name: String!, size: Float!, mediaType: String!, updatedAt: DateTime! }
+type BrowsedFileConnection { nodes: [BrowsedFile!]!, pageInfo: PageInfo!, totalCount: Int! }
+type Directory {
+  path: String!, name: String!, directories: [Directory!]!, files(first: Int = 20, after: String): BrowsedFileConnection!
+}
+extend type Query { folders: [Folder!]!, directory(path: String!): Directory }
+
+# How the hub is: its services by the alerts, its connections and its outside sources with what they brought in.
+enum ServiceHealth { OK ATTENTION FAILING UNKNOWN }
+type ServiceProblem { title: String!, detail: String!, health: ServiceHealth!, since: DateTime! }
+type ServiceState { service: String!, health: ServiceHealth!, since: DateTime, problems: [ServiceProblem!]! }
+type ServiceStates { checkedAt: DateTime, services: [ServiceState!]! }
+enum CredentialStatus { NOT_CONNECTED CONNECTED FAILING }
+type CredentialNeed { service: String!, scopes: [String!]!, credentialId: ID }
+type ConnectionProvider { key: String!, needs: [CredentialNeed!]! }
+type CredentialGrant { service: String!, missingScopes: [String!]! }
+type Credential {
+  id: ID!, provider: String!, name: String!, status: CredentialStatus!, expiresAt: DateTime, lastError: String
+  grants: [CredentialGrant!]!
+}
+type ConnectionsStatus { providers: [ConnectionProvider!]!, credentials: [Credential!]!, problems: [String!]! }
+enum SyncSourceKind { FEED IMDB GOODREADS MYANIMELIST STEAM NCORE TAKEOUT TMDB IMDBDISCOVERY YOUTUBE }
+type SyncProblem { at: DateTime!, message: String!, whatToDo: String! }
+type SyncSourceStatus {
+  lastFetchAt: DateTime, lastSuccessAt: DateTime, failingSince: DateTime, lastProblem: SyncProblem
+}
+type SyncSource {
+  id: ID!, name: String!, kind: SyncSourceKind!, enabled: Boolean!, status: SyncSourceStatus!, newestItemAt: DateTime
+  givesExports: Boolean!
+}
+type SyncSourceConnection { nodes: [SyncSource!]!, pageInfo: PageInfo!, totalCount: Int! }
+type SyncItemField { name: String!, values: [String!]! }
+type SyncItem {
+  id: ID!, source: String!, sourceItemId: String!, title: String!, url: String, publishedAt: DateTime
+  firstSeenAt: DateTime!, fields: [SyncItemField!]!
+}
+type SyncItemConnection { nodes: [SyncItem!]!, pageInfo: PageInfo!, totalCount: Int! }
+extend type Query {
+  serviceStates: ServiceStates!
+  connectionsStatus: ConnectionsStatus!
+  syncSources(first: Int = 20, after: String): SyncSourceConnection!
+  syncItems(first: Int = 20, after: String, source: String, since: DateTime): SyncItemConnection!
+}

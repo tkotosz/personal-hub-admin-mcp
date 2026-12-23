@@ -38,6 +38,15 @@ final readonly class FileInput
                 . 'documents/2026/invoice.pdf, without a / at its start or end.');
     }
 
+    /** A folder, or one below it. */
+    public static function folder(mixed $value, string $name): string|Problem
+    {
+        return is_string($value) && self::isPath($value)
+            ? $value
+            : new Problem('invalid_input', "$name must be a folder, such as documents/2026, without a / at its "
+                . 'start or end.');
+    }
+
     public static function mediaType(mixed $value, string $name): string|Problem
     {
         return is_string($value) && preg_match('~' . self::MEDIA_TYPE_PATTERN . '~D', $value) === 1

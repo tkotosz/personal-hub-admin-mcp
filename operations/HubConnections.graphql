@@ -1,0 +1,7 @@
+query HubConnections {
+  connectionsStatus {
+    providers { key needs { service credentialId } }
+    credentials { id provider name status expiresAt lastError grants { service missingScopes } }
+    problems
+  }
+}

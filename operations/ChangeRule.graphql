@@ -1,0 +1,6 @@
+mutation ChangeRule($input: UpdateAutomationRuleInput!) {
+  updateAutomationRule(input: $input) {
+    rule { id name enabled pausedReason triggerKind triggerEvent nextStart scheduleWarning updatedAt }
+    userErrors { path code message }
+  }
+}

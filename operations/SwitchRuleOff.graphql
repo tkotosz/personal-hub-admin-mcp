@@ -1,0 +1,6 @@
+mutation SwitchRuleOff($id: ID!) {
+  disableAutomationRule(id: $id) {
+    rule { id name enabled pausedReason triggerKind triggerEvent nextStart scheduleWarning updatedAt }
+    userErrors { path code message }
+  }
+}

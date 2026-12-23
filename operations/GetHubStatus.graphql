@@ -1,0 +1,6 @@
+query GetHubStatus {
+  serviceStates {
+    checkedAt
+    services { service health since problems { title detail health since } }
+  }
+}

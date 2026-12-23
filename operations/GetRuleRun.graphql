@@ -1,0 +1,6 @@
+query GetRuleRun($id: ID!) {
+  automationRun(id: $id) {
+    id ruleId ruleName status startedAt finishedAt error resumeAt waitingFor trigger
+    steps { stepId kind status inputs result error attempts startedAt finishedAt }
+  }
+}

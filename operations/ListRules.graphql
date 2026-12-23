@@ -1,0 +1,7 @@
+query ListRules($first: Int, $after: String) {
+  automationRules(first: $first, after: $after) {
+    nodes { id name enabled pausedReason triggerKind triggerEvent nextStart scheduleWarning updatedAt }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}
