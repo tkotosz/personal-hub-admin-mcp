@@ -11919,6 +11919,226 @@
         false,
         true
     ],
+    "get_weight": [
+        "The owner's weight and body composition, from the scale through Garmin: the latest weigh-in and the course by day, week (from Monday) or month, the oldest first; one without a weigh-in is left out. Say from when unless the whole history is wanted. A single day swings by a kilogram or more, so compare averages of weeks, not days. Body fat, water and muscle are the scale's estimates. syncProblem says why newer weigh-ins may be missing.",
+        {
+            "type": "object",
+            "properties": {
+                "by": {
+                    "type": "string",
+                    "enum": [
+                        "DAY",
+                        "WEEK",
+                        "MONTH"
+                    ],
+                    "default": "WEEK"
+                },
+                "from": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$",
+                    "description": "Weighed then or later: a day (it starts at midnight UTC) or a moment."
+                },
+                "to": {
+                    "type": "string",
+                    "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}(T([01][0-9]|2[0-3]):[0-5][0-9]:[0-5][0-9]([.][0-9]{1,6})?(Z|[+-]([01][0-9]|2[0-3]):[0-5][0-9]))?$",
+                    "description": "Weighed before then: for a whole day give the next one."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "latest": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "measuredAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "day": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "weightKilograms": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bmi": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bodyFatPercent": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "bodyWaterPercent": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "muscleMassKilograms": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "boneMassKilograms": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "measuredAt",
+                                "day",
+                                "weightKilograms",
+                                "bmi",
+                                "bodyFatPercent",
+                                "bodyWaterPercent",
+                                "muscleMassKilograms",
+                                "boneMassKilograms"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "weighIns": {
+                    "type": "integer",
+                    "description": "How many there are in the time asked for."
+                },
+                "by": {
+                    "type": "string",
+                    "enum": [
+                        "DAY",
+                        "WEEK",
+                        "MONTH"
+                    ]
+                },
+                "trend": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "startsOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "count": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ]
+                            },
+                            "averageKilograms": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "lowestKilograms": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "highestKilograms": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "bodyFatPercent": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "muscleMassKilograms": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "startsOn",
+                            "count",
+                            "averageKilograms",
+                            "lowestKilograms",
+                            "highestKilograms",
+                            "bodyFatPercent",
+                            "muscleMassKilograms"
+                        ]
+                    }
+                },
+                "readFromGarminAt": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "syncProblem": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "message": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "whatToDo": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "message",
+                                "whatToDo"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "latest",
+                "weighIns",
+                "by",
+                "trend",
+                "readFromGarminAt",
+                "syncProblem"
+            ]
+        },
+        "GetWeight",
+        true,
+        false,
+        true
+    ],
     "list_rules": [
         "The owner's automation rules by name (\"when this happens, do that\"): on or off, why one paused itself, and what starts it. Look here before save_rule, so that a rule is changed and not made twice. get_rule has what a rule does.",
         {
