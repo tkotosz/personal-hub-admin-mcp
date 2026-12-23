@@ -1,0 +1,18 @@
+query GetWeather($place: String, $hours: Int!) {
+  weather(place: $place) {
+    name region timeZone updatedAt failing
+    current {
+      at temperatureCelsius feelsLikeCelsius sky
+      wind { metersPerSecond gustsMetersPerSecond directionDegrees }
+    }
+    hours(first: $hours) {
+      startsAt temperatureCelsius sky precipitationChancePercent precipitationMillimeters
+      wind { metersPerSecond gustsMetersPerSecond directionDegrees }
+    }
+    days {
+      day highCelsius lowCelsius sky precipitationChancePercent precipitationMillimeters gustsMetersPerSecond uvIndex
+      sunriseAt sunsetAt
+    }
+  }
+  weatherPlaces { name }
+}
