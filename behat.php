@@ -28,13 +28,16 @@ use App\Tests\Application\DraftStatementContext;
 use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
+use App\Tests\Application\FindFoodsContext;
 use App\Tests\Application\FindItemsContext;
 use App\Tests\Application\FindMediaContext;
 use App\Tests\Application\FindPhotosContext;
+use App\Tests\Application\FoodContext;
 use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
 use App\Tests\Application\GetBillCostsContext;
 use App\Tests\Application\GetBillingMonthContext;
+use App\Tests\Application\GetFoodDaysContext;
 use App\Tests\Application\GetHubStatusContext;
 use App\Tests\Application\GetItemContext;
 use App\Tests\Application\GetPhotoContext;
@@ -70,12 +73,16 @@ use App\Tests\Application\ReadSkillContext;
 use App\Tests\Application\RememberContext;
 use App\Tests\Application\RemoveFilterRuleContext;
 use App\Tests\Application\RemoveItemEntryContext;
+use App\Tests\Application\RemoveMealContext;
 use App\Tests\Application\ReviewPileContext;
 use App\Tests\Application\ReviseStatementContext;
 use App\Tests\Application\RulesContext;
+use App\Tests\Application\SaveFoodContext;
 use App\Tests\Application\SaveGuidanceContext;
+use App\Tests\Application\SaveMealContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
+use App\Tests\Application\SaveUsualMealContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\ShareStatementContext;
@@ -188,6 +195,13 @@ return new Config()->withProfile(
             FindPhotosContext::class,
             GetPhotoContext::class,
             GetWeightContext::class,
+            FoodContext::class,
+            GetFoodDaysContext::class,
+            FindFoodsContext::class,
+            SaveFoodContext::class,
+            SaveUsualMealContext::class,
+            SaveMealContext::class,
+            RemoveMealContext::class,
             GetSleepAndHeartContext::class,
             GetWeatherContext::class,
             LoadMindContext::class,

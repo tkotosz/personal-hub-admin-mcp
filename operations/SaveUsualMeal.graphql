@@ -1,0 +1,6 @@
+mutation SaveUsualMeal($input: SaveFoodUsualMealInput!) {
+  saveFoodUsualMeal(input: $input) {
+    usualMeal { id name kcal foods { amount food { id name unit } } }
+    userErrors { path code message }
+  }
+}
