@@ -115,7 +115,7 @@ final readonly class FoodRows
             'kcal' => $meal['kcal'] ?? null,
             'lines' => array_map(
                 static fn(array $line): array => [
-                    ...Fields::only($line, ['name', 'amount', 'unit', 'foodId', 'dishCode', 'dishDay']),
+                    ...Fields::only($line, ['name', 'amount', 'unit', 'foodId', 'usualMealId', 'dishCode', 'dishDay']),
                     'values' => self::values($line['values'] ?? null),
                 ],
                 InventoryAnswer::rows($meal['lines'] ?? null) ?? [],

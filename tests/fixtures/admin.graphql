@@ -1043,7 +1043,8 @@ type FoodUsualMealFood { food: Food!, amount: Float! }
 type FoodUsualMeal { id: ID!, name: String!, foods: [FoodUsualMealFood!]!, kcal: Float! }
 type FoodTable { foods: [Food!]!, usualMeals: [FoodUsualMeal!]! }
 type FoodMealLine {
-  name: String!, amount: Float, unit: FoodUnit, values: FoodValues, foodId: ID, dishCode: String, dishDay: String
+  name: String!, amount: Float, unit: FoodUnit, values: FoodValues, foodId: ID, usualMealId: ID,
+  dishCode: String, dishDay: String
 }
 type FoodMeal { kind: FoodMealKind!, ordered: Boolean!, lines: [FoodMealLine!]!, kcal: Float }
 type FoodDay {

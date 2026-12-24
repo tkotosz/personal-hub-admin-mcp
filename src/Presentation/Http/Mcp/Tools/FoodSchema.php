@@ -80,6 +80,7 @@ final class FoodSchema
                     'amount' => self::number(),
                     'unit' => $text,
                     'foodId' => $text,
+                    'usualMealId' => $text,
                     'dishCode' => $text,
                     'dishDay' => $text,
                     'values' => self::values(),

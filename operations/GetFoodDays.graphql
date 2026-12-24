@@ -4,7 +4,7 @@ query GetFoodDays($from: String!, $through: String!) {
     values { kcal protein carbohydrate fat }
     meals {
       kind ordered kcal
-      lines { name amount unit foodId dishCode dishDay values { kcal protein carbohydrate fat } }
+      lines { name amount unit foodId usualMealId dishCode dishDay values { kcal protein carbohydrate fat } }
     }
   }
   foodOrderedDays(from: $from, through: $through) {

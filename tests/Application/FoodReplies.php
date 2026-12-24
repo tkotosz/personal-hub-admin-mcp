@@ -31,8 +31,8 @@ final class FoodReplies
         'foods' => [['foodId' => 'food-1', 'name' => 'Oats', 'amount' => 60.0, 'unit' => 'GRAM']],
     ];
     public const array LINE = [
-        'name' => 'Bean soup', 'amount' => 1.0, 'unit' => 'PORTION', 'foodId' => null, 'dishCode' => 'F1',
-        'dishDay' => '2027-01-04', 'values' => self::VALUES,
+        'name' => 'Bean soup', 'amount' => 1.0, 'unit' => 'PORTION', 'foodId' => null, 'usualMealId' => null,
+        'dishCode' => 'F1', 'dishDay' => '2027-01-04', 'values' => self::VALUES,
     ];
 
     public static function done(string $change, mixed $record): Reply
