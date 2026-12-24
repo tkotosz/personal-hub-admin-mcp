@@ -17,12 +17,14 @@ final class SaveMeal implements Tool
 
     public function description(): string
     {
-        return 'Tell what the owner ate at a meal of a day. The lines take the place of what is known of that '
-            . 'meal; with add they are added to it, also to a lunch as it was ordered. No lines: nothing was '
-            . 'eaten. A lunch from Teletál counts by itself, so save it only when it was eaten otherwise (half of '
-            . 'it, or something else). Each line is one of: a food (foodId) with its amount, a usual meal, a dish '
-            . 'ordered from Teletál, or a name with its values for something eaten once. Look with find_foods '
-            . 'first; ask the owner when it is not clear how much it was, and say which values are your estimate.';
+        return 'Tell what the owner ate at a meal of a day. The lines take the place of what is known of that meal; '
+            . 'with add they are added to it, also to a lunch as it was ordered. No lines: nothing was eaten. When '
+            . 'the owner says that they ate today\'s ordered lunch, save LUNCH with each dish of its orderedLunch '
+            . '(get_food_days), one portion of each unless they say otherwise; never before they say so. A past '
+            . 'day\'s ordered lunch counts by itself, so save it only when it was eaten otherwise. Each line is one '
+            . 'of: a food (foodId) with its amount, a usual meal, a dish ordered from Teletál, or a name with its '
+            . 'values for something eaten once. Look with find_foods first; ask the owner when it is not clear how '
+            . 'much it was, and say which values are your estimate.';
     }
 
     /** @return array<string, mixed> */
