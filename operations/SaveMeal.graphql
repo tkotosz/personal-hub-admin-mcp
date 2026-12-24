@@ -5,7 +5,7 @@ mutation SaveMeal($input: SaveFoodMealInput!) {
       values { kcal protein carbohydrate fat }
       meals {
         kind ordered kcal
-        lines { name amount unit foodId dishCode dishDay values { kcal protein carbohydrate fat } }
+        lines { name amount unit foodId usualMealId dishCode dishDay values { kcal protein carbohydrate fat } }
       }
     }
     userErrors { path code message }

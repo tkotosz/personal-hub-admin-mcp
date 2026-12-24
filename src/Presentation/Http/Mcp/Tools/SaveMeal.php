@@ -22,9 +22,10 @@ final class SaveMeal implements Tool
             . 'the owner says that they ate today\'s ordered lunch, save LUNCH with each dish of its orderedLunch '
             . '(get_food_days), one portion of each unless they say otherwise; never before they say so. A past '
             . 'day\'s ordered lunch counts by itself, so save it only when it was eaten otherwise. Each line is one '
-            . 'of: a food (foodId) with its amount, a usual meal, a dish ordered from Teletál, or a name with its '
-            . 'values for something eaten once. Look with find_foods first; ask the owner when it is not clear how '
-            . 'much it was, and say which values are your estimate.';
+            . 'of: a food (foodId) with its amount, a usual meal (one line, with amount portions of it: two '
+            . 'coffees), a dish ordered from Teletál, or a name with its values for something eaten once. Look with '
+            . 'find_foods first; ask the owner when it is not clear how much it was, and say which values are your '
+            . 'estimate.';
     }
 
     /** @return array<string, mixed> */
