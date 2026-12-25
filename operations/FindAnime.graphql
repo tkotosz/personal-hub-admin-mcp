@@ -1,0 +1,11 @@
+query FindAnime($titles: [String!]!) {
+  animeSearch(titles: $titles) {
+    titles {
+      title
+      matches {
+        malId title originalTitle format startsOn episodes score members source studios genres isOnList url
+      }
+    }
+    userErrors { path code message }
+  }
+}

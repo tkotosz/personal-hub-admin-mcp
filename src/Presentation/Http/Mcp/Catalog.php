@@ -38,7 +38,7 @@ final readonly class Catalog
             new Tools\AddPurchase(), new Tools\AddItem(), new Tools\UpdateItem(), new Tools\MarkItemGone(),
             new Tools\AddItemNote(), new Tools\RemoveItemEntry(),
             new Tools\GetUploadUrl(), new Tools\MoveFile(), new Tools\AttachFile(),
-            new Tools\FindMedia(), new Tools\SaveMedia(),
+            new Tools\FindMedia(), new Tools\SaveMedia(), new Tools\FindAnime(), new Tools\MakeAnimeDeck(),
             new Tools\FindPhotos(), new Tools\GetPhoto(), new Tools\GetWeight(),
             new Tools\GetSleepAndHeart(), new Tools\GetWeather(),
             new Tools\GetFoodDays(), new Tools\FindFoods(), new Tools\SaveFood(), new Tools\SaveUsualMeal(),

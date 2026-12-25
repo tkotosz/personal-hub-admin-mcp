@@ -8,6 +8,7 @@ use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AddItemContext;
 use App\Tests\Application\AddItemNoteContext;
 use App\Tests\Application\AddPurchaseContext;
+use App\Tests\Application\AnimeContext;
 use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AskOwnerContext;
 use App\Tests\Application\AssignBillContext;
@@ -28,6 +29,7 @@ use App\Tests\Application\DraftStatementContext;
 use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
+use App\Tests\Application\FindAnimeContext;
 use App\Tests\Application\FindFoodsContext;
 use App\Tests\Application\FindItemsContext;
 use App\Tests\Application\FindMediaContext;
@@ -61,6 +63,7 @@ use App\Tests\Application\ListRulesContext;
 use App\Tests\Application\ListSourceItemsContext;
 use App\Tests\Application\ListStatementsContext;
 use App\Tests\Application\LoadMindContext;
+use App\Tests\Application\MakeAnimeDeckContext;
 use App\Tests\Application\MarkItemGoneContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
@@ -192,6 +195,9 @@ return new Config()->withProfile(
             AddItemNoteContext::class,
             RemoveItemEntryContext::class,
             PhotosContext::class,
+            AnimeContext::class,
+            FindAnimeContext::class,
+            MakeAnimeDeckContext::class,
             FindPhotosContext::class,
             GetPhotoContext::class,
             GetWeightContext::class,

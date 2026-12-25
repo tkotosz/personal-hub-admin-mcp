@@ -75,12 +75,32 @@ final class ServiceAnswerTest extends TestCase
         self::assertEquals($unavailable, $answer->page(new Reply(['records' => null]), 'records'));
     }
 
+    public function testAListIsReadOrRefusedOrUnavailable(): void
+    {
+        $answer = self::answer();
+        $unavailable = new Problem('unavailable', 'The made-up service gave no usable answer. Try again shortly.');
+        $read = static fn(mixed $found): array|Problem => $answer->read(new Reply(['find' => $found]), 'find', 'rows');
+
+        self::assertSame([['id' => 'r']], $read(['rows' => [['id' => 'r']], 'userErrors' => []]));
+        self::assertEquals(
+            new Problem('conflict', 'Nothing was read (TAKEN): Because. Choose another name.'),
+            $read(['rows' => [], 'userErrors' => [['code' => 'TAKEN', 'message' => 'Because.']]]),
+        );
+        self::assertEquals($unavailable, $read(['rows' => [], 'userErrors' => [['message' => 'Because.']]]));
+        self::assertEquals($unavailable, $read(['rows' => [], 'userErrors' => ['x' => 'y']]));
+        self::assertEquals($unavailable, $read(['rows' => []]));
+        self::assertEquals($unavailable, $read(['userErrors' => []]));
+        self::assertEquals($unavailable, $read(null));
+        self::assertEquals($unavailable, $answer->read(new Reply([]), 'find', 'rows'));
+    }
+
     public function testAnotherProblemOfTheGatewayIsKept(): void
     {
         $problem = new Problem('unavailable', 'Operation is not enabled.');
 
         self::assertSame($problem, self::answer()->changed($problem, 'save', 'record'));
         self::assertSame($problem, self::answer()->one($problem, 'record'));
+        self::assertSame($problem, self::answer()->read($problem, 'find', 'rows'));
         self::assertSame($problem, self::answer()->page($problem, 'records'));
     }
 
