@@ -1,0 +1,10 @@
+mutation MakeAnimeDeck($input: MakeAnimeDeckInput!) {
+  makeAnimeDeck(input: $input) {
+    deck { id name source left }
+    toDecide { malId title }
+    onList { malId title }
+    passed { malId title }
+    notFound
+    userErrors { path code message }
+  }
+}

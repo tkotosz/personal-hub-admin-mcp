@@ -11539,6 +11539,344 @@
             "ChangeMedia"
         ]
     ],
+    "find_anime": [
+        "Which anime are meant by some titles, such as those of a video or an article: for each title at most five from MyAnimeList, the likeliest first, with whether it is on the owner's list there. The search always gives something that sounds alike, so check each match against what is known of the anime (year, season, format, studio) and never take the first one blindly: of a later season take that season. A title needs 3 characters. Without a good match try its original or its English title. For what the owner watched and rated, use find_media.",
+        {
+            "type": "object",
+            "properties": {
+                "titles": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "minItems": 1,
+                    "maxItems": 25
+                }
+            },
+            "required": [
+                "titles"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "titles": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "title": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "matches": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "malId": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "title": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "originalTitle": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "format": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "startsOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "A day, or only a month or a year."
+                                        },
+                                        "episodes": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "score": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        },
+                                        "members": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ],
+                                            "description": "How many people have it on their list."
+                                        },
+                                        "source": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "studios": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "genres": {
+                                            "type": [
+                                                "array",
+                                                "null"
+                                            ],
+                                            "items": {
+                                                "type": "string"
+                                            }
+                                        },
+                                        "isOnList": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "malId",
+                                        "title",
+                                        "originalTitle",
+                                        "format",
+                                        "startsOn",
+                                        "episodes",
+                                        "score",
+                                        "members",
+                                        "source",
+                                        "studios",
+                                        "genres",
+                                        "isOnList",
+                                        "url"
+                                    ]
+                                }
+                            }
+                        },
+                        "required": [
+                            "title",
+                            "matches"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "titles"
+            ]
+        },
+        "FindAnime",
+        true,
+        false,
+        true
+    ],
+    "make_anime_deck": [
+        "Make a deck of anime for the owner to sort through in Admin: each one goes on their list at MyAnimeList or is passed on. For a list the owner gives, such as a video they send. Take the malIds from find_anime, in the order of the list, and tell the owner which titles had no good match. The anime that are on their list already (onList) or that they passed on before (passed) are left out; deck is null when nothing is left to decide. Give the owner the link to the deck (adminPath) and what was left out. Each call makes another deck; only the owner takes one away.",
+        {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Short, it is shown on a tab: Top 10 of winter 2027."
+                },
+                "source": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The address of the video or the page the list is from."
+                },
+                "malIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^[1-9][0-9]{0,8}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50
+                }
+            },
+            "required": [
+                "name",
+                "malIds"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "deck": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "source": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "left": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "adminPath": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "source",
+                                "left",
+                                "adminPath"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "toDecide": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "malId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "title": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "malId",
+                            "title"
+                        ]
+                    }
+                },
+                "onList": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "malId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "title": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "malId",
+                            "title"
+                        ]
+                    }
+                },
+                "passed": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "malId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "title": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "malId",
+                            "title"
+                        ]
+                    }
+                },
+                "notFound": {
+                    "type": "array",
+                    "items": {
+                        "type": "string"
+                    }
+                }
+            },
+            "required": [
+                "deck",
+                "toDecide",
+                "onList",
+                "passed",
+                "notFound"
+            ]
+        },
+        "MakeAnimeDeck",
+        false,
+        false,
+        false
+    ],
     "find_photos": [
         "Find the owner's photos and videos in Google Photos by when, where, who is on them or words, the latest taken first, a page at a time. Everything given has to hold. link opens the photo in Google Photos: give it to the owner. get_photo shows the picture. text looks only in the caption and the file's name, not at what is on the picture; people are the names Google recognized. For the photos of an activity or a trip, give its start and end. New photos arrive about once a month.",
         {

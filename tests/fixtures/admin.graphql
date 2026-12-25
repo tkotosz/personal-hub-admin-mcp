@@ -1074,3 +1074,24 @@ extend type Mutation {
   saveFoodMeal(input: SaveFoodMealInput!): FoodMealPayload!
   removeFoodMeal(day: String!, kind: FoodMealKind!): FoodMealPayload!
 }
+
+# The anime service, as its schema/admin.graphql has it: what the anime tools use.
+type SeasonAnime {
+  malId: ID!, title: String!, originalTitle: String!, format: String!, startsOn: String, episodes: Int, score: Float,
+  members: Int!, source: String, synopsis: String, studios: [String!]!, genres: [String!]!, cover: String, url: String!,
+  isOnList: Boolean!
+}
+type AnimeTitleMatches { title: String!, matches: [SeasonAnime!]! }
+type AnimeSearchResult { titles: [AnimeTitleMatches!]!, userErrors: [UserError!]! }
+type AnimeDeck { id: ID!, name: String!, source: String, madeAt: DateTime!, left: Int! }
+input MakeAnimeDeckInput { name: String!, source: String, malIds: [ID!]! }
+type MakeAnimeDeckPayload {
+  deck: AnimeDeck, toDecide: [SeasonAnime!]!, onList: [SeasonAnime!]!, passed: [SeasonAnime!]!, notFound: [ID!]!,
+  userErrors: [UserError!]!
+}
+extend type Query {
+  animeSearch(titles: [String!]!): AnimeSearchResult!
+}
+extend type Mutation {
+  makeAnimeDeck(input: MakeAnimeDeckInput!): MakeAnimeDeckPayload!
+}

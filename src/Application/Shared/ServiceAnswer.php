@@ -39,10 +39,30 @@ final readonly class ServiceAnswer
             return $this->uncertain();
         }
         if ($payload['userErrors'] !== []) {
-            return $this->refusal($payload['userErrors'][0] ?? null);
+            return $this->refusal($payload['userErrors'][0] ?? null, 'Nothing was changed') ?? $this->uncertain();
         }
 
         return is_array($payload[$record] ?? null) ? $payload[$record] : $this->uncertain();
+    }
+
+    /**
+     * A list out of an answer that may be a refusal as well.
+     *
+     * @return array<mixed>|Problem
+     */
+    public function read(Reply|Problem $result, string $field, string $list): array|Problem
+    {
+        if ($result instanceof Problem) {
+            return $result;
+        }
+        $answer = $result->data[$field] ?? null;
+        if (!is_array($answer) || !is_array($answer['userErrors'] ?? null) || !is_array($answer[$list] ?? null)) {
+            return $this->unavailable();
+        }
+
+        return $answer['userErrors'] === []
+            ? $answer[$list]
+            : $this->refusal($answer['userErrors'][0] ?? null, 'Nothing was read') ?? $this->unavailable();
     }
 
     /**
@@ -89,10 +109,11 @@ final readonly class ServiceAnswer
         return new Problem('unavailable', "The {$this->service} service gave no usable answer. Try again shortly.");
     }
 
-    private function refusal(mixed $error): Problem
+    /** Null when the service did not say what is wrong. */
+    private function refusal(mixed $error, string $outcome): ?Problem
     {
         if (!is_array($error) || !is_string($error['code'] ?? null)) {
-            return $this->uncertain();
+            return null;
         }
         $code = $error['code'];
         $message = is_string($error['message'] ?? null)
@@ -101,7 +122,7 @@ final readonly class ServiceAnswer
 
         return new Problem(
             $this->refusals[$code][0] ?? 'invalid_input',
-            "Nothing was changed ($code): $message. " . $this->nextStep($code),
+            "$outcome ($code): $message. " . $this->nextStep($code),
         );
     }
 
