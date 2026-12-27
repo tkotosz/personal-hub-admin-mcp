@@ -7569,7 +7569,10 @@
         "ShareStatement",
         false,
         true,
-        false
+        false,
+        {
+            "anthropic/requiresUserInteraction": true
+        }
     ],
     "mark_statement_paid": [
         "Record that a tenant paid a sent statement, when the owner says so.",
@@ -10905,6 +10908,158 @@
             "AttachPurchaseFile",
             "AttachMemoryFile"
         ]
+    ],
+    "share_page": [
+        "Publish an HTML file of the hub as a page: anyone with the link sees it, on a phone too, without a login. Only when the owner asked for this page to be shared, and after telling them what a reader will see. The page is one file with its styles, scripts and pictures inside; maps embedded from other sites work, requests and forms do not. Upload it first (get_upload_url with text/html, then move_file). A new link needs expiresInDays: propose a day that fits, such as a week after a trip ends. A new version is a new file: give the page's link in replaces, then its address and its end stay. Give the owner the url; it is sent to nobody.",
+        {
+            "type": "object",
+            "properties": {
+                "fileId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The HTML file: from the upload's answer, or from search."
+                },
+                "expiresInDays": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 3650,
+                    "description": "For a new link: the days until it ends. null: never, only when the owner said so."
+                },
+                "replaces": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The address (or shareId) of the page's link that shows this file from now on."
+                }
+            },
+            "required": [
+                "fileId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "receipt": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "object",
+                    "properties": {
+                        "shareId": {
+                            "type": "string"
+                        },
+                        "url": {
+                            "type": "string"
+                        },
+                        "fileName": {
+                            "type": "string"
+                        },
+                        "expiresAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "null: it never ends."
+                        },
+                        "adminPath": {
+                            "type": "string",
+                            "description": "Where the owner sees every link."
+                        }
+                    },
+                    "required": [
+                        "shareId",
+                        "url",
+                        "fileName",
+                        "expiresAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "receipt",
+                "link"
+            ]
+        },
+        "SharePage",
+        false,
+        true,
+        false,
+        [
+            "MoveShare",
+            "WorkingShares"
+        ],
+        {
+            "anthropic/requiresUserInteraction": true
+        }
+    ],
+    "end_share": [
+        "Stop a public link at once and for good, a page's or a file's, only when the owner asks for it: whoever has it sees nothing any more. A new link has another address. The file stays in the hub. To show a new version, use share_page with replaces instead.",
+        {
+            "type": "object",
+            "properties": {
+                "link": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The link's address, or the shareId share_page gave."
+                }
+            },
+            "required": [
+                "link"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "receipt": {
+                    "type": "string"
+                },
+                "link": {
+                    "type": "object",
+                    "properties": {
+                        "shareId": {
+                            "type": "string"
+                        },
+                        "url": {
+                            "type": "string"
+                        },
+                        "fileName": {
+                            "type": "string"
+                        },
+                        "adminPath": {
+                            "type": "string",
+                            "description": "Where the owner sees every link."
+                        }
+                    },
+                    "required": [
+                        "shareId",
+                        "url",
+                        "fileName",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "receipt",
+                "link"
+            ]
+        },
+        "EndShare",
+        false,
+        true,
+        true,
+        [
+            "WorkingShares"
+        ],
+        {
+            "anthropic/requiresUserInteraction": true
+        }
     ],
     "find_media": [
         "What the owner watched, read and played, or wants to: movies, series, anime, manga, books and games, a page at a time. words: every one has to be in the titles or creators, case and accents do not matter. Use it to find an entry before save_media changes it, and before recommending something: FINISHED with a high rating was loved, DROPPED was not, WANT_TO is on the list already. Anime is seldom rated and games never: there the status and the progress (hours played) tell. totalCount counts all that match, not the page.",

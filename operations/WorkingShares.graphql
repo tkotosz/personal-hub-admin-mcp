@@ -1,0 +1,7 @@
+query WorkingShares($after: String) {
+  shares(first: 100, after: $after, activeOnly: true) {
+    nodes { id url fileName asPage expiresAt }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

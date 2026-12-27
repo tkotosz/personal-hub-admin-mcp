@@ -72,6 +72,7 @@ final readonly class ServeMcp
                         idempotentHint: $tool->idempotent(),
                         openWorldHint: false,
                     ),
+                    meta: $tool instanceof AsksEveryTime ? AsksEveryTime::META : null,
                     outputSchema: $tool->outputSchema(),
                 ), new ToolHandler($tool, $this->pipelines, $this->observe(...)));
             }

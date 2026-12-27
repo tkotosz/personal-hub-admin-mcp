@@ -5,9 +5,10 @@ declare(strict_types=1);
 namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\ShareStatement\ShareStatement as ShareStatementUseCase;
+use App\Presentation\Http\Mcp\AsksEveryTime;
 use App\Presentation\Http\Mcp\Tool;
 
-final class ShareStatement implements Tool
+final class ShareStatement implements Tool, AsksEveryTime
 {
     public function name(): string
     {

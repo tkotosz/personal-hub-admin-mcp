@@ -159,6 +159,8 @@ fetches the keys.
 | get_upload_url | `{"name":"invoice.pdf","mediaType":"application/pdf"}` | A one-use address, valid for 15 minutes, to which the agent itself sends one file; it arrives in `inbox/` |
 | move_file | `{"fileId":"…","to":"inventory/<item id>/manual.pdf"}` | Put a file where it belongs, or rename it; a taken path is refused |
 | attach_file | `{"fileId":"…","itemId":"…","role":"MANUAL"}` | Record a file on an item, a purchase (`purchaseId`) or a memory (`memoryId`): exactly one of the three |
+| share_page | `{"fileId":"…","expiresInDays":30}` | An HTML file as a public page behind a new link (`expiresInDays` null: never), or its new version behind the page's own link (`replaces`: its address) |
+| end_share | `{"link":"https://share.example/<token>"}` | Stop a public link, a page's or a file's, for good |
 | find_media | `{"words":"hoshi","statuses":["FINISHED"],"minRating":8}` | What the owner watched, read and played, or wants to, filtered and paged |
 | save_media | `{"id":"…","status":"FINISHED","rating":{"score":8},"finishedOn":"2026-12","times":1}` | Add an entry (without `id`), or change the fields given; null clears one |
 | find_anime | `{"titles":["Lantern Harbor","Quiet Orbit"]}` | Which anime are meant by some titles, at most five for each, from MyAnimeList |
@@ -198,8 +200,11 @@ The intake tools (`review_pile` to `dry_run_proposal`) are written against the b
 (`brain-m2-schema.graphql`); a manifest names them only once the composed schema has those fields.
 Brain writes have no idempotency key. For any uncertain write, read the memory (`read_memory`) or
 the latest changes (`list_memory_changes`) before trying again. Resolve ambiguous names with the
-owner before writes. No tool sends mail or accepts general GraphQL. One publishes: `share_statement`
-makes a public link. Three delete: `discard_draft_statement` removes a statement that was never sent,
+owner before writes. No tool sends mail or accepts general GraphQL. Two publish: `share_statement`
+makes a public link to documents, `share_page` one that opens an HTML file as a page; `end_share` ends a
+link. These three implement `AsksEveryTime`: their `_meta` has `anthropic/requiresUserInteraction`, so
+Claude Code asks the owner on every call, whatever its rules and modes say. Another client may not know
+the mark; it sees that they are destructive. Three delete: `discard_draft_statement` removes a statement that was never sent,
 `delete_memory` a memory, which Brain keeps and an undo brings back, and `remove_item_entry` one note, page or
 file record of an item, for good. No tool deletes an item.
 
@@ -307,15 +312,15 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `add_item_note`, `ask_owner`, `get_upload_url`, `attach_file` and `make_anime_deck` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
-`remove_item_entry`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question` and the other bills tools
+`remove_item_entry`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
-proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry` and `withdraw_question`; `update_item` sets the same
+proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `end_share` and `withdraw_question`; `update_item` sets the same
 fields again, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck` and `save_rule` (which may add) are not.
+`add_item_note`, `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

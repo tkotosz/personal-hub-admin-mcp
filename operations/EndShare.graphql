@@ -1,0 +1,6 @@
+mutation EndShare($id: ID!) {
+  revokeShare(id: $id) {
+    share { id url fileName asPage revokedAt }
+    userErrors { path code message }
+  }
+}
