@@ -1,0 +1,6 @@
+mutation MoveShare($id: ID!, $fileId: ID!) {
+  updateShare(id: $id, fileId: $fileId) {
+    share { id url fileName asPage expiresAt }
+    userErrors { path code message }
+  }
+}

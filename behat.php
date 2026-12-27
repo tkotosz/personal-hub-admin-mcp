@@ -27,6 +27,7 @@ use App\Tests\Application\DeleteMemoryContext;
 use App\Tests\Application\DiscardDraftStatementContext;
 use App\Tests\Application\DraftStatementContext;
 use App\Tests\Application\DryRunProposalContext;
+use App\Tests\Application\EndShareContext;
 use App\Tests\Application\ExampleContext;
 use App\Tests\Application\FilterRulesContext;
 use App\Tests\Application\FindAnimeContext;
@@ -52,6 +53,7 @@ use App\Tests\Application\GetUploadUrlContext;
 use App\Tests\Application\GetWeatherContext;
 use App\Tests\Application\GetWeightContext;
 use App\Tests\Application\InventoryContext;
+use App\Tests\Application\LinksContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
@@ -88,6 +90,7 @@ use App\Tests\Application\SaveRuleContext;
 use App\Tests\Application\SaveUsualMealContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
+use App\Tests\Application\SharePageContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\SwitchRuleContext;
@@ -182,6 +185,9 @@ return new Config()->withProfile(
             DiscardDraftStatementContext::class,
             MarkStatementSentContext::class,
             ShareStatementContext::class,
+            LinksContext::class,
+            SharePageContext::class,
+            EndShareContext::class,
             MarkStatementPaidContext::class,
             VoidStatementContext::class,
             ChangeRecurringAmountContext::class,

@@ -1,0 +1,6 @@
+mutation SharePage($fileId: ID!, $expiresInDays: Int) {
+  createShare(input: { fileId: $fileId, expiresInDays: $expiresInDays, asPage: true }) {
+    share { id url fileName asPage expiresAt }
+    userErrors { path code message }
+  }
+}
