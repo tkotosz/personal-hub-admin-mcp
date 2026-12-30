@@ -149,7 +149,7 @@ final readonly class InventoryRows
     }
 
     /** @return array<string, bool|float|int|string|null>|null an amount and its currency, never added up */
-    private static function money(mixed $money): ?array
+    public static function money(mixed $money): ?array
     {
         return is_array($money) ? self::fields($money, ['amount', 'currency']) : null;
     }

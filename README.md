@@ -152,6 +152,7 @@ fetches the keys.
 | find_items | `{"words":"green tent","status":"ANY"}` | The owner's things by words, category, location and status (in use unless asked otherwise), the latest arrived first, paged |
 | get_item | `{"itemId":"…"}` | One item in full: its purchase with papers and other items, its notes, pages and files with their IDs, and the memory that points to it |
 | list_item_categories | `{}` | The categories and locations in use, each with how many items it has |
+| list_orders | `{"closed":false}` | What was ordered online and has not come or is not put away yet: the things, the parcels with pickup code and last day, the mails; or the closed orders, paged |
 | add_purchase | `{"shop":"Example Shop","orderedOn":"2026-02-27","items":[{"name":"Tent","price":{"amount":"199.90","currency":"EUR"},"warrantyMonths":24}]}` | One order with its items |
 | add_item | `{"name":"Tent","acquired":"GIFT","acquiredOn":"2019"}` | One item without an order, or added to a purchase (`purchaseId`) |
 | update_item | `{"itemId":"…","location":"attic","price":null}` | Change the fields given; null clears one |
@@ -238,6 +239,8 @@ A category's name that is not there yet makes a new category, so the description
 (`FindItemMemory`): the item is given even when Brain does not answer, and the memory's `state` is then
 `NOT_KNOWN`, which is not `NONE`. Results link to an item as `/inventory?item=<id>`. Amounts are repeated as the
 service gives them, never added up.
+`list_orders` gives the open orders in the service's order, all of them, and `mailsWaiting` with them: mails not read
+yet, so more may come. An order's page is `/orders/<id>`; putting away, merging and closing are done there.
 
 The file tools (`get_upload_url`, `move_file`, `attach_file`) need the admin schemas of files, inventory and the brain
 (`attachBrainFile`). No bytes go through this server: an agent sends a file to the address that `get_upload_url` gives.
@@ -328,7 +331,7 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
+`list_item_categories`, `list_orders`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
 `find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);

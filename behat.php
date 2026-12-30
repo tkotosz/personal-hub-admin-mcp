@@ -62,6 +62,7 @@ use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
 use App\Tests\Application\ListMemoriesContext;
 use App\Tests\Application\ListMemoryChangesContext;
+use App\Tests\Application\ListOrdersContext;
 use App\Tests\Application\ListQuestionsContext;
 use App\Tests\Application\ListRulePartsContext;
 use App\Tests\Application\ListRulesContext;
@@ -205,6 +206,7 @@ return new Config()->withProfile(
             FindItemsContext::class,
             GetItemContext::class,
             ListItemCategoriesContext::class,
+            ListOrdersContext::class,
             AddPurchaseContext::class,
             AddItemContext::class,
             UpdateItemContext::class,
