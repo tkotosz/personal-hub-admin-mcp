@@ -16,7 +16,8 @@ choose another checkout.
   architecture tests), validation of every document against the committed
   representative API in `tests/fixtures/admin.graphql`, PHPStan, PHPCS and an
   audit of the locked dependencies.
-- `make mutation` runs Infection over `src/`; it requires a covered MSI of 95%.
+- `make mutation` runs Infection over all of `src/`, which takes close to an hour; it requires a covered MSI
+  of 95%. CI never does that: it mutates only the lines a pull request changes.
 - `make image && tests/local/image.sh` builds a local FrankenPHP image, mounts a
   test manifest and checks health, readiness, discovery and the login challenge.
 - `make integration` composes the fixture API and starts isolated Hive and synthetic
@@ -356,7 +357,7 @@ Keep old private routing and metadata together until client and workflow review,
 then switch both together with an approved versioned image. Roll back both routes
 and the image together. Preserve public MCP, its loaders and the Automations catalog.
 
-A release is a GitHub release `vX.Y.Z` on `main`: it runs the checks (not the mutation tests: `main`'s run
-has them) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`, once. `ServeMcp` tells clients the
+A release is a GitHub release `vX.Y.Z` on `main`: it runs the checks (not the mutation tests: those are
+for a pull request's changed lines) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`, once. `ServeMcp` tells clients the
 server's version: raise it in the same change. Which version runs is decided in personal-hub
 (`services/admin-mcp.yaml`).
