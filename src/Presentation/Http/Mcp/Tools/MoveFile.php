@@ -22,8 +22,9 @@ final class MoveFile implements Tool
             . 'overwritten. Where files go: inventory/<item id>/<name> for an item, '
             . 'inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> '
             . 'for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service '
-            . 'then reads in by itself, documents/<year>/<name> for other papers. Find a file\'s id with search '
-            . '(services: files): it is the documentId.';
+            . 'then reads in by itself, bills/photos/<name> for the photo of a bill on paper (then add_bill), '
+            . 'documents/<year>/<name> for other papers. Find a file\'s id with search (services: files): it is '
+            . 'the documentId.';
     }
 
     /** @return array<string, mixed> */

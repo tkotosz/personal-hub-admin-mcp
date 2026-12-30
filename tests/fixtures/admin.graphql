@@ -521,6 +521,18 @@ input AssignBillInput {
   personal: Boolean = false
 }
 
+input AddManualBillInput {
+  propertyId: ID
+  personal: Boolean = false
+  type: BillType!
+  periodFrom: String!
+  periodTo: String!
+  amount: Int!
+  label: String
+  documentFileId: String
+  currency: String = "HUF"
+}
+
 input CorrectBillInput {
   provider: String
   type: BillType
@@ -605,6 +617,7 @@ extend type Query {
 }
 
 extend type Mutation {
+  addManualBill(input: AddManualBillInput!): BillPayload!
   assignBill(input: AssignBillInput!): BillPayload!
   correctBill(id: ID!, input: CorrectBillInput!): BillPayload!
   changeRecurringAmount(input: ChangeRecurringAmountInput!): RecurringBillPayload!

@@ -5632,6 +5632,379 @@
         false,
         true
     ],
+    "add_bill": [
+        "Add a bill that has no PDF: a share of a shared cost written on a note, a bill on paper, a premium paid by transfer. It belongs to a property, or is the owner's own with personal true (exactly one of them). Look with list_bills first: a repeat adds it a second time. A bill with a PDF is not added here: move the PDF to bills/import/ and it is read in by itself. A photo of the paper: get_upload_url, then move_file to bills/photos/<name>, then its id as fileId here. Nothing records that the owner paid it. Fix a mistake with correct_bill; only the owner deletes a bill, in Admin.",
+        {
+            "type": "object",
+            "properties": {
+                "propertyId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From get_billing_month."
+                },
+                "personal": {
+                    "type": "boolean"
+                },
+                "type": {
+                    "type": "string",
+                    "enum": [
+                        "ELECTRICITY",
+                        "GAS",
+                        "WATER",
+                        "HEATING",
+                        "COMMON_COST",
+                        "RENT",
+                        "MORTGAGE",
+                        "PHONE",
+                        "INTERNET",
+                        "INSURANCE",
+                        "SUBSCRIPTION",
+                        "OTHER"
+                    ]
+                },
+                "label": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What it is for, as the owner would look for it, with the number of the bill when it has one."
+                },
+                "periodFrom": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "The first day of the usage period, not the day it was paid."
+                },
+                "periodTo": {
+                    "type": "string",
+                    "format": "date",
+                    "description": "Its last day."
+                },
+                "amount": {
+                    "minimum": 0,
+                    "type": "integer",
+                    "maximum": 2147483647,
+                    "description": "The owner's part, in whole units."
+                },
+                "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$",
+                    "default": "HUF"
+                },
+                "fileId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Its photo, in bills/photos/."
+                }
+            },
+            "required": [
+                "type",
+                "label",
+                "periodFrom",
+                "periodTo",
+                "amount"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "bill": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "provider": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "type": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "label": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "periodFrom": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "periodTo": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "issuedOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "dueOn": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "total": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "amountToPay": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "balance": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "currency": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "documentPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "state": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "propertyId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "propertyName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "personal": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        "statement": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "month": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "month",
+                                        "status"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "reason": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "placeAddress": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "numbers": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "kind": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "kind",
+                                    "value"
+                                ]
+                            }
+                        },
+                        "number": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "origin": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "parser": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "recurringBillId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "recurringMonth": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "corrected": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "handledOutside": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "note": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "at": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "note",
+                                        "at"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "provider",
+                        "type",
+                        "kind",
+                        "label",
+                        "periodFrom",
+                        "periodTo",
+                        "issuedOn",
+                        "dueOn",
+                        "total",
+                        "amountToPay",
+                        "balance",
+                        "currency",
+                        "documentPath",
+                        "adminPath",
+                        "state",
+                        "propertyId",
+                        "propertyName",
+                        "personal",
+                        "statement",
+                        "reason",
+                        "placeAddress",
+                        "numbers",
+                        "number",
+                        "origin",
+                        "parser",
+                        "recurringBillId",
+                        "recurringMonth",
+                        "corrected",
+                        "handledOutside"
+                    ]
+                }
+            },
+            "required": [
+                "bill"
+            ]
+        },
+        "AddBill",
+        false,
+        false,
+        false
+    ],
     "assign_bill": [
         "Give a bill its property, or keep it as the owner's own with personal true (exactly one of them). The place learns the bill's numbers, so later bills like it follow by themselves: ask the owner when the place is not certain. Refused for a bill in a statement of another place.",
         {
@@ -10728,7 +11101,7 @@
         false
     ],
     "move_file": [
-        "Put a file where it belongs, or rename it: from inbox/ after an upload, or from anywhere. It keeps its id, and missing folders are made. A path that is taken is refused; nothing is ever overwritten. Where files go: inventory/<item id>/<name> for an item, inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service then reads in by itself, documents/<year>/<name> for other papers. Find a file's id with search (services: files): it is the documentId.",
+        "Put a file where it belongs, or rename it: from inbox/ after an upload, or from anywhere. It keeps its id, and missing folders are made. A path that is taken is refused; nothing is ever overwritten. Where files go: inventory/<item id>/<name> for an item, inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service then reads in by itself, bills/photos/<name> for the photo of a bill on paper (then add_bill), documents/<year>/<name> for other papers. Find a file's id with search (services: files): it is the documentId.",
         {
             "type": "object",
             "properties": {

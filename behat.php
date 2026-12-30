@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use App\Tests\Application\ActivityStatisticsContext;
+use App\Tests\Application\AddBillContext;
 use App\Tests\Application\AddCouponContext;
 use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AddItemContext;
@@ -178,6 +179,7 @@ return new Config()->withProfile(
             ListStatementsContext::class,
             GetStatementContext::class,
             GetBillCostsContext::class,
+            AddBillContext::class,
             AssignBillContext::class,
             CorrectBillContext::class,
             DraftStatementContext::class,
