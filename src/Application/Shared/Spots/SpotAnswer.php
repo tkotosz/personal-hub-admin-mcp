@@ -25,19 +25,23 @@ final readonly class SpotAnswer
     }
 
     /**
-     * A spot in full, with where the owner sees it.
+     * A spot in full, with where the owner sees it. Of its route only how long it is and how sure: the line
+     * itself is long, and of no use to an agent.
      *
      * @param array<mixed> $spot
      * @return array<string, mixed>
      */
     public static function spot(array $spot): array
     {
+        $route = $spot['route'] ?? null;
+
         return [
             ...Fields::only($spot, self::FIELDS),
             'references' => array_map(
                 static fn(array $reference): array => Fields::only($reference, self::REFERENCE),
                 InventoryAnswer::rows($spot['references'] ?? null) ?? [],
             ),
+            'route' => is_array($route) ? Fields::only($route, ['isExact', 'meters']) : null,
             'savedAt' => $spot['savedAt'] ?? null,
             'adminPath' => self::adminPath($spot),
         ];

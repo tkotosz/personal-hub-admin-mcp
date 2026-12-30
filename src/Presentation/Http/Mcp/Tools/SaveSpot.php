@@ -21,8 +21,9 @@ final class SaveSpot implements Tool
             . 'the owner sends such a link or names such a place. First find out where it is (the title, the '
             . 'description, what the owner says, a screenshot) and look it up with find_on_map. When it is not '
             . 'sure which place it is, ask the owner and save nothing. A video with several places is one call '
-            . 'per place, with the same link. The same place sent again gets the new link and stays one spot. '
-            . 'outcome is CREATED, ADDED (it was there and got something new), UNCHANGED or SIMILAR: then '
+            . 'per place, with the same link. A ride or a hike is one spot of kind ROUTE, placed at its start; '
+            . 'then give it its line with set_spot_route. The same place sent again gets the new link and stays '
+            . 'one spot. outcome is CREATED, ADDED (it was there and got something new), UNCHANGED or SIMILAR: then '
             . 'nothing was saved, as it may be one of similar. When it is clear which it is, call again with '
             . 'addTo, or with isAnother when it is none of them; else ask the owner. Give the owner the link to '
             . 'the spot (adminPath).';
@@ -35,7 +36,7 @@ final class SaveSpot implements Tool
             'type' => 'object',
             'properties' => [
                 'name' => InventorySchema::text('What the place is called, not the title of the video.'),
-                'kind' => SpotSchema::kind() + ['description' => 'OTHER when none of them fits.'],
+                'kind' => SpotSchema::kind(' OTHER when none of them fits.'),
                 ...SpotSchema::position(),
                 'mapId' => [
                     'type' => 'string',

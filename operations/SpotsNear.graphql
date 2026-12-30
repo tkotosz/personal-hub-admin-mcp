@@ -1,0 +1,13 @@
+query SpotsNear($id: ID!, $withinMeters: Float!) {
+  spot(id: $id) {
+    id name kind latitude longitude mapId countryCode countryName note been
+    references { id url title site addedAt } route { isExact meters } savedAt
+  }
+  spotsNear(id: $id, withinMeters: $withinMeters) {
+    spot {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } route { isExact meters } savedAt
+    }
+    meters alongMeters alongSpotMeters
+  }
+}

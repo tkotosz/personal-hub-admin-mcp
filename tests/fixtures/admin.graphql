@@ -1125,18 +1125,28 @@ extend type Mutation {
 
 # Places to visit: what personal-hub-explore's schema/admin.graphql has for them.
 enum SpotKind {
-  WATERFALL WATER BEACH MOUNTAIN VIEWPOINT GORGE CAVE NATURE TOWN CASTLE SIGHT FOOD STAY ACTIVITY OTHER
+  WATERFALL WATER BEACH MOUNTAIN VIEWPOINT GORGE CAVE NATURE TOWN CASTLE SIGHT FOOD STAY ACTIVITY ROUTE OTHER
 }
 type Spot {
   id: ID!, name: String!, kind: SpotKind!, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
-  countryName: String, note: String, been: Boolean!, references: [SpotReference!]!, savedAt: DateTime!
+  countryName: String, note: String, been: Boolean!, references: [SpotReference!]!, route: SpotRoute
+  savedAt: DateTime!
 }
+type SpotRoute { isExact: Boolean!, meters: Float!, lines: [String!]! }
+type NearSpot { spot: Spot!, meters: Float!, alongMeters: Float, alongSpotMeters: Float }
 type SpotReference { id: ID!, url: String!, title: String, site: String!, addedAt: DateTime! }
 type MapPlace {
   mapId: String!, name: String!, fullName: String!, type: String!, latitude: Float!, longitude: Float!
   countryCode: ID, savedAs: Spot
 }
 type MapPlacesPayload { places: [MapPlace!]!, userErrors: [UserError!]! }
+type MapRoute {
+  mapId: String!, name: String!, ref: String, type: String!, from: String, to: String
+  south: Float!, west: Float!, north: Float!, east: Float!
+}
+type MapRoutesPayload { routes: [MapRoute!]!, userErrors: [UserError!]! }
+input PointInput { latitude: Float!, longitude: Float! }
+input SetSpotRouteInput { id: ID!, lines: [String!], gpxUrl: String, mapIds: [String!], stops: [PointInput!] }
 input SpotReferenceInput { url: String!, title: String }
 input SaveSpotInput {
   name: String!, kind: SpotKind! = OTHER, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
@@ -1154,10 +1164,14 @@ extend type Query {
   spots(been: Boolean, countryCode: ID, kind: SpotKind, text: String): [Spot!]!
   spot(id: ID!): Spot
   mapPlaces(query: String!, countryCode: ID): MapPlacesPayload!
+  spotsNear(id: ID!, withinMeters: Float! = 50000): [NearSpot!]!
+  mapRoutes(query: String!, near: [PointInput!]!): MapRoutesPayload!
 }
 extend type Mutation {
   saveSpot(input: SaveSpotInput!): SaveSpotPayload!
   changeSpot(input: ChangeSpotInput!): SpotPayload!
   mergeSpots(keep: ID!, merge: ID!): SpotPayload!
+  setSpotRoute(input: SetSpotRouteInput!): SpotPayload!
+  removeSpotRoute(id: ID!): SpotPayload!
   removeSpot(id: ID!): RemoveSpotPayload!
 }

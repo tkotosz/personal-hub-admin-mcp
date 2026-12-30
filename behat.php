@@ -37,6 +37,7 @@ use App\Tests\Application\FindItemsContext;
 use App\Tests\Application\FindMediaContext;
 use App\Tests\Application\FindOnMapContext;
 use App\Tests\Application\FindPhotosContext;
+use App\Tests\Application\FindRouteContext;
 use App\Tests\Application\FoodContext;
 use App\Tests\Application\GetAgendaContext;
 use App\Tests\Application\GetBillContext;
@@ -95,10 +96,12 @@ use App\Tests\Application\SaveSpotContext;
 use App\Tests\Application\SaveUsualMealContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
+use App\Tests\Application\SetSpotRouteContext;
 use App\Tests\Application\SharePageContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\SpotsContext;
+use App\Tests\Application\SpotsNearContext;
 use App\Tests\Application\SwitchRuleContext;
 use App\Tests\Application\TryRuleContext;
 use App\Tests\Application\UndoMemoryChangeContext;
@@ -218,6 +221,9 @@ return new Config()->withProfile(
             ListSpotsContext::class,
             UpdateSpotContext::class,
             MergeSpotsContext::class,
+            FindRouteContext::class,
+            SetSpotRouteContext::class,
+            SpotsNearContext::class,
             FindPhotosContext::class,
             GetPhotoContext::class,
             GetWeightContext::class,

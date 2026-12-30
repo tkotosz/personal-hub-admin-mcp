@@ -1,0 +1,6 @@
+query FindRoute($query: String!, $near: [PointInput!]!) {
+  mapRoutes(query: $query, near: $near) {
+    routes { mapId name ref type from to south west north east }
+    userErrors { path code message }
+  }
+}

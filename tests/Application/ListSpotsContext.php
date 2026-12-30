@@ -32,6 +32,12 @@ final readonly class ListSpotsContext implements Context
         $this->gateway->answers['ListSpots'] = new Reply(['spots' => [SpotReplies::spot()]]);
     }
 
+    #[Given('the explore service has a ride')]
+    public function hasARide(): void
+    {
+        $this->gateway->answers['ListSpots'] = new Reply(['spots' => [SpotReplies::ride()]]);
+    }
+
     #[Given('the explore service is down')]
     public function isDown(): void
     {
@@ -80,6 +86,12 @@ final readonly class ListSpotsContext implements Context
     public function isListed(): void
     {
         Assert::eq($this->last->value, new Reply(['spots' => [SpotReplies::SHOWN]]));
+    }
+
+    #[Then('the ride is listed with how long it is, and without the line')]
+    public function rideIsListed(): void
+    {
+        Assert::eq($this->last->value, new Reply(['spots' => [SpotReplies::RIDE_SHOWN]]));
     }
 
     #[Then('/^the explore service was asked for (those still to visit|those the owner was at|all of them)$/')]

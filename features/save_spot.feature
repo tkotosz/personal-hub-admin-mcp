@@ -15,6 +15,11 @@ Feature: Save a place to visit
     When the agent saves Heron Falls with only a name, a kind and a position
     Then the explore service was given only a name, a kind and a position
 
+  Scenario: A ride is a spot at its start
+    Given the explore service saves the spot as "CREATED"
+    When the agent saves a ride at its start
+    Then the explore service was given a way to go, at its start
+
   Scenario Outline: The same place again
     Given the explore service saves the spot as "<outcome>"
     When the agent saves Heron Falls with the video that showed it
