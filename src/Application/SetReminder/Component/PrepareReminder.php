@@ -40,7 +40,10 @@ final readonly class PrepareReminder
             return new Problem('invalid_input', 'type must be at, event or deadline.');
         }
         $definition = ['title' => trim($title), 'date' => $date, 'zone' => $this->zone->getName()];
-        $options = array_intersect_key($args, array_flip(['time', 'type', 'repeat', 'context', 'sticky']));
+        $options = array_intersect_key(
+            $args,
+            array_flip(['time', 'type', 'repeat', 'context', 'sticky', 'closesItself']),
+        );
         return ReminderChange::create($definition + $options, $key);
     }
 }

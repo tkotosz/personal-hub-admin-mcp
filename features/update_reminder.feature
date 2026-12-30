@@ -14,6 +14,11 @@ Feature: Update reminder
     When the owner renames the reminder, moves it to "2027-02-01" and makes it stay until answered
     Then the reminder is saved with the new name, day and staying, and all else as it was
 
+  Scenario: A reminder is made to end with its day
+    Given an open reminder with alert steps, a subject and a repeat
+    When the owner makes the reminder end with its day
+    Then the reminder is saved to close by itself, and all else as it was
+
   Scenario Outline: A time or a repeat is taken off
     Given an open reminder with alert steps, a subject and a repeat
     When the owner takes the "<field>" off the reminder
@@ -44,6 +49,7 @@ Feature: Update reminder
       | a number as repeat        | repeat             |
       | a word for staying        | sticky             |
       | no staying                | sticky             |
+      | a word for closing        | closesItself       |
       | no reminder named         | id and occurrence  |
       | no occurrence named       | id and occurrence  |
 

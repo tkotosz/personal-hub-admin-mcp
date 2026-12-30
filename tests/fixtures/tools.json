@@ -1043,6 +1043,10 @@
                 "sticky": {
                     "type": "boolean"
                 },
+                "closesItself": {
+                    "type": "boolean",
+                    "description": "It ends by itself when its day is over instead of staying open as overdue: for what can no longer be done after its day, such as a birthday or a name day, never for a payment or a task."
+                },
                 "key": {
                     "type": "string",
                     "minLength": 1
@@ -1299,7 +1303,7 @@
         true
     ],
     "update_reminder": [
-        "Correct an open reminder of the owner: its title, day, time, repeat or whether it stays until answered (sticky). What is left out stays as it is. To be reminded later just this once, use snooze_reminder. In a series, a new repeat counts from the time after the current one: give date too to move the current one. The answer says when it alerts next (nextAlert).",
+        "Correct an open reminder of the owner: its title, day, time, repeat, whether it stays until answered (sticky) or ends with its day (closesItself). What is left out stays as it is. To be reminded later just this once, use snooze_reminder. In a series, a new repeat counts from the time after the current one: give date too to move the current one. The answer says when it alerts next (nextAlert).",
         {
             "type": "object",
             "properties": {
@@ -1339,6 +1343,10 @@
                 },
                 "sticky": {
                     "type": "boolean"
+                },
+                "closesItself": {
+                    "type": "boolean",
+                    "description": "It ends by itself when its day is over instead of staying open as overdue: for what can no longer be done after its day, such as a birthday or a name day, never for a payment or a task."
                 }
             },
             "required": [

@@ -41,6 +41,12 @@ final class SetReminder implements Tool
                     'description' => 'Optional explicit subject reference',
                 ],
                 'sticky' => ['type' => 'boolean'],
+                'closesItself' => [
+                    'type' => 'boolean',
+                    'description' => 'It ends by itself when its day is over instead of staying open as '
+                        . 'overdue: for what can no longer be done after its day, such as a birthday or a name '
+                        . 'day, never for a payment or a task.',
+                ],
                 'key' => ['type' => 'string', 'minLength' => 1],
             ],
             'required' => ['title', 'date', 'key'],
