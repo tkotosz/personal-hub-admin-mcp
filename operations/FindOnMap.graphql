@@ -1,0 +1,8 @@
+query FindOnMap($query: String!, $countryCode: ID) {
+  mapPlaces(query: $query, countryCode: $countryCode) {
+    places {
+      mapId name fullName type latitude longitude countryCode savedAs { id name been }
+    }
+    userErrors { path code message }
+  }
+}

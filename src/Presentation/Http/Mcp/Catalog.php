@@ -40,6 +40,8 @@ final readonly class Catalog
             new Tools\GetUploadUrl(), new Tools\MoveFile(), new Tools\AttachFile(),
             new Tools\SharePage(), new Tools\EndShare(),
             new Tools\FindMedia(), new Tools\SaveMedia(), new Tools\FindAnime(), new Tools\MakeAnimeDeck(),
+            new Tools\FindOnMap(), new Tools\SaveSpot(), new Tools\ListSpots(), new Tools\UpdateSpot(),
+            new Tools\MergeSpots(),
             new Tools\FindPhotos(), new Tools\GetPhoto(), new Tools\GetWeight(),
             new Tools\GetSleepAndHeart(), new Tools\GetWeather(),
             new Tools\GetFoodDays(), new Tools\FindFoods(), new Tools\SaveFood(), new Tools\SaveUsualMeal(),

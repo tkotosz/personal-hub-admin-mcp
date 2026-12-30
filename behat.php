@@ -35,6 +35,7 @@ use App\Tests\Application\FindAnimeContext;
 use App\Tests\Application\FindFoodsContext;
 use App\Tests\Application\FindItemsContext;
 use App\Tests\Application\FindMediaContext;
+use App\Tests\Application\FindOnMapContext;
 use App\Tests\Application\FindPhotosContext;
 use App\Tests\Application\FoodContext;
 use App\Tests\Application\GetAgendaContext;
@@ -64,6 +65,7 @@ use App\Tests\Application\ListQuestionsContext;
 use App\Tests\Application\ListRulePartsContext;
 use App\Tests\Application\ListRulesContext;
 use App\Tests\Application\ListSourceItemsContext;
+use App\Tests\Application\ListSpotsContext;
 use App\Tests\Application\ListStatementsContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MakeAnimeDeckContext;
@@ -71,6 +73,7 @@ use App\Tests\Application\MarkItemGoneContext;
 use App\Tests\Application\MarkStatementPaidContext;
 use App\Tests\Application\MarkStatementSentContext;
 use App\Tests\Application\MediaContext;
+use App\Tests\Application\MergeSpotsContext;
 use App\Tests\Application\MoveFileContext;
 use App\Tests\Application\PhotosContext;
 use App\Tests\Application\QuestionsContext;
@@ -88,17 +91,20 @@ use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SaveMealContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
+use App\Tests\Application\SaveSpotContext;
 use App\Tests\Application\SaveUsualMealContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
 use App\Tests\Application\SharePageContext;
 use App\Tests\Application\ShareStatementContext;
 use App\Tests\Application\SnoozeReminderContext;
+use App\Tests\Application\SpotsContext;
 use App\Tests\Application\SwitchRuleContext;
 use App\Tests\Application\TryRuleContext;
 use App\Tests\Application\UndoMemoryChangeContext;
 use App\Tests\Application\UpdateItemContext;
 use App\Tests\Application\UpdateReminderContext;
+use App\Tests\Application\UpdateSpotContext;
 use App\Tests\Application\UseCouponContext;
 use App\Tests\Application\VoidStatementContext;
 use App\Tests\Application\VoteOnMemoriesContext;
@@ -206,6 +212,12 @@ return new Config()->withProfile(
             AnimeContext::class,
             FindAnimeContext::class,
             MakeAnimeDeckContext::class,
+            SpotsContext::class,
+            FindOnMapContext::class,
+            SaveSpotContext::class,
+            ListSpotsContext::class,
+            UpdateSpotContext::class,
+            MergeSpotsContext::class,
             FindPhotosContext::class,
             GetPhotoContext::class,
             GetWeightContext::class,

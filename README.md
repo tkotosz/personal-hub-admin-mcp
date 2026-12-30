@@ -167,6 +167,11 @@ fetches the keys.
 | save_media | `{"id":"…","status":"FINISHED","rating":{"score":8},"finishedOn":"2026-12","times":1}` | Add an entry (without `id`), or change the fields given; null clears one |
 | find_anime | `{"titles":["Lantern Harbor","Quiet Orbit"]}` | Which anime are meant by some titles, at most five for each, from MyAnimeList |
 | make_anime_deck | `{"name":"Top 10 of winter 2027","source":"https://video.example/top10","malIds":["900001"]}` | A deck for the owner to sort through, without the anime they decided about before |
+| find_on_map | `{"query":"Heron Falls, Riverton"}` | Where a place is, from OpenStreetMap: its position and map ID, and the spot it is saved as already |
+| save_spot | `{"name":"Heron Falls","kind":"WATERFALL","latitude":12.5,"longitude":-34.25,"mapId":"way/900001","references":[{"url":"https://video.example/watch?v=heron01"}]}` | A place the owner wants to visit with the video or page that showed it, or that link added to the spot it already is; `SIMILAR`: nothing saved until `addTo` or `isAnother` says which it is |
+| list_spots | `{"countryCode":"IS","kind":"WATERFALL"}` | The places still to visit, those the owner was at (`been`) or both (`all`) |
+| update_spot | `{"id":"…","been":true}` | Change the fields given, such as that the owner was there; `note` null takes the note away |
+| merge_spots | `{"keep":"…","merge":"…"}` | Make one of two spots that are the same place |
 | find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
 | get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
@@ -246,6 +251,12 @@ the page itself: no tool here takes its address to read it, `source` is only the
 with something for nearly every title, so the agent checks what it found. The owner decides in Admin, at
 `/anime?deck=<id>`: no tool plans an anime, passes on one or deletes a deck.
 
+The tools for places to visit (`find_on_map` to `merge_spots`) need the explore service's admin schema from explore 0.5.0 on.
+A position comes from `find_on_map`, which asks OpenStreetMap through that service, one search a second. The service decides
+whether a place is one that is saved already; when it may be, nothing is saved and `save_spot` gives the similar ones. `list_spots`
+has no pages, as the service gives all that match. Results link to a spot as `/places?place=<id>`. No tool removes a spot: the
+owner does, in Admin.
+
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
 structured content; the full size is only in Google Photos, at `link`.
@@ -309,20 +320,20 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
-`list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
+`find_on_map`, `list_spots`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
-`add_item_note`, `ask_owner`, `get_upload_url`, `attach_file` and `make_anime_deck` only add (not destructive);
+`add_item_note`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
-`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
+`answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `update_spot`, `merge_spots`, `mark_item_gone`,
 `remove_item_entry`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
-proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `end_share` and `withdraw_question`; `update_item` sets the same
+proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `merge_spots`, `end_share` and `withdraw_question`; `update_item` and `update_spot` set the same
 fields again, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
+`add_item_note`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

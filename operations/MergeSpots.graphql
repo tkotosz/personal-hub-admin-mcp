@@ -1,0 +1,9 @@
+mutation MergeSpots($keep: ID!, $merge: ID!) {
+  mergeSpots(keep: $keep, merge: $merge) {
+    spot {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } savedAt
+    }
+    userErrors { path code message }
+  }
+}

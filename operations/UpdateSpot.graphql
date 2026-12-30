@@ -1,0 +1,9 @@
+mutation UpdateSpot($input: ChangeSpotInput!) {
+  changeSpot(input: $input) {
+    spot {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } savedAt
+    }
+    userErrors { path code message }
+  }
+}
