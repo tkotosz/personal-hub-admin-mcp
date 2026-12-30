@@ -14,6 +14,11 @@ Feature: List the places to visit
     When the owner asks for the waterfalls in "XA" with "heron"
     Then the explore service was asked for the waterfalls in "XA" with "heron", still to visit
 
+  Scenario: A ride among them
+    Given the explore service has a ride
+    When the owner asks for their places to visit
+    Then the ride is listed with how long it is, and without the line
+
   Scenario Outline: Those the owner was at
     Given the explore service has a spot
     When the owner asks for <which>

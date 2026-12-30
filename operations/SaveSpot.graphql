@@ -3,11 +3,11 @@ mutation SaveSpot($input: SaveSpotInput!) {
     outcome
     spot {
       id name kind latitude longitude mapId countryCode countryName note been
-      references { id url title site addedAt } savedAt
+      references { id url title site addedAt } route { isExact meters } savedAt
     }
     similar {
       id name kind latitude longitude mapId countryCode countryName note been
-      references { id url title site addedAt } savedAt
+      references { id url title site addedAt } route { isExact meters } savedAt
     }
     userErrors { path code message }
   }

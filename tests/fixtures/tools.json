@@ -12552,7 +12552,7 @@
         true
     ],
     "save_spot": [
-        "Save a place the owner wants to visit, with the video, post or page that showed it. Use it when the owner sends such a link or names such a place. First find out where it is (the title, the description, what the owner says, a screenshot) and look it up with find_on_map. When it is not sure which place it is, ask the owner and save nothing. A video with several places is one call per place, with the same link. The same place sent again gets the new link and stays one spot. outcome is CREATED, ADDED (it was there and got something new), UNCHANGED or SIMILAR: then nothing was saved, as it may be one of similar. When it is clear which it is, call again with addTo, or with isAnother when it is none of them; else ask the owner. Give the owner the link to the spot (adminPath).",
+        "Save a place the owner wants to visit, with the video, post or page that showed it. Use it when the owner sends such a link or names such a place. First find out where it is (the title, the description, what the owner says, a screenshot) and look it up with find_on_map. When it is not sure which place it is, ask the owner and save nothing. A video with several places is one call per place, with the same link. A ride or a hike is one spot of kind ROUTE, placed at its start; then give it its line with set_spot_route. The same place sent again gets the new link and stays one spot. outcome is CREATED, ADDED (it was there and got something new), UNCHANGED or SIMILAR: then nothing was saved, as it may be one of similar. When it is clear which it is, call again with addTo, or with isAnother when it is none of them; else ask the owner. Give the owner the link to the spot (adminPath).",
         {
             "type": "object",
             "properties": {
@@ -12579,9 +12579,10 @@
                         "FOOD",
                         "STAY",
                         "ACTIVITY",
+                        "ROUTE",
                         "OTHER"
                     ],
-                    "description": "OTHER when none of them fits."
+                    "description": "ROUTE is a way to go: a bike ride, a hike, a stretch of river. OTHER when none of them fits."
                 },
                 "latitude": {
                     "type": "number",
@@ -12772,6 +12773,35 @@
                                         ]
                                     }
                                 },
+                                "route": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "isExact": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "meters": {
+                                                    "type": [
+                                                        "number",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "isExact",
+                                                "meters"
+                                            ]
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ],
+                                    "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                                },
                                 "savedAt": {
                                     "type": [
                                         "string",
@@ -12797,6 +12827,7 @@
                                 "note",
                                 "been",
                                 "references",
+                                "route",
                                 "savedAt",
                                 "adminPath"
                             ]
@@ -12916,6 +12947,35 @@
                                     ]
                                 }
                             },
+                            "route": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "isExact": {
+                                                "type": [
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "meters": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "isExact",
+                                            "meters"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ],
+                                "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                            },
                             "savedAt": {
                                 "type": [
                                     "string",
@@ -12941,6 +13001,7 @@
                             "note",
                             "been",
                             "references",
+                            "route",
                             "savedAt",
                             "adminPath"
                         ]
@@ -12995,8 +13056,10 @@
                         "FOOD",
                         "STAY",
                         "ACTIVITY",
+                        "ROUTE",
                         "OTHER"
-                    ]
+                    ],
+                    "description": "ROUTE is a way to go: a bike ride, a hike, a stretch of river."
                 },
                 "text": {
                     "type": "string",
@@ -13119,6 +13182,35 @@
                                     ]
                                 }
                             },
+                            "route": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "isExact": {
+                                                "type": [
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "meters": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "isExact",
+                                            "meters"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ],
+                                "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                            },
                             "savedAt": {
                                 "type": [
                                     "string",
@@ -13144,6 +13236,7 @@
                             "note",
                             "been",
                             "references",
+                            "route",
                             "savedAt",
                             "adminPath"
                         ]
@@ -13192,8 +13285,10 @@
                         "FOOD",
                         "STAY",
                         "ACTIVITY",
+                        "ROUTE",
                         "OTHER"
-                    ]
+                    ],
+                    "description": "ROUTE is a way to go: a bike ride, a hike, a stretch of river."
                 },
                 "latitude": {
                     "type": "number",
@@ -13348,6 +13443,35 @@
                                 ]
                             }
                         },
+                        "route": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "isExact": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "meters": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "isExact",
+                                        "meters"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                        },
                         "savedAt": {
                             "type": [
                                 "string",
@@ -13373,6 +13497,7 @@
                         "note",
                         "been",
                         "references",
+                        "route",
                         "savedAt",
                         "adminPath"
                     ]
@@ -13522,6 +13647,35 @@
                                 ]
                             }
                         },
+                        "route": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "isExact": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "meters": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "isExact",
+                                        "meters"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                        },
                         "savedAt": {
                             "type": [
                                 "string",
@@ -13547,6 +13701,7 @@
                         "note",
                         "been",
                         "references",
+                        "route",
                         "savedAt",
                         "adminPath"
                     ]
@@ -13559,6 +13714,795 @@
         "MergeSpots",
         false,
         true,
+        true
+    ],
+    "find_route": [
+        "Look up marked bike and hiking routes in OpenStreetMap by a part of their name or by the short name on their signs, around and between some points, such as the start and the end. Take the points from find_on_map, never from memory. At most fifty, by name; the mapIds are for set_spot_route. A long route comes in several parts, sometimes with variants, such as one on each bank of a river: pick one variant and give its parts in the order they are gone. from, to and the area (south, west, north and east, in degrees) say where each part lies. When nothing is found, try the short name or the local name.",
+        {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "A part of the name, or the short name: Heron River Trail, HR1."
+                },
+                "near": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "latitude": {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                            },
+                            "longitude": {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "minItems": 1,
+                    "maxItems": 10,
+                    "description": "The start and the end, or one point it goes through."
+                }
+            },
+            "required": [
+                "query",
+                "near"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "routes": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "mapId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "ref": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "The short name on its signs."
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "What it is for: bicycle, mtb, hiking or foot."
+                            },
+                            "from": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "to": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "south": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "west": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "north": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "east": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "mapId",
+                            "name",
+                            "ref",
+                            "type",
+                            "from",
+                            "to",
+                            "south",
+                            "west",
+                            "north",
+                            "east"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "routes"
+            ]
+        },
+        "FindRoute",
+        true,
+        false,
+        true
+    ],
+    "set_spot_route": [
+        "Give a saved spot its line on the map, such as the way of a bike ride, from exactly one source, the best one there is. First gpxUrl: the address of a GPX file, on the page about the video or linked from it. Else mapIds: marked routes from find_route. Else stops: the towns it goes through, each from find_on_map, which gives only a rough dashed line (isExact false). Never make up a position. Komoot links do not work, as Komoot's rules ask programs to stay away: the owner can export the GPX there and add it on the place's card in Admin. The line replaces the one the spot had, and the spot moves to its start: do not replace an exact line by stops unless the owner asks.",
+        {
+            "type": "object",
+            "properties": {
+                "spotId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From save_spot or list_spots."
+                },
+                "gpxUrl": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "The address of the GPX file itself, not of the page."
+                },
+                "mapIds": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "pattern": "^relation/[1-9][0-9]{0,18}$"
+                    },
+                    "minItems": 1,
+                    "maxItems": 50,
+                    "description": "From find_route, in the order they are gone."
+                },
+                "stops": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "latitude": {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                            },
+                            "longitude": {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                            }
+                        },
+                        "required": [
+                            "latitude",
+                            "longitude"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "minItems": 2,
+                    "maxItems": 50,
+                    "description": "In the order they are gone, the start first."
+                }
+            },
+            "required": [
+                "spotId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "spot": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "latitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "longitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "mapId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryCode": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "been": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        "references": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "site": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "addedAt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "url",
+                                    "title",
+                                    "site",
+                                    "addedAt"
+                                ]
+                            }
+                        },
+                        "route": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "isExact": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "meters": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "isExact",
+                                        "meters"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                        },
+                        "savedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "kind",
+                        "latitude",
+                        "longitude",
+                        "mapId",
+                        "countryCode",
+                        "countryName",
+                        "note",
+                        "been",
+                        "references",
+                        "route",
+                        "savedAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "spot"
+            ]
+        },
+        "SetSpotRoute",
+        false,
+        true,
+        true
+    ],
+    "spots_near": [
+        "The saved places and routes near one of them, the nearest first. For questions like \"what can be combined with this ride?\". meters is how far apart they are where they are nearest, from line to line, or to the point of a spot without a line; 0 when they cross. alongMeters is how far along the route of the spot asked about that is, alongSpotMeters how far along the route of the other one; null for one that has no route. A distance to or from a route that is not exact (isExact false) is rough: say so.",
+        {
+            "type": "object",
+            "properties": {
+                "spotId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From list_spots."
+                },
+                "withinMeters": {
+                    "type": "number",
+                    "minimum": 0,
+                    "maximum": 500000,
+                    "default": 50000
+                }
+            },
+            "required": [
+                "spotId"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "spot": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "latitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "longitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "mapId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryCode": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "been": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        "references": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "site": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "addedAt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "url",
+                                    "title",
+                                    "site",
+                                    "addedAt"
+                                ]
+                            }
+                        },
+                        "route": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "isExact": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "meters": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "isExact",
+                                        "meters"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ],
+                            "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                        },
+                        "savedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "kind",
+                        "latitude",
+                        "longitude",
+                        "mapId",
+                        "countryCode",
+                        "countryName",
+                        "note",
+                        "been",
+                        "references",
+                        "route",
+                        "savedAt",
+                        "adminPath"
+                    ],
+                    "description": "The one asked about."
+                },
+                "near": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "spot": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "kind": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "latitude": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "longitude": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "mapId": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "countryCode": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "countryName": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "note": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "been": {
+                                                "type": [
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "references": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "id": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "url": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "title": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "site": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "addedAt": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "id",
+                                                        "url",
+                                                        "title",
+                                                        "site",
+                                                        "addedAt"
+                                                    ]
+                                                }
+                                            },
+                                            "route": {
+                                                "anyOf": [
+                                                    {
+                                                        "type": "object",
+                                                        "properties": {
+                                                            "isExact": {
+                                                                "type": [
+                                                                    "boolean",
+                                                                    "null"
+                                                                ]
+                                                            },
+                                                            "meters": {
+                                                                "type": [
+                                                                    "number",
+                                                                    "null"
+                                                                ]
+                                                            }
+                                                        },
+                                                        "required": [
+                                                            "isExact",
+                                                            "meters"
+                                                        ]
+                                                    },
+                                                    {
+                                                        "type": "null"
+                                                    }
+                                                ],
+                                                "description": "Its line, when it has one. isExact false: only straight lines between places it goes through, so the way itself is longer."
+                                            },
+                                            "savedAt": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "adminPath": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "kind",
+                                            "latitude",
+                                            "longitude",
+                                            "mapId",
+                                            "countryCode",
+                                            "countryName",
+                                            "note",
+                                            "been",
+                                            "references",
+                                            "route",
+                                            "savedAt",
+                                            "adminPath"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "meters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "alongMeters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "alongSpotMeters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "spot",
+                            "meters",
+                            "alongMeters",
+                            "alongSpotMeters"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "spot",
+                "near"
+            ]
+        },
+        "SpotsNear",
+        true,
+        false,
         true
     ],
     "find_photos": [

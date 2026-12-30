@@ -10,9 +10,11 @@ use App\Application\Shared\Spots\SpotInput;
 final class SpotSchema
 {
     /** @return array<string, mixed> */
-    public static function kind(): array
+    public static function kind(string $more = ''): array
     {
-        return InventorySchema::oneOf(SpotInput::KINDS);
+        return InventorySchema::oneOf(SpotInput::KINDS) + [
+            'description' => 'ROUTE is a way to go: a bike ride, a hike, a stretch of river.' . $more,
+        ];
     }
 
     /** @return array<string, mixed> */
@@ -27,6 +29,17 @@ final class SpotSchema
         return [
             'latitude' => self::degrees(SpotInput::MAX_LATITUDE),
             'longitude' => self::degrees(SpotInput::MAX_LONGITUDE),
+        ];
+    }
+
+    /** @return array<string, mixed> a point on the map */
+    public static function point(): array
+    {
+        return [
+            'type' => 'object',
+            'properties' => self::position(),
+            'required' => ['latitude', 'longitude'],
+            'additionalProperties' => false,
         ];
     }
 
@@ -68,6 +81,14 @@ final class SpotSchema
                 'site' => $text,
                 'addedAt' => $text,
             ])),
+            'route' => [
+                'anyOf' => [
+                    InventorySchema::record(['isExact' => self::yesOrNull(), 'meters' => $number]),
+                    ['type' => 'null'],
+                ],
+                'description' => 'Its line, when it has one. isExact false: only straight lines between places it '
+                    . 'goes through, so the way itself is longer.',
+            ],
             'savedAt' => $text,
             'adminPath' => $text,
         ]);

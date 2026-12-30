@@ -27,6 +27,10 @@ final readonly class SaveSpotContext implements Context
         'references' => [self::VIDEO],
     ];
 
+    private const array RIDE = [
+        'name' => 'Heron River ride', 'kind' => 'ROUTE', 'latitude' => 12.25, 'longitude' => -34.5,
+    ];
+
     public function __construct(
         private Pipelines $pipelines,
         private LastResult $last,
@@ -71,6 +75,12 @@ final readonly class SaveSpotContext implements Context
     public function savesOnlyNamed(): void
     {
         $this->run(self::FALLS);
+    }
+
+    #[When('the agent saves a ride at its start')]
+    public function savesARide(): void
+    {
+        $this->run(self::RIDE);
     }
 
     #[When('/^the agent saves Heron Falls, saying it is (.+)$/')]
@@ -143,6 +153,12 @@ final readonly class SaveSpotContext implements Context
     public function wasGivenOnlyThese(): void
     {
         $this->wasGiven(self::FALLS);
+    }
+
+    #[Then('the explore service was given a way to go, at its start')]
+    public function wasGivenARide(): void
+    {
+        $this->wasGiven(self::RIDE);
     }
 
     #[Then('/^the explore service was told it is (.+)$/')]

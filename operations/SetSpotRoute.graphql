@@ -1,0 +1,9 @@
+mutation SetSpotRoute($input: SetSpotRouteInput!) {
+  setSpotRoute(input: $input) {
+    spot {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } route { isExact meters } savedAt
+    }
+    userErrors { path code message }
+  }
+}
