@@ -14,7 +14,7 @@ use function Safe\preg_match;
 /** Which reminder, and what changes: a field left out stays, time and repeat given as null are taken off. */
 final readonly class CheckChanges
 {
-    private const array FIELDS = ['title', 'date', 'time', 'repeat', 'sticky'];
+    private const array FIELDS = ['title', 'date', 'time', 'repeat', 'sticky', 'closesItself'];
 
     public function __invoke(Input $input): WantedChanges|Problem
     {
@@ -50,7 +50,7 @@ final readonly class CheckChanges
                     ? null : 'time must use 24-hour HH:MM format, or be null for none.',
             'repeat' => $value === null || self::text($value) !== null
                 ? null : 'repeat must be a cron day, month and weekday, or null for no repeat.',
-            default => is_bool($value) ? null : 'sticky must be true or false.',
+            default => is_bool($value) ? null : "$name must be true or false.",
         };
     }
 

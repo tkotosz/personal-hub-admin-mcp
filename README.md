@@ -108,7 +108,7 @@ fetches the keys.
 | activity_statistics | `{"groupBy":"YEAR","sport":"cycling"}` | Read grouped service totals in meters and seconds |
 | get_spending | `{"groupBy":"CATEGORY","from":"2026-01-01"}` | Read Inventory totals in separate currencies |
 | get_agenda | `{"from":"2027-01-01","to":"2027-01-07"}` | Read occurrences including overdue items |
-| set_reminder | `{"title":"Dentist","date":"2027-01-15","time":"09:00","key":"dentist-jan"}` | Create one reminder, preserving the key for redelivery |
+| set_reminder | `{"title":"Dentist","date":"2027-01-15","time":"09:00","key":"dentist-jan"}` | Create one reminder, preserving the key for redelivery; `closesItself` for one that ends with its day (a birthday) |
 | snooze_reminder | `{"id":"…","occurrence":"…","until":"2027-01-15T10:00:00Z"}` | Reschedule an occurrence |
 | complete_reminder | `{"id":"…","occurrence":"…"}` | Complete the current occurrence |
 | update_reminder | `{"id":"…","occurrence":"…","time":"10:30","repeat":null}` | Correct an open reminder of the owner; what is left out stays, null takes the time or the repeat off |

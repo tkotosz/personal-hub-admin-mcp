@@ -17,10 +17,11 @@ final class UpdateReminder implements Tool, MoreOperations
 
     public function description(): string
     {
-        return 'Correct an open reminder of the owner: its title, day, time, repeat or whether it stays until '
-            . 'answered (sticky). What is left out stays as it is. To be reminded later just this once, use '
-            . 'snooze_reminder. In a series, a new repeat counts from the time after the current one: give '
-            . 'date too to move the current one. The answer says when it alerts next (nextAlert).';
+        return 'Correct an open reminder of the owner: its title, day, time, repeat, whether it stays until '
+            . 'answered (sticky) or ends with its day (closesItself). What is left out stays as it is. To be '
+            . 'reminded later just this once, use snooze_reminder. In a series, a new repeat counts from the '
+            . 'time after the current one: give date too to move the current one. The answer says when it '
+            . 'alerts next (nextAlert).';
     }
 
     public function inputSchema(): array
@@ -47,6 +48,12 @@ final class UpdateReminder implements Tool, MoreOperations
                     'description' => 'Cron day, month and weekday, for example * * 1-5; null: once only.',
                 ],
                 'sticky' => ['type' => 'boolean'],
+                'closesItself' => [
+                    'type' => 'boolean',
+                    'description' => 'It ends by itself when its day is over instead of staying open as '
+                        . 'overdue: for what can no longer be done after its day, such as a birthday or a name '
+                        . 'day, never for a payment or a task.',
+                ],
             ],
             'required' => ['id', 'occurrence'],
             'additionalProperties' => false,

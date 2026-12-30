@@ -89,6 +89,12 @@ final readonly class UpdateReminderContext implements Context
         $this->update(['title' => ' Feed the fish ', 'date' => $day, 'sticky' => true]);
     }
 
+    #[When('the owner makes the reminder end with its day')]
+    public function makesItClose(): void
+    {
+        $this->update(['closesItself' => true]);
+    }
+
     #[When('the owner takes the :field off the reminder')]
     public function takesOff(string $field): void
     {
@@ -112,6 +118,7 @@ final readonly class UpdateReminderContext implements Context
             'a number as repeat' => ['repeat' => 5],
             'a word for staying' => ['sticky' => 'yes'],
             'no staying' => ['sticky' => null],
+            'a word for closing' => ['closesItself' => 'yes'],
             'no reminder named' => ['id' => '', 'title' => 'Feed the fish'],
             'no occurrence named' => ['occurrence' => '', 'title' => 'Feed the fish'],
             default => throw new RuntimeException("Unknown problem $problem"),
@@ -134,6 +141,12 @@ final readonly class UpdateReminderContext implements Context
     public function savedWithSeveral(): void
     {
         $this->saved(['title' => 'Feed the fish', 'date' => '2027-02-01', 'sticky' => true] + self::DEFINITION);
+    }
+
+    #[Then('the reminder is saved to close by itself, and all else as it was')]
+    public function savedToClose(): void
+    {
+        $this->saved(['closesItself' => true] + self::DEFINITION);
     }
 
     #[Then('the reminder is saved without its :field, and all else as it was')]
