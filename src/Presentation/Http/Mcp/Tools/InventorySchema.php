@@ -162,6 +162,53 @@ final class InventorySchema
         ]);
     }
 
+    /** @return array<string, mixed> something ordered online, with its things, parcels and mails */
+    public static function order(): array
+    {
+        $text = self::textOrNull();
+        $flag = ['type' => ['boolean', 'null']];
+
+        return self::record([
+            'id' => $text,
+            'shop' => $text,
+            'orderNumber' => $text,
+            'orderedOn' => $text,
+            'dueOn' => $text,
+            'arrivedOn' => $text,
+            'status' => $text,
+            'isLate' => $flag,
+            'needsLook' => $flag,
+            'isStray' => $flag,
+            'closedAt' => $text,
+            'total' => self::amount(),
+            'products' => self::listOf(self::record([
+                'name' => $text,
+                'quantity' => self::numberOrNull(),
+                'putAway' => $flag,
+                'price' => self::amount(),
+            ])),
+            'parcels' => self::listOf(self::record([
+                'number' => $text,
+                'courier' => $text,
+                'status' => $text,
+                'expectedOn' => $text,
+                'pickupPlace' => $text,
+                'pickupCode' => $text,
+                'pickupLastDay' => $text,
+                'deliveredOn' => $text,
+            ])),
+            'mails' => self::listOf(self::record([
+                'kind' => $text,
+                'subject' => $text,
+                'sender' => $text,
+                'receivedAt' => $text,
+            ])),
+            'mayBelongTo' => self::listOf(self::record(['id' => $text, 'shop' => $text, 'orderNumber' => $text])),
+            'purchaseId' => $text,
+            'adminPath' => $text,
+        ]);
+    }
+
     /** @return array<string, mixed> the memory that points to an item, or why none is given */
     public static function brainMemory(): array
     {

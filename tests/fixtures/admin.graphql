@@ -656,6 +656,29 @@ type Purchase {
   id: ID!, shop: String!, seller: String, orderNumber: String, orderedOn: String!, total: InventoryMoney
   orderLink: String, files: [InventoryFile!]!, items: [Item!]!, createdAt: DateTime!, updatedAt: DateTime!
 }
+enum InventoryOrderStatus { ORDERED SHIPPED OUT_FOR_DELIVERY READY_TO_PICK_UP ARRIVED PUT_AWAY CANCELED NEVER_CAME }
+enum InventoryParcelStatus { SHIPPED OUT_FOR_DELIVERY READY_TO_PICK_UP DELIVERED }
+enum InventoryOrderMailKind {
+  ORDERED SHIPPED DATE_CHANGED OUT_FOR_DELIVERY READY_TO_PICK_UP DELIVERED CANCELED INVOICE OTHER
+}
+type InventoryOrder {
+  id: ID!, shop: String!, orderNumber: String, orderedOn: String!, expectedOn: String, dueOn: String, arrivedOn: String
+  status: InventoryOrderStatus!, isLate: Boolean!, needsLook: Boolean!, total: InventoryMoney
+  products: [InventoryOrderProduct!]!, parcels: [InventoryOrderParcel!]!, mails: [InventoryOrderMail!]!
+  isStray: Boolean!, mayBelongTo: [InventoryOrder!]!, purchase: Purchase, closedAt: DateTime
+}
+type InventoryOrderProduct {
+  line: Int!, name: String!, quantity: Int!, price: InventoryMoney, keeps: Boolean!, category: String, putAway: Boolean!
+}
+type InventoryOrderParcel {
+  number: String, courier: String, status: InventoryParcelStatus!, expectedOn: String, pickupPlace: String
+  pickupCode: String, pickupLastDay: String, deliveredOn: String, toldAt: DateTime!
+}
+type InventoryOrderMail {
+  messageId: ID!, subject: String!, sender: String!, kind: InventoryOrderMailKind!, receivedAt: DateTime!
+}
+type PendingInventoryOrders { orders: [InventoryOrder!]!, mailsWaiting: Int! }
+type InventoryOrderConnection { nodes: [InventoryOrder!]!, pageInfo: PageInfo!, totalCount: Int! }
 type ItemLocation { name: String!, itemCount: Int! }
 enum ItemAcquired { BOUGHT GIFT OTHER }
 enum ItemStatus { IN_USE RETURNED SOLD GIVEN_AWAY THROWN_OUT LOST BROKEN }
@@ -703,6 +726,8 @@ extend type Query {
   items(filter: ItemFilter, first: Int = 20, after: String): ItemConnection!
   itemCategories: [ItemCategory!]!
   itemLocations: [ItemLocation!]!
+  pendingOrders: PendingInventoryOrders!
+  closedOrders(first: Int = 20, after: String): InventoryOrderConnection!
 }
 extend type Mutation {
   createPurchase(input: CreatePurchaseInput!): PurchasePayload!

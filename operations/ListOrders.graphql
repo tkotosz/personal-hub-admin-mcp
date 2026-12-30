@@ -1,0 +1,27 @@
+query ListOrders($closed: Boolean!, $first: Int, $after: String) {
+  pendingOrders @skip(if: $closed) {
+    mailsWaiting
+    orders {
+      id shop orderNumber orderedOn dueOn arrivedOn status isLate needsLook isStray closedAt
+      total { amount currency }
+      products { name quantity price { amount currency } putAway }
+      parcels { number courier status expectedOn pickupPlace pickupCode pickupLastDay deliveredOn }
+      mails { kind subject sender receivedAt }
+      mayBelongTo { id shop orderNumber }
+      purchase { id }
+    }
+  }
+  closedOrders(first: $first, after: $after) @include(if: $closed) {
+    nodes {
+      id shop orderNumber orderedOn dueOn arrivedOn status isLate needsLook isStray closedAt
+      total { amount currency }
+      products { name quantity price { amount currency } putAway }
+      parcels { number courier status expectedOn pickupPlace pickupCode pickupLastDay deliveredOn }
+      mails { kind subject sender receivedAt }
+      mayBelongTo { id shop orderNumber }
+      purchase { id }
+    }
+    pageInfo { hasNextPage endCursor }
+    totalCount
+  }
+}

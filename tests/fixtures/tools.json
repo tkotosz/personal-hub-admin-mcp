@@ -9273,6 +9273,391 @@
         false,
         true
     ],
+    "list_orders": [
+        "What the owner ordered online and still waits for, from the mails about it: the things, the total, where each parcel is, the pickup place, code and last day, and the day it should come (dueOn). For \"what am I waiting for\", \"has my order shipped\", \"what is my locker code\". First come those that arrived and wait to be put away, then those to pick up. isLate: it should have been here by now. isStray: only its courier wrote, mayBelongTo has the orders it can be part of. needsLook: its mails could not be read in full. mailsWaiting: mails not read yet, more may come of them. closed true gives the ones put away, canceled or never come, the latest closed first, a page at a time. Things the owner already has are found with find_items.",
+        {
+            "type": "object",
+            "properties": {
+                "closed": {
+                    "type": "boolean",
+                    "default": false
+                },
+                "first": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 50,
+                    "default": 20,
+                    "description": "Of the closed ones; the open ones are all given."
+                },
+                "after": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The previous page's nextCursor."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "orders": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "shop": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "orderNumber": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "orderedOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "dueOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "arrivedOn": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "status": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "isLate": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "needsLook": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "isStray": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "closedAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "total": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "amount": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "currency": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "amount",
+                                            "currency"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
+                            "products": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "quantity": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "putAway": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ]
+                                        },
+                                        "price": {
+                                            "anyOf": [
+                                                {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "amount": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "currency": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "amount",
+                                                        "currency"
+                                                    ]
+                                                },
+                                                {
+                                                    "type": "null"
+                                                }
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "name",
+                                        "quantity",
+                                        "putAway",
+                                        "price"
+                                    ]
+                                }
+                            },
+                            "parcels": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "number": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "courier": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "status": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "expectedOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "pickupPlace": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "pickupCode": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "pickupLastDay": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "deliveredOn": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "number",
+                                        "courier",
+                                        "status",
+                                        "expectedOn",
+                                        "pickupPlace",
+                                        "pickupCode",
+                                        "pickupLastDay",
+                                        "deliveredOn"
+                                    ]
+                                }
+                            },
+                            "mails": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "kind": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "subject": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "sender": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "receivedAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "kind",
+                                        "subject",
+                                        "sender",
+                                        "receivedAt"
+                                    ]
+                                }
+                            },
+                            "mayBelongTo": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "shop": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "orderNumber": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "shop",
+                                        "orderNumber"
+                                    ]
+                                }
+                            },
+                            "purchaseId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "shop",
+                            "orderNumber",
+                            "orderedOn",
+                            "dueOn",
+                            "arrivedOn",
+                            "status",
+                            "isLate",
+                            "needsLook",
+                            "isStray",
+                            "closedAt",
+                            "total",
+                            "products",
+                            "parcels",
+                            "mails",
+                            "mayBelongTo",
+                            "purchaseId",
+                            "adminPath"
+                        ]
+                    }
+                },
+                "totalCount": {
+                    "type": "integer"
+                },
+                "nextCursor": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "mailsWaiting": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ]
+                }
+            },
+            "required": [
+                "orders",
+                "totalCount",
+                "nextCursor",
+                "mailsWaiting"
+            ]
+        },
+        "ListOrders",
+        true,
+        false,
+        true
+    ],
     "add_purchase": [
         "Add what the owner bought: one order with its items, as its confirmation lists them. Look with find_items first (status ANY), so that it is not there already: a repeat makes a second one. Leave out what is no item to keep: what is used up (food, glue, batteries), digital things, subscriptions. total is what was paid in all, shipping included; an item's price is its line on the order. A category name that is not there yet makes a new category: take one from list_item_categories. After an uncertain result look with find_items before trying again.",
         {
