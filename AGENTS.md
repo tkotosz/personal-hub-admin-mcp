@@ -1,6 +1,7 @@
 # Hub Admin MCP
 PHP 8.5, Turnout, official MCP SDK. Use App\ under src/, App\Tests\ under tests/.
-Run make check (in Docker) and make mutation (covered MSI 95%) before committing; README covers the integration checks.
+Run make check (in Docker) before committing; README covers the integration checks. CI runs the mutation tests
+(covered MSI 95%) on the lines a pull request changes, never on all of src/.
 Use only synthetic fixtures, isolated localhost tests and dedicated credentials.
 Only named registered operations through gateway-admin. Never log inputs, results or secrets.
 
@@ -10,6 +11,6 @@ containers, labels and volumes, is decided in personal-hub (`services/admin-mcp.
 checkout on the local hub (there: `make dev service=admin-mcp`).
 
 **A release** is a GitHub release `vX.Y.Z` on `main` (`gh release create v1.2.3 --generate-notes`): it runs the
-checks (not the mutation tests: main's run has them) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`,
+checks (not the mutation tests: those are for a pull request's changed lines) and publishes `tkotosz/personal-hub-admin-mcp:X.Y.Z`,
 once; the tag is the only version. Its notes say when a release needs a new setting, container or event label,
 which then changes in personal-hub with the version.
