@@ -1,0 +1,14 @@
+mutation SaveSpot($input: SaveSpotInput!) {
+  saveSpot(input: $input) {
+    outcome
+    spot {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } savedAt
+    }
+    similar {
+      id name kind latitude longitude mapId countryCode countryName note been
+      references { id url title site addedAt } savedAt
+    }
+    userErrors { path code message }
+  }
+}

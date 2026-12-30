@@ -12413,6 +12413,1154 @@
         false,
         false
     ],
+    "find_on_map": [
+        "Look up where a place is in OpenStreetMap: at most ten matches, the best first, each with its real position and its mapId. Take both from here for save_spot: a position is never given from memory. Add the town or the country to the query, and check fullName and type, since many places share a name. When nothing is found, try the local name. Call it once at a time: the map allows one search a second. savedAs is the spot it is saved as already, null when it is new.",
+        {
+            "type": "object",
+            "properties": {
+                "query": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The name with the town or the country: Heron Falls, Riverton."
+                },
+                "countryCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "Only places in this country, such as IS."
+                }
+            },
+            "required": [
+                "query"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "places": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "mapId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "fullName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "type": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "What the map says it is, such as waterfall."
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "countryCode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "savedAs": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "been": {
+                                                "type": [
+                                                    "boolean",
+                                                    "null"
+                                                ]
+                                            },
+                                            "adminPath": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "name",
+                                            "been",
+                                            "adminPath"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            }
+                        },
+                        "required": [
+                            "mapId",
+                            "name",
+                            "fullName",
+                            "type",
+                            "latitude",
+                            "longitude",
+                            "countryCode",
+                            "savedAs"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "places"
+            ]
+        },
+        "FindOnMap",
+        true,
+        false,
+        true
+    ],
+    "save_spot": [
+        "Save a place the owner wants to visit, with the video, post or page that showed it. Use it when the owner sends such a link or names such a place. First find out where it is (the title, the description, what the owner says, a screenshot) and look it up with find_on_map. When it is not sure which place it is, ask the owner and save nothing. A video with several places is one call per place, with the same link. The same place sent again gets the new link and stays one spot. outcome is CREATED, ADDED (it was there and got something new), UNCHANGED or SIMILAR: then nothing was saved, as it may be one of similar. When it is clear which it is, call again with addTo, or with isAnother when it is none of them; else ask the owner. Give the owner the link to the spot (adminPath).",
+        {
+            "type": "object",
+            "properties": {
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "What the place is called, not the title of the video."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "WATERFALL",
+                        "WATER",
+                        "BEACH",
+                        "MOUNTAIN",
+                        "VIEWPOINT",
+                        "GORGE",
+                        "CAVE",
+                        "NATURE",
+                        "TOWN",
+                        "CASTLE",
+                        "SIGHT",
+                        "FOOD",
+                        "STAY",
+                        "ACTIVITY",
+                        "OTHER"
+                    ],
+                    "description": "OTHER when none of them fits."
+                },
+                "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                },
+                "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                },
+                "mapId": {
+                    "type": "string",
+                    "pattern": "^(node|way|relation)/[1-9][0-9]{0,18}$",
+                    "description": "From find_on_map, with the position. Left out when the map does not know it."
+                },
+                "countryCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "From find_on_map. Left out: worked out from the position."
+                },
+                "note": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Why it looked good or what to know, in a line or two. A spot that has a note keeps its own."
+                },
+                "references": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "url": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 2000,
+                                "description": "The link as the owner gave it."
+                            },
+                            "title": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 300,
+                                "description": "The title of the video, or what it says."
+                            }
+                        },
+                        "required": [
+                            "url"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "maxItems": 20
+                },
+                "addTo": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The id of the spot it is, when that is known."
+                },
+                "isAnother": {
+                    "type": "boolean",
+                    "description": "True: it is none of the similar ones. Only after the outcome SIMILAR."
+                }
+            },
+            "required": [
+                "name",
+                "kind",
+                "latitude",
+                "longitude"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "outcome": {
+                    "type": [
+                        "string",
+                        "null"
+                    ]
+                },
+                "spot": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "kind": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "latitude": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "longitude": {
+                                    "type": [
+                                        "number",
+                                        "null"
+                                    ]
+                                },
+                                "mapId": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "countryCode": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "countryName": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "note": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "been": {
+                                    "type": [
+                                        "boolean",
+                                        "null"
+                                    ]
+                                },
+                                "references": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "id": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "url": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "title": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "site": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "addedAt": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "id",
+                                            "url",
+                                            "title",
+                                            "site",
+                                            "addedAt"
+                                        ]
+                                    }
+                                },
+                                "savedAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "adminPath": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "kind",
+                                "latitude",
+                                "longitude",
+                                "mapId",
+                                "countryCode",
+                                "countryName",
+                                "note",
+                                "been",
+                                "references",
+                                "savedAt",
+                                "adminPath"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "similar": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "mapId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "countryCode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "countryName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "been": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "references": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "title": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "site": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "addedAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "url",
+                                        "title",
+                                        "site",
+                                        "addedAt"
+                                    ]
+                                }
+                            },
+                            "savedAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "kind",
+                            "latitude",
+                            "longitude",
+                            "mapId",
+                            "countryCode",
+                            "countryName",
+                            "note",
+                            "been",
+                            "references",
+                            "savedAt",
+                            "adminPath"
+                        ]
+                    },
+                    "description": "The nearest first; only with the outcome SIMILAR."
+                }
+            },
+            "required": [
+                "outcome",
+                "spot",
+                "similar"
+            ]
+        },
+        "SaveSpot",
+        false,
+        false,
+        false
+    ],
+    "list_spots": [
+        "The places the owner wants to visit, the one saved last first, each with its note and the links that showed it. For questions like \"what did I want to see in Iceland\" and for planning a trip. Without filters it gives those still to visit; been true gives those the owner was at, all true gives both. text is looked for in the names, the notes and the titles of the links.",
+        {
+            "type": "object",
+            "properties": {
+                "been": {
+                    "type": "boolean",
+                    "default": false
+                },
+                "all": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "True: still to visit or not; been does not count then."
+                },
+                "countryCode": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{2}$",
+                    "description": "Such as IS."
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "WATERFALL",
+                        "WATER",
+                        "BEACH",
+                        "MOUNTAIN",
+                        "VIEWPOINT",
+                        "GORGE",
+                        "CAVE",
+                        "NATURE",
+                        "TOWN",
+                        "CASTLE",
+                        "SIGHT",
+                        "FOOD",
+                        "STAY",
+                        "ACTIVITY",
+                        "OTHER"
+                    ]
+                },
+                "text": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "spots": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "id": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "name": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ]
+                            },
+                            "mapId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "countryCode": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "countryName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "been": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ]
+                            },
+                            "references": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "url": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "title": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "site": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "addedAt": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "url",
+                                        "title",
+                                        "site",
+                                        "addedAt"
+                                    ]
+                                }
+                            },
+                            "savedAt": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            },
+                            "adminPath": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ]
+                            }
+                        },
+                        "required": [
+                            "id",
+                            "name",
+                            "kind",
+                            "latitude",
+                            "longitude",
+                            "mapId",
+                            "countryCode",
+                            "countryName",
+                            "note",
+                            "been",
+                            "references",
+                            "savedAt",
+                            "adminPath"
+                        ]
+                    }
+                }
+            },
+            "required": [
+                "spots"
+            ]
+        },
+        "ListSpots",
+        true,
+        false,
+        true
+    ],
+    "update_spot": [
+        "Change a place to visit; what is left out stays as it is. been true says that the owner was there: it leaves the map and is kept. A new position comes from find_on_map, latitude and longitude together. note replaces the one there, null takes it away. removeReferences takes links off the spot. A new link is added with save_spot (addTo). Only the owner removes a spot, in Admin.",
+        {
+            "type": "object",
+            "properties": {
+                "id": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From list_spots."
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200
+                },
+                "kind": {
+                    "type": "string",
+                    "enum": [
+                        "WATERFALL",
+                        "WATER",
+                        "BEACH",
+                        "MOUNTAIN",
+                        "VIEWPOINT",
+                        "GORGE",
+                        "CAVE",
+                        "NATURE",
+                        "TOWN",
+                        "CASTLE",
+                        "SIGHT",
+                        "FOOD",
+                        "STAY",
+                        "ACTIVITY",
+                        "OTHER"
+                    ]
+                },
+                "latitude": {
+                    "type": "number",
+                    "minimum": -90,
+                    "maximum": 90
+                },
+                "longitude": {
+                    "type": "number",
+                    "minimum": -180,
+                    "maximum": 180
+                },
+                "note": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "been": {
+                    "type": "boolean"
+                },
+                "removeReferences": {
+                    "type": "array",
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 200
+                    },
+                    "minItems": 1,
+                    "maxItems": 20,
+                    "description": "The ids of the references to take away."
+                }
+            },
+            "required": [
+                "id"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "spot": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "latitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "longitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "mapId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryCode": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "been": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        "references": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "site": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "addedAt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "url",
+                                    "title",
+                                    "site",
+                                    "addedAt"
+                                ]
+                            }
+                        },
+                        "savedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "kind",
+                        "latitude",
+                        "longitude",
+                        "mapId",
+                        "countryCode",
+                        "countryName",
+                        "note",
+                        "been",
+                        "references",
+                        "savedAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "spot"
+            ]
+        },
+        "UpdateSpot",
+        false,
+        true,
+        true
+    ],
+    "merge_spots": [
+        "Make one of two spots that turn out to be the same place. keep gets the links of merge, and what it lacks itself; merge is gone, for good. Only when it is sure that they are one place: a waterfall in a park is a spot of its own. Else ask the owner.",
+        {
+            "type": "object",
+            "properties": {
+                "keep": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The id of the spot that stays, from list_spots."
+                },
+                "merge": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The id of the one that becomes part of it."
+                }
+            },
+            "required": [
+                "keep",
+                "merge"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "spot": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "latitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "longitude": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "mapId": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryCode": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "countryName": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "note": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "been": {
+                            "type": [
+                                "boolean",
+                                "null"
+                            ]
+                        },
+                        "references": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "url": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "title": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "site": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "addedAt": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "url",
+                                    "title",
+                                    "site",
+                                    "addedAt"
+                                ]
+                            }
+                        },
+                        "savedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "kind",
+                        "latitude",
+                        "longitude",
+                        "mapId",
+                        "countryCode",
+                        "countryName",
+                        "note",
+                        "been",
+                        "references",
+                        "savedAt",
+                        "adminPath"
+                    ]
+                }
+            },
+            "required": [
+                "spot"
+            ]
+        },
+        "MergeSpots",
+        false,
+        true,
+        true
+    ],
     "find_photos": [
         "Find the owner's photos and videos in Google Photos by when, where, who is on them or words, the latest taken first, a page at a time. Everything given has to hold. link opens the photo in Google Photos: give it to the owner. get_photo shows the picture. text looks only in the caption and the file's name, not at what is on the picture; people are the names Google recognized. For the photos of an activity or a trip, give its start and end. New photos arrive about once a month.",
         {

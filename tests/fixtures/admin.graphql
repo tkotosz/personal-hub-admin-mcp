@@ -1122,3 +1122,42 @@ extend type Query {
 extend type Mutation {
   makeAnimeDeck(input: MakeAnimeDeckInput!): MakeAnimeDeckPayload!
 }
+
+# Places to visit: what personal-hub-explore's schema/admin.graphql has for them.
+enum SpotKind {
+  WATERFALL WATER BEACH MOUNTAIN VIEWPOINT GORGE CAVE NATURE TOWN CASTLE SIGHT FOOD STAY ACTIVITY OTHER
+}
+type Spot {
+  id: ID!, name: String!, kind: SpotKind!, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
+  countryName: String, note: String, been: Boolean!, references: [SpotReference!]!, savedAt: DateTime!
+}
+type SpotReference { id: ID!, url: String!, title: String, site: String!, addedAt: DateTime! }
+type MapPlace {
+  mapId: String!, name: String!, fullName: String!, type: String!, latitude: Float!, longitude: Float!
+  countryCode: ID, savedAs: Spot
+}
+type MapPlacesPayload { places: [MapPlace!]!, userErrors: [UserError!]! }
+input SpotReferenceInput { url: String!, title: String }
+input SaveSpotInput {
+  name: String!, kind: SpotKind! = OTHER, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
+  note: String, references: [SpotReferenceInput!]! = [], addTo: ID, isAnother: Boolean! = false
+}
+enum SaveSpotOutcome { CREATED ADDED UNCHANGED SIMILAR REFUSED }
+type SaveSpotPayload { outcome: SaveSpotOutcome!, spot: Spot, similar: [Spot!]!, userErrors: [UserError!]! }
+input ChangeSpotInput {
+  id: ID!, name: String, kind: SpotKind, latitude: Float, longitude: Float, note: String, been: Boolean
+  removeReferences: [ID!]! = []
+}
+type SpotPayload { spot: Spot, userErrors: [UserError!]! }
+type RemoveSpotPayload { removedId: ID, userErrors: [UserError!]! }
+extend type Query {
+  spots(been: Boolean, countryCode: ID, kind: SpotKind, text: String): [Spot!]!
+  spot(id: ID!): Spot
+  mapPlaces(query: String!, countryCode: ID): MapPlacesPayload!
+}
+extend type Mutation {
+  saveSpot(input: SaveSpotInput!): SaveSpotPayload!
+  changeSpot(input: ChangeSpotInput!): SpotPayload!
+  mergeSpots(keep: ID!, merge: ID!): SpotPayload!
+  removeSpot(id: ID!): RemoveSpotPayload!
+}
