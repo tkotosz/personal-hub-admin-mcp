@@ -148,6 +148,7 @@ final readonly class BillAnswer
             'NOT_DRAFT', 'NOT_SENT', 'VOID' => 'Read it with get_statement and tell the owner its status.',
             'BILL_IN_STATEMENT', 'BILL_IN_SENT_STATEMENT' => 'Read the bill with get_bill to see its statement.',
             'BILL_NOT_PARSED', 'NO_AMOUNT' => 'Fill in the bill with correct_bill first.',
+            'DOCUMENT_IN_IMPORT' => 'Move it to bills/photos/ with move_file first.',
             'NOTHING_TO_SHARE' => 'There is no document to send, so no link is needed.',
             default => 'Correct the request and try again.',
         };

@@ -137,6 +137,7 @@ fetches the keys.
 | list_statements | `{"status":"SENT"}` | Statements to tenants, the latest month first, paged |
 | get_statement | `{"statementId":"…"}` | One statement: what each bill charges, lines, subtotals, total and message |
 | get_bill_costs | `{"from":"2026-01","to":"2026-12","groupBy":"TYPE"}` | The bills service's totals in separate currencies, rent left out |
+| add_bill | `{"propertyId":"…","type":"HEATING","label":"Heating share, 1st floor","periodFrom":"2026-10-05","periodTo":"2026-11-04","amount":9000,"fileId":"…"}` | Add a bill that has no PDF, with its photo (`fileId`) when there is one |
 | assign_bill | `{"billId":"…","propertyId":"…"}` | Give a bill its property, or keep it as the owner's own (`personal`) |
 | correct_bill | `{"billId":"…","type":"HEATING","total":0,"amountToPay":0}` | Fill in or fix the fields given |
 | draft_statement | `{"propertyId":"…","month":"2026-12","bills":[{"billId":"…","charge":"TOTAL"}]}` | Save a draft; nothing is sent |
@@ -308,7 +309,7 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
 `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
-`create_memory`, `add_filter_rule`, `add_coupon`, `draft_statement`, `add_purchase`, `add_item`,
+`create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `ask_owner`, `get_upload_url`, `attach_file` and `make_anime_deck` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `mark_item_gone`,
@@ -318,7 +319,7 @@ complete, update and cancel through the occurrence token, and `delete_memory`, `
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
 proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `end_share` and `withdraw_question`; `update_item` sets the same
 fields again, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
-bills tools idempotent, except `share_statement` (each call makes a new link). `remember`,
+bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
 `add_item_note`, `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
 

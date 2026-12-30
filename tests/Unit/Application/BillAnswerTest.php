@@ -27,6 +27,7 @@ final class BillAnswerTest extends TestCase
         yield 'nothing to share' => ['NOTHING_TO_SHARE', 'conflict', 'no link is needed'];
         yield 'not read' => ['BILL_NOT_PARSED', 'invalid_input', 'correct_bill first'];
         yield 'no amount' => ['NO_AMOUNT', 'invalid_input', 'correct_bill first'];
+        yield 'a photo to be read in' => ['DOCUMENT_IN_IMPORT', 'invalid_input', 'bills/photos/ with move_file'];
         yield 'any other' => ['INVALID_PERIOD', 'invalid_input', 'Correct the request and try again.'];
     }
 

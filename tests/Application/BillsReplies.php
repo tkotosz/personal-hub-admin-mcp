@@ -11,6 +11,7 @@ final class BillsReplies
 {
     /** What a scenario calls a change: the operation, the field it answers in and the record it gives. */
     public const array CHANGES = [
+        'add the bill' => ['AddBill', 'addManualBill', 'bill'],
         'assign the bill' => ['AssignBill', 'assignBill', 'bill'],
         'correct the bill' => ['CorrectBill', 'correctBill', 'bill'],
         'save the draft' => ['DraftStatement', 'createStatement', 'statement'],
