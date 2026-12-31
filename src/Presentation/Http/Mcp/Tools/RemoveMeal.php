@@ -17,8 +17,8 @@ final class RemoveMeal implements Tool
 
     public function description(): string
     {
-        return 'Forget what was told of a meal of a day: then nobody told of it yet, and a lunch is again what was '
-            . 'ordered. For a meal the owner skipped use save_meal without lines instead.';
+        return 'Forget what was told of a meal of a day: then nobody told of it yet, and its ordered dishes wait '
+            . 'to be eaten again. For a meal the owner skipped use save_meal without lines instead.';
     }
 
     /** @return array<string, mixed> */

@@ -16143,7 +16143,7 @@
         true
     ],
     "get_food_days": [
-        "What the owner ate, day by day: each meal with its calories, and the lunch ordered from Teletál (also for days to come: what is for lunch). Today's ordered lunch counts only once the owner says that they ate it (save_meal); a past day's counts by itself, one portion of each dish, when nothing else was told. missingMeals are those nobody told of yet, so the day had more than eaten says: never call such a day a light one, nor compare it with target. complete only says that the calories of all that was told are known. On a day to come nothing is eaten yet, whatever eaten says: only its orderedLunch counts. target is how many calories there were to eat: usuallyBurned (a day's average in the four weeks before) and the owner's goal, which is below zero to lose weight and is set in Admin at /food/goal. burned is the whole day's from the watch, activities included, and today only so far. A null is not known, never zero. All of it is an estimate: compare weeks, not days, and the weight (get_weight) tells whether the target holds.",
+        "What the owner ate, day by day: each meal with its calories, and the lunch ordered from Teletál (also for days to come: what is for lunch). An ordered dish never counts by itself, only once the owner says that they ate it (save_meal). waitingDishes are those of the day and the two before it that nobody ate yet, with the portions left: a day can have dishes ordered for the weekend too. missingMeals are those nobody told of yet, so the day had more than eaten says: never call such a day a light one, nor compare it with target. complete only says that the calories of all that was told are known. On a day to come nothing is eaten yet, whatever eaten says: only its orderedLunch counts. target is how many calories there were to eat: usuallyBurned (a day's average in the four weeks before) and the owner's goal, which is below zero to lose weight and is set in Admin at /food/goal. burned is the whole day's from the watch, activities included, and today only so far. A null is not known, never zero. All of it is an estimate: compare weeks, not days, and the weight (get_weight) tells whether the target holds.",
         {
             "type": "object",
             "properties": {
@@ -16242,12 +16242,6 @@
                                         "meal": {
                                             "type": [
                                                 "string",
-                                                "null"
-                                            ]
-                                        },
-                                        "asOrdered": {
-                                            "type": [
-                                                "boolean",
                                                 "null"
                                             ]
                                         },
@@ -16362,9 +16356,56 @@
                                     },
                                     "required": [
                                         "meal",
-                                        "asOrdered",
                                         "kcal",
                                         "lines"
+                                    ]
+                                }
+                            },
+                            "waitingDishes": {
+                                "type": "array",
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "code": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "day": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "description": "The day it came for."
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "portions": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "description": "What is left of it."
+                                        },
+                                        "kcal": {
+                                            "type": [
+                                                "number",
+                                                "null"
+                                            ],
+                                            "description": "Of one portion."
+                                        }
+                                    },
+                                    "required": [
+                                        "code",
+                                        "day",
+                                        "name",
+                                        "portions",
+                                        "kcal"
                                     ]
                                 }
                             },
@@ -16515,6 +16556,7 @@
                             "complete",
                             "missingMeals",
                             "meals",
+                            "waitingDishes",
                             "burned",
                             "usuallyBurned",
                             "goal",
@@ -17039,7 +17081,7 @@
         false
     ],
     "save_meal": [
-        "Tell what the owner ate at a meal of a day. The lines take the place of what is known of that meal; with add they are added to it, also to a lunch as it was ordered. No lines: nothing was eaten. When the owner says that they ate today's ordered lunch, save LUNCH with each dish of its orderedLunch (get_food_days), one portion of each unless they say otherwise; never before they say so. A past day's ordered lunch counts by itself, so save it only when it was eaten otherwise. Each line is one of: a food (foodId) with its amount, a usual meal (one line, with amount portions of it: two coffees), a dish ordered from Teletál, or a name with its values for something eaten once. Look with find_foods first; ask the owner when it is not clear how much it was, and say which values are your estimate.",
+        "Tell what the owner ate at a meal of a day. The lines take the place of what is known of that meal; with add they are added to it. No lines: nothing was eaten. When the owner says that they ate the ordered lunch, save LUNCH with the dish they ate from the day's waitingDishes (get_food_days), one portion unless they say otherwise; never before they say so, and ask which one when several wait: some may be for another day. A dish that came on a day before needs its dishDay. Each line is one of: a food (foodId) with its amount, a usual meal (one line, with amount portions of it: two coffees), a dish ordered from Teletál, or a name with its values for something eaten once. Look with find_foods first; ask the owner when it is not clear how much it was, and say which values are your estimate.",
         {
             "type": "object",
             "properties": {
@@ -17226,12 +17268,6 @@
                                             "null"
                                         ]
                                     },
-                                    "asOrdered": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ]
-                                    },
                                     "kcal": {
                                         "type": [
                                             "number",
@@ -17343,9 +17379,56 @@
                                 },
                                 "required": [
                                     "meal",
-                                    "asOrdered",
                                     "kcal",
                                     "lines"
+                                ]
+                            }
+                        },
+                        "waitingDishes": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "code": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "day": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "The day it came for."
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "portions": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "What is left of it."
+                                    },
+                                    "kcal": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "Of one portion."
+                                    }
+                                },
+                                "required": [
+                                    "code",
+                                    "day",
+                                    "name",
+                                    "portions",
+                                    "kcal"
                                 ]
                             }
                         }
@@ -17355,7 +17438,8 @@
                         "eaten",
                         "complete",
                         "missingMeals",
-                        "meals"
+                        "meals",
+                        "waitingDishes"
                     ]
                 }
             },
@@ -17369,7 +17453,7 @@
         false
     ],
     "remove_meal": [
-        "Forget what was told of a meal of a day: then nobody told of it yet, and a lunch is again what was ordered. For a meal the owner skipped use save_meal without lines instead.",
+        "Forget what was told of a meal of a day: then nobody told of it yet, and its ordered dishes wait to be eaten again. For a meal the owner skipped use save_meal without lines instead.",
         {
             "type": "object",
             "properties": {
@@ -17474,12 +17558,6 @@
                                             "null"
                                         ]
                                     },
-                                    "asOrdered": {
-                                        "type": [
-                                            "boolean",
-                                            "null"
-                                        ]
-                                    },
                                     "kcal": {
                                         "type": [
                                             "number",
@@ -17591,9 +17669,56 @@
                                 },
                                 "required": [
                                     "meal",
-                                    "asOrdered",
                                     "kcal",
                                     "lines"
+                                ]
+                            }
+                        },
+                        "waitingDishes": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "code": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "day": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ],
+                                        "description": "The day it came for."
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "portions": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "What is left of it."
+                                    },
+                                    "kcal": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ],
+                                        "description": "Of one portion."
+                                    }
+                                },
+                                "required": [
+                                    "code",
+                                    "day",
+                                    "name",
+                                    "portions",
+                                    "kcal"
                                 ]
                             }
                         }
@@ -17603,7 +17728,8 @@
                         "eaten",
                         "complete",
                         "missingMeals",
-                        "meals"
+                        "meals",
+                        "waitingDishes"
                     ]
                 }
             },

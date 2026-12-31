@@ -22,6 +22,10 @@ final readonly class FoodRows
             'complete' => $day['complete'] ?? null,
             'missingMeals' => $day['missing'] ?? null,
             'meals' => array_map(self::meal(...), InventoryAnswer::rows($day['meals'] ?? null) ?? []),
+            'waitingDishes' => array_map(
+                static fn(array $dish): array => Fields::only($dish, ['code', 'day', 'name', 'portions', 'kcal']),
+                InventoryAnswer::rows($day['waiting'] ?? null) ?? [],
+            ),
         ];
     }
 
@@ -111,7 +115,6 @@ final readonly class FoodRows
     {
         return [
             'meal' => $meal['kind'] ?? null,
-            'asOrdered' => $meal['ordered'] ?? null,
             'kcal' => $meal['kcal'] ?? null,
             'lines' => array_map(
                 static fn(array $line): array => [

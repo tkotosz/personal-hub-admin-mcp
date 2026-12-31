@@ -73,7 +73,6 @@ final class FoodSchema
             'missingMeals' => ['type' => ['array', 'null'], 'items' => ['type' => 'string']],
             'meals' => InventorySchema::listOf(InventorySchema::record([
                 'meal' => $text,
-                'asOrdered' => ['type' => ['boolean', 'null']],
                 'kcal' => self::number(),
                 'lines' => InventorySchema::listOf(InventorySchema::record([
                     'name' => $text,
@@ -85,6 +84,13 @@ final class FoodSchema
                     'dishDay' => $text,
                     'values' => self::values(),
                 ])),
+            ])),
+            'waitingDishes' => InventorySchema::listOf(InventorySchema::record([
+                'code' => $text,
+                'day' => $text + ['description' => 'The day it came for.'],
+                'name' => $text,
+                'portions' => self::number() + ['description' => 'What is left of it.'],
+                'kcal' => self::number() + ['description' => 'Of one portion.'],
             ])),
             ...$more,
         ]);

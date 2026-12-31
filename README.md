@@ -181,12 +181,12 @@ fetches the keys.
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
 | get_sleep_and_heart | `{"by":"WEEK","from":"2026-10-01"}` | The latest night and heart rate, and sleep, resting heart rate and its variability by day, week or month |
 | get_weather | `{"place":"Riverton","hours":12}` | The weather now, the coming hours and a week of days at a place the owner follows, the first one without a place |
-| get_food_days | `{"from":"2027-01-04","through":"2027-01-10"}` | What was eaten each day, meal by meal, with what nobody told of yet, the calories burned and the target, and the lunch ordered from Teletál, also for days to come |
+| get_food_days | `{"from":"2027-01-04","through":"2027-01-10"}` | What was eaten each day, meal by meal, with what nobody told of yet, the calories burned and the target, the ordered dishes that wait to be eaten, and the lunch ordered from Teletál, also for days to come |
 | find_foods | `{"words":"oats"}` | The owner's own table of foods by words of their names, and every usual meal |
 | save_food | `{"name":"Oats","unit":"GRAM","values":{"kcal":370},"source":"the label"}` | Add a food after the owner's yes, or correct one by its ID; meals already entered keep their values |
 | save_usual_meal | `{"name":"Usual breakfast","foods":[{"foodId":"…","amount":60}]}` | Give foods often eaten together a name, or change one |
 | save_meal | `{"day":"2027-01-04","meal":"DINNER","lines":[{"foodId":"…","amount":150},{"name":"Pancake","values":{"kcal":310}}]}` | Tell what a meal was, in place of what is known of it or added to it (`add`); no lines: nothing was eaten |
-| remove_meal | `{"day":"2027-01-04","meal":"DINNER"}` | Forget what was told of a meal; a lunch is what was ordered again |
+| remove_meal | `{"day":"2027-01-04","meal":"DINNER"}` | Forget what was told of a meal; its ordered dishes wait to be eaten again |
 | list_rules | `{}` | The owner's automation rules by name: on or off, why one paused itself, what starts it, paged |
 | get_rule | `{"ruleId":"…"}` | One rule in full: its document and its 10 latest runs |
 | get_rule_run | `{"runId":"…"}` | One run step by step: what each was given, what it gave, what went wrong |

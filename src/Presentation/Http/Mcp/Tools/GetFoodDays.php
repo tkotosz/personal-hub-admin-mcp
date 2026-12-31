@@ -17,17 +17,18 @@ final class GetFoodDays implements Tool, MoreOperations
 
     public function description(): string
     {
-        return 'What the owner ate, day by day: each meal with its calories, and the lunch ordered from Teletál '
-            . '(also for days to come: what is for lunch). Today\'s ordered lunch counts only once the owner says '
-            . 'that they ate it (save_meal); a past day\'s counts by itself, one portion of each dish, when nothing '
-            . 'else was told. missingMeals are those nobody told of yet, so the day had more than eaten says: never '
-            . 'call such a day a light one, nor compare it with target. complete only says that the calories of all '
-            . 'that was told are known. On a day to come nothing is eaten yet, whatever eaten says: only its '
-            . 'orderedLunch counts. target is how many calories there were to eat: usuallyBurned (a day\'s average '
-            . 'in the four weeks before) and the owner\'s goal, which is below zero to lose weight and is set in '
-            . 'Admin at /food/goal. burned is the whole day\'s from the watch, activities included, and today only '
-            . 'so far. A null is not known, never zero. All of it is an estimate: compare weeks, not days, and the '
-            . 'weight (get_weight) tells whether the target holds.';
+        return 'What the owner ate, day by day: each meal with its calories, and the lunch ordered from '
+            . 'Teletál (also for days to come: what is for lunch). An ordered dish never counts by itself, only '
+            . 'once the owner says that they ate it (save_meal). waitingDishes are those of the day and the two '
+            . 'before it that nobody ate yet, with the portions left: a day can have dishes ordered for the weekend '
+            . 'too. missingMeals are those nobody told of yet, so the day had more than eaten says: never call such '
+            . 'a day a light one, nor compare it with target. complete only says that the calories of all that was '
+            . 'told are known. On a day to come nothing is eaten yet, whatever eaten says: only its orderedLunch '
+            . 'counts. target is how many calories there were to eat: usuallyBurned (a day\'s average in the four '
+            . 'weeks before) and the owner\'s goal, which is below zero to lose weight and is set in Admin at '
+            . '/food/goal. burned is the whole day\'s from the watch, activities included, and today only so far. A '
+            . 'null is not known, never zero. All of it is an estimate: compare weeks, not days, and the weight '
+            . '(get_weight) tells whether the target holds.';
     }
 
     /** @return array<string, mixed> */

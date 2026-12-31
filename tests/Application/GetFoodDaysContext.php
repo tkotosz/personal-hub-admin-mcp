@@ -110,7 +110,7 @@ final readonly class GetFoodDaysContext implements Context
         });
     }
 
-    #[Then('the day has the lunch as it was ordered, and the order')]
+    #[Then('the day has its lunch, the dish that waits, and the order')]
     public function hasOrder(): void
     {
         Assert::same($this->data(), ['days' => [[

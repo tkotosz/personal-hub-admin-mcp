@@ -2,8 +2,9 @@ query GetFoodDays($from: String!, $through: String!) {
   foodDays(from: $from, through: $through) {
     day missing complete goal
     values { kcal protein carbohydrate fat }
+    waiting { day code name portions kcal }
     meals {
-      kind ordered kcal
+      kind kcal
       lines { name amount unit foodId usualMealId dishCode dishDay values { kcal protein carbohydrate fat } }
     }
   }

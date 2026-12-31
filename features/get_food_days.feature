@@ -2,13 +2,14 @@ Feature: Get food days
   Rules:
     - One day unless its end is said; at most 100 days at once.
     - What nobody told of yet is said, so that a day half entered does not look like a day of eating little.
+    - An ordered dish waits until somebody says it was eaten; it is never counted before.
     - A day to come has what was ordered for it.
     - The target is what is usually burned and the goal; without the watch's numbers the meals are given all the same.
 
   Scenario: A day with an ordered lunch
     Given the food service knows the day "2027-01-04" with an ordered lunch
     When the owner asks for the food of "2027-01-04"
-    Then the day has the lunch as it was ordered, and the order
+    Then the day has its lunch, the dish that waits, and the order
     And the meals missing are "BREAKFAST, DINNER"
     And the food service was asked for "2027-01-04" through "2027-01-04"
 

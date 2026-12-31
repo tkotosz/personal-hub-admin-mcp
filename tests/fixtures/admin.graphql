@@ -1098,9 +1098,11 @@ type FoodMealLine {
   name: String!, amount: Float, unit: FoodUnit, values: FoodValues, foodId: ID, usualMealId: ID,
   dishCode: String, dishDay: String
 }
-type FoodMeal { kind: FoodMealKind!, ordered: Boolean!, lines: [FoodMealLine!]!, kcal: Float }
+type FoodWaitingDish { day: String!, code: String!, name: String!, portions: Float!, kcal: Float, photo: String }
+type FoodMeal { kind: FoodMealKind!, ordered: Boolean! @deprecated, lines: [FoodMealLine!]!, kcal: Float }
 type FoodDay {
-  day: String!, meals: [FoodMeal!]!, missing: [FoodMealKind!]!, values: FoodValues!, complete: Boolean!, goal: Int!
+  day: String!, meals: [FoodMeal!]!, missing: [FoodMealKind!]!, waiting: [FoodWaitingDish!]!, values: FoodValues!,
+  complete: Boolean!, goal: Int!
 }
 input FoodValuesInput { kcal: Float!, protein: Float, carbohydrate: Float, fat: Float }
 input SaveFoodInput {
