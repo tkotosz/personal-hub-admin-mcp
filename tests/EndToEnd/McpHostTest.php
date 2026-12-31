@@ -205,7 +205,7 @@ final class McpHostTest extends TestCase
         $log = tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-log');
         $before = ini_set('error_log', $log);
         try {
-            foreach (['claude', 'chatgpt', 'gemini'] as $client) {
+            foreach (['claude', 'chatgpt', 'gemini', 'muse'] as $client) {
                 self::connect(['Host' => 'admin.example.test'], $services, $search, $client);
             }
         } finally {
@@ -215,7 +215,7 @@ final class McpHostTest extends TestCase
         self::assertSame(
             array_map(static fn(string $mind): array => ['SearchOwnMind', [
                 'words' => 'tea', 'mind' => $mind, 'first' => 5,
-            ]], ['CLAUDE', 'CHATGPT', 'GEMINI']),
+            ]], ['CLAUDE', 'CHATGPT', 'GEMINI', 'MUSE']),
             array_values(array_filter(
                 $gateway->calls,
                 static fn(array $call): bool => $call[0] === 'SearchOwnMind',
@@ -225,7 +225,8 @@ final class McpHostTest extends TestCase
         self::assertMatchesRegularExpression(
             '~^[^{]*\{"correlation":"[0-9a-f]{32}","agent":"claude","tool":"search",'
                 . '"outcome":"ok","duration_ms":[0-9.]+\}\n'
-                . '[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n$~',
+                . '[^{]*\{[^}]*"agent":"chatgpt"[^}]*\}\n[^{]*\{[^}]*"agent":"gemini"[^}]*\}\n'
+                . '[^{]*\{[^}]*"agent":"muse"[^}]*\}\n$~',
             file_get_contents($log),
         );
     }
@@ -267,7 +268,7 @@ final class McpHostTest extends TestCase
             'owner@example.test',
             new MockHttpClient(new MockResponse(json_encode($keys))),
             tempnam(sys_get_temp_dir(), 'admin-mcp-host-test-keys'),
-            ['claude', 'chatgpt', 'gemini'],
+            ['claude', 'chatgpt', 'gemini', 'muse'],
             ['https://client.example.test'],
             'http://identity.example.test/keys',
         ));

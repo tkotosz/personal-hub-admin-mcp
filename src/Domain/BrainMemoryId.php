@@ -11,7 +11,8 @@ final readonly class BrainMemoryId
 
     /** A memory of any mind: the owner's or an agent's own (Agent). Brain answers only for what the caller may read. */
     public const string ANY_PATTERN =
-        '^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
+        '^(owner|claude|chatgpt|gemini|muse)/'
+        . '[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$';
 
     /** The plain UUID of a change-log action (actions belong to no mind). */
     public const string ACTION_PATTERN =

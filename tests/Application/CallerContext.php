@@ -23,6 +23,7 @@ final readonly class CallerContext implements Context
             'Claude' => Agent::Claude,
             'ChatGPT' => Agent::ChatGpt,
             'Gemini' => Agent::Gemini,
+            'Muse' => Agent::Muse,
             default => throw new RuntimeException("Unknown agent $name"),
         });
     }
