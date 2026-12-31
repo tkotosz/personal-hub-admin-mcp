@@ -36,6 +36,7 @@ Feature: Create memory
       | Claude  | CLAUDE  |
       | ChatGPT | CHATGPT |
       | Gemini  | GEMINI  |
+      | Muse    | MUSE    |
 
   Scenario: A refused alias stops the links after it
     Given Brain makes the memory "Water meter" but refuses its alias

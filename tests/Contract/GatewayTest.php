@@ -134,7 +134,7 @@ final class GatewayTest extends TestCase
 
     public function testSaysWhichAgentIsCalling(): void
     {
-        foreach ([Agent::Claude, Agent::ChatGpt, Agent::Gemini] as $agent) {
+        foreach ([Agent::Claude, Agent::ChatGpt, Agent::Gemini, Agent::Muse] as $agent) {
             $sent = new MockResponse('{"data":{"search":[]}}');
             self::real(self::answering([$sent]), agent: $agent)->execute('Search', []);
             $headers = $sent->getRequestOptions()['normalized_headers'];

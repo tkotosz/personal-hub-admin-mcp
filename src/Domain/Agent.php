@@ -14,6 +14,7 @@ enum Agent: string
     case Claude = 'claude';
     case ChatGpt = 'chatgpt';
     case Gemini = 'gemini';
+    case Muse = 'muse';
 
     /** Its own mind, as Brain names it. */
     public function mind(): string

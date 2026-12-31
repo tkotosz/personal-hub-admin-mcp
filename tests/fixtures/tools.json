@@ -16,7 +16,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "newerVersionWaits": {
                                 "type": "boolean"
@@ -58,7 +58,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -97,7 +97,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "newerVersionWaits": {
                                 "type": "boolean"
@@ -172,7 +172,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "approvedAt": {
                     "type": [
@@ -279,7 +279,7 @@
                 },
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "name": {
                     "type": "string",
@@ -322,7 +322,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "role": {
                     "type": "string"
@@ -537,7 +537,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1572,7 +1572,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1644,7 +1644,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
             },
             "required": [
@@ -1657,7 +1657,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "kind": {
                     "type": "string"
@@ -1717,7 +1717,7 @@
                             "properties": {
                                 "memoryId": {
                                     "type": "string",
-                                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                                 },
                                 "kind": {
                                     "type": "string"
@@ -1816,7 +1816,7 @@
                             },
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1894,7 +1894,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "kind": {
                                 "type": "string"
@@ -1955,7 +1955,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "text": {
                     "type": "string",
@@ -1974,7 +1974,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "actionId": {
                     "type": "string"
@@ -2047,7 +2047,7 @@
                 },
                 "happenedIn": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "The place memory it happened in."
                 },
                 "properties": {
@@ -2082,7 +2082,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -2128,7 +2128,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2187,7 +2187,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "title": {
                     "type": "string",
@@ -2229,7 +2229,7 @@
                         "string",
                         "null"
                     ],
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$",
                     "description": "The place memory it happened in; null empties it."
                 },
                 "changeNotes": {
@@ -2239,7 +2239,7 @@
                         "properties": {
                             "noteId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "text": {
                                 "type": "string",
@@ -2260,7 +2260,7 @@
                     "type": "array",
                     "items": {
                         "type": "string",
-                        "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                        "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                     },
                     "maxItems": 10,
                     "description": "Notes to remove, by note ID."
@@ -2292,7 +2292,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -2322,7 +2322,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "type": {
                                 "type": "string",
@@ -2376,7 +2376,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2439,7 +2439,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 }
             },
             "required": [
@@ -2452,7 +2452,7 @@
             "properties": {
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "adminPath": {
                     "type": "string"
@@ -2514,7 +2514,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "vote": {
                                 "type": "string",
@@ -2558,7 +2558,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "score": {
                                 "type": "number"
@@ -2581,7 +2581,7 @@
                         "properties": {
                             "memoryId": {
                                 "type": "string",
-                                "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                                "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                             },
                             "why": {
                                 "type": "string"
@@ -9147,7 +9147,7 @@
                                 "string",
                                 "null"
                             ],
-                            "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                            "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                         },
                         "kind": {
                             "type": [
@@ -11569,7 +11569,7 @@
                 },
                 "memoryId": {
                     "type": "string",
-                    "pattern": "^(owner|claude|chatgpt|gemini)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
+                    "pattern": "^(owner|claude|chatgpt|gemini|muse)/[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}$"
                 },
                 "role": {
                     "type": "string",

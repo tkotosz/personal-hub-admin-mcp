@@ -40,7 +40,7 @@ dedicated random 32-byte secret encoded in hex. The issuer must issue signed
 RS256 access tokens with a verified owner email (compared ignoring case),
 subject and lifetime. MCP_CLIENTS names the identity provider's clients whose
 tokens are accepted, out of the agents this server knows (`claude`, `chatgpt`,
-`gemini`; `src/Domain/Agent.php`): Dex puts the client ID in the token's single
+`gemini`, `muse`; `src/Domain/Agent.php`): Dex puts the client ID in the token's single
 audience, not the MCP URL, so a token is accepted when that audience is one of
 them, and the audience says which agent is calling. Dex keeps one login per
 client and user, so only one program of an agent can sign in by itself; the
