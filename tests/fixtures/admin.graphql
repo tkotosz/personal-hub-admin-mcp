@@ -651,6 +651,24 @@ type Item {
   status: ItemStatus!, goneOn: String, goneAmount: InventoryMoney
   purchase: Purchase, picture: InventoryFile, entries: [ItemEntry!]!, purchaseFiles: [InventoryFile!]!
   nextReminderAt: DateTime, createdAt: DateTime!, updatedAt: DateTime!, deletedAt: DateTime
+  weight: InventoryWeight, about: String, officialLink: ItemEntry, kits: [InventoryKit!]!
+}
+enum InventoryWeightSource { SCALE MAKER }
+type InventoryWeight { grams: Int!, from: InventoryWeightSource! }
+type InventoryKit {
+  id: ID!, version: Int!, name: String!, text: String, describes: Item, facts: [InventoryKitFact!]!
+  variants: [String!]!, sums: [InventoryKitSum!]!, groups: [InventoryKitGroup!]!, bags: [InventoryKitBag!]!
+  createdAt: DateTime!, updatedAt: DateTime!
+}
+type InventoryKitFact { name: String!, value: String! }
+type InventoryKitGroup { name: String!, sums: [InventoryKitSum!]!, lines: [InventoryKitLine!]! }
+type InventoryKitBag { name: String!, liters: Float, item: Item, sums: [InventoryKitSum!]! }
+type InventoryKitLine {
+  item: Item, name: String!, brand: String, model: String, weight: InventoryWeight, quantity: Int!, bag: String
+  part: String, variant: String, isWorn: Boolean!, isPrivate: Boolean!, isTaken: Boolean!, note: String
+}
+type InventoryKitSum {
+  variant: String, things: Int!, carriedGrams: Int!, wornGrams: Int!, carriedNotWeighed: Int!, wornNotWeighed: Int!
 }
 type Purchase {
   id: ID!, shop: String!, seller: String, orderNumber: String, orderedOn: String!, total: InventoryMoney
@@ -699,20 +717,37 @@ type ItemEntryPayload { entry: ItemEntry, item: Item, userErrors: [UserError!]! 
 type RemoveItemEntryPayload { removedEntryId: ID, item: Item, userErrors: [UserError!]! }
 input InventoryMoneyInput { amount: String!, currency: String }
 input ItemFilter { categoryId: ID, status: ItemStatusFilter = IN_USE, location: String, query: String }
+type InventoryKitPayload { kit: InventoryKit, userErrors: [UserError!]! }
+input InventoryWeightInput { grams: Int!, from: InventoryWeightSource! }
+input InventoryKitInput {
+  name: String!, text: String, describesItemId: ID, facts: [InventoryKitFactInput!], variants: [String!]
+  bags: [InventoryKitBagInput!], groups: [InventoryKitGroupInput!]
+}
+input InventoryKitFactInput { name: String!, value: String! }
+input InventoryKitBagInput { name: String!, liters: Float, itemId: ID }
+input InventoryKitGroupInput { name: String!, lines: [InventoryKitLineInput!] }
+input InventoryKitLineInput {
+  itemId: ID, name: String, brand: String, model: String, weight: InventoryWeightInput, quantity: Int = 1
+  bag: String, part: String, variant: String, isWorn: Boolean = false, isPrivate: Boolean = false, note: String
+}
+input AddToKitInput { kitId: ID!, group: String!, line: InventoryKitLineInput! }
 input CreateItemInput {
   name: String!, brand: String, model: String, details: String, serialNumber: String, quantity: Int
   category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
   warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String, purchaseId: ID
+  weight: InventoryWeightInput, about: String, officialLink: String
 }
 input PurchaseItemInput {
   name: String!, brand: String, model: String, details: String, serialNumber: String, quantity: Int
   category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
   warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String
+  weight: InventoryWeightInput, about: String
 }
 input UpdateItemInput {
   name: String, brand: String, model: String, details: String, serialNumber: String, quantity: Int
   category: String, location: String, acquired: ItemAcquired, acquiredOn: String, price: InventoryMoneyInput
   warrantyUntil: String, warrantyMonths: Int, warrantyNote: String, returnBy: String, purchaseId: ID
+  weight: InventoryWeightInput, about: String, officialLink: String
 }
 input CreatePurchaseInput {
   shop: String!, seller: String, orderNumber: String, orderedOn: String!, total: InventoryMoneyInput
@@ -725,6 +760,8 @@ extend type Query {
   item(id: ID!): Item
   items(filter: ItemFilter, first: Int = 20, after: String): ItemConnection!
   itemCategories: [ItemCategory!]!
+  inventoryKits: [InventoryKit!]!
+  inventoryKit(id: ID!): InventoryKit
   itemLocations: [ItemLocation!]!
   pendingOrders: PendingInventoryOrders!
   closedOrders(first: Int = 20, after: String): InventoryOrderConnection!
@@ -737,6 +774,8 @@ extend type Mutation {
   addItemNote(input: AddItemNoteInput!): ItemEntryPayload!
   addItemLink(input: AddItemLinkInput!): ItemEntryPayload!
   removeItemEntry(id: ID!): RemoveItemEntryPayload!
+  saveKit(id: ID, version: Int, input: InventoryKitInput!): InventoryKitPayload!
+  addToKit(input: AddToKitInput!): InventoryKitPayload!
 }
 
 # Photos: the owner's photos in Google Photos, as personal-hub-photos' schema/admin.graphql has them.

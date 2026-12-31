@@ -21,9 +21,7 @@ final readonly class CheckChanges
         if ($item instanceof Problem) {
             return $item;
         }
-        $changes = InventoryInput::changes($input->data, InventoryInput::itemFields() + [
-            'purchaseId' => InventoryInput::text(InventoryInput::MAX_TEXT),
-        ]);
+        $changes = InventoryInput::changes($input->data, InventoryInput::singleItemFields());
         if ($changes instanceof Problem) {
             return $changes;
         }

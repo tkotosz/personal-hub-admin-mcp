@@ -14,6 +14,11 @@ Feature: Update item
     When the owner takes "item-1" off its order
     Then the inventory was given only a cleared order for "item-1"
 
+  Scenario: An item is weighed, and its official page taken off
+    Given the inventory changes items
+    When the owner weighs "item-1" at 1450 grams and takes off its official page
+    Then the inventory was given only 1450 grams and no official page for "item-1"
+
   Scenario Outline: A change that is not valid is not sent
     When the owner changes "item-1" with <problem>
     Then it is refused as "invalid_input"
@@ -25,6 +30,7 @@ Feature: Update item
       | a day that does not exist |
       | an amount below zero      |
       | an empty order            |
+      | a weight of nobody        |
 
   Scenario: No item is named
     When the owner changes "" with nothing

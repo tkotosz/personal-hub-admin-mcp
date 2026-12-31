@@ -1,0 +1,26 @@
+query ListKits($id: ID!, $whole: Boolean!) {
+  inventoryKits @skip(if: $whole) {
+    id name text variants
+    describes { id name }
+    sums { variant things carriedGrams wornGrams carriedNotWeighed wornNotWeighed }
+  }
+  inventoryKit(id: $id) @include(if: $whole) {
+    id version name text createdAt updatedAt variants
+    describes { id name }
+    facts { name value }
+    sums { variant things carriedGrams wornGrams carriedNotWeighed wornNotWeighed }
+    bags {
+      name liters item { id }
+      sums { variant things carriedGrams wornGrams carriedNotWeighed wornNotWeighed }
+    }
+    groups {
+      name
+      sums { variant things carriedGrams wornGrams carriedNotWeighed wornNotWeighed }
+      lines {
+        item { id }
+        name brand model quantity bag part variant isWorn isPrivate isTaken note
+        weight { grams from }
+      }
+    }
+  }
+}

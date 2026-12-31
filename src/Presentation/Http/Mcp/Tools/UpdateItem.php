@@ -18,8 +18,9 @@ final class UpdateItem implements Tool
     {
         return 'Change the fields of one of the owner\'s things. A field left out stays as it is; a field given '
             . 'as null is cleared. purchaseId puts it on another purchase, null takes it off. A category name '
-            . 'that is not there yet makes a new category: take one from list_item_categories. What the owner '
-            . 'no longer has is marked with mark_item_gone, a note is added with add_item_note.';
+            . 'that is not there yet makes a new category: take one from list_item_categories. officialLink '
+            . 'becomes one of its links; null only says that none is the official one. What the owner no longer '
+            . 'has is marked with mark_item_gone, a note is added with add_item_note.';
     }
 
     /** @return array<string, mixed> */

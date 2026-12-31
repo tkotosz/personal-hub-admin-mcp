@@ -15,6 +15,11 @@ Feature: Add item
     When the owner adds a tent to the order "order-1"
     Then the inventory was given the tent for the order "order-1"
 
+  Scenario: What the owner weighed, thinks of it, and its maker's page
+    Given the inventory adds items
+    When the owner adds a tent of 1450 grams, "Stands in any wind.", with its maker's page
+    Then the inventory was given the tent of 1450 grams, "Stands in any wind.", with its maker's page
+
   Scenario Outline: An item that is not valid is not sent
     When the owner adds a tent with <problem>
     Then it is refused as "invalid_input"
@@ -26,6 +31,8 @@ Feature: Add item
       | an empty order          |
       | a month that is none    |
       | none of it              |
+      | a weight of nothing     |
+      | an official page that is none |
 
   Scenario: The order is not there
     Given the inventory refuses to "add the item" with "NOT_FOUND"

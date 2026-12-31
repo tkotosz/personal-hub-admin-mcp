@@ -41,6 +41,13 @@ final readonly class GetItemContext implements Context
         $this->gateway->answers['GetItem'] = new Reply(['item' => $item]);
     }
 
+    #[Given('the inventory has the item :id without a weight')]
+    public function hasWithoutWeight(string $id): void
+    {
+        $item = ['weight' => null, 'officialLink' => null, 'kits' => []] + InventoryReplies::wholeItem($id);
+        $this->gateway->answers['GetItem'] = new Reply(['item' => $item]);
+    }
+
     #[Given('the inventory has no such item')]
     public function hasNone(): void
     {
@@ -95,6 +102,21 @@ final readonly class GetItemContext implements Context
     public function isShownWithoutOrder(): void
     {
         Assert::null($this->item()['purchase']);
+    }
+
+    #[Then('it is said to be in the kit :kit')]
+    public function isInKit(string $kit): void
+    {
+        Assert::same($this->item()['kits'], [
+            ['id' => 'kit/1', 'name' => $kit, 'adminPath' => '/inventory/kits/kit%2F1'],
+        ]);
+    }
+
+    #[Then('it has no weight, no official page and no kit')]
+    public function hasNoWeight(): void
+    {
+        $item = $this->item();
+        Assert::same([$item['weight'], $item['officialLink'], $item['kits']], [null, null, []]);
     }
 
     #[Then('its note and its file are shown with their IDs')]

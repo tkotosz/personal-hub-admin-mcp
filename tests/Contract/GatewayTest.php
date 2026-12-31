@@ -209,6 +209,15 @@ final class GatewayTest extends TestCase
         self::assertSame(1, $http->getRequestsCount());
     }
 
+    public function testAWriteThatIsTooLargeSavesNothing(): void
+    {
+        $http = self::answering([new MockResponse('', ['http_code' => 413])]);
+        self::assertEquals(
+            new Problem('invalid_input', 'That is too much at once: nothing was saved.'),
+            self::real($http)->execute('SetReminder', []),
+        );
+    }
+
     /** @return iterable<string, array{string}> */
     public static function unusablePayloads(): iterable
     {

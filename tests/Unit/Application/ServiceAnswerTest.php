@@ -24,6 +24,28 @@ final class ServiceAnswerTest extends TestCase
         );
     }
 
+    public function testARefusalSaysWhereOnlyWhenItIsAskedTo(): void
+    {
+        $error = ['code' => 'OTHER', 'message' => 'Because.', 'path' => ['input', 'groups', '2', 'bag']];
+        $result = new Reply(['save' => ['userErrors' => [$error]]]);
+        $silent = new Reply(['save' => ['userErrors' => [['path' => null] + $error]]]);
+        $end = ': Because. Correct the request and try again.';
+        $answer = new ServiceAnswer('made-up', '', [], saysWhere: true);
+
+        self::assertEquals(
+            new Problem('invalid_input', "Nothing was changed (OTHER at input.groups.2.bag)$end"),
+            $answer->changed($result, 'save', 'record'),
+        );
+        self::assertEquals(
+            new Problem('invalid_input', "Nothing was changed (OTHER)$end"),
+            $answer->changed($silent, 'save', 'record'),
+        );
+        self::assertEquals(
+            new Problem('invalid_input', "Nothing was changed (OTHER)$end"),
+            self::answer()->changed($result, 'save', 'record'),
+        );
+    }
+
     public function testALongReasonIsCutAndAMissingOneSaidSo(): void
     {
         $long = self::refused(['code' => 'OTHER', 'message' => str_repeat('é', 301)]);

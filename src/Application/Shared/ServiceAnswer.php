@@ -19,9 +19,14 @@ final readonly class ServiceAnswer
     /**
      * @param string $check what to do when it is not known whether a change was saved
      * @param array<string, array{string, string}> $refusals by the service's code: the kind of problem, the next step
+     * @param bool $saysWhere names the field that is refused: for an input with long lists
      */
-    public function __construct(private string $service, private string $check, private array $refusals)
-    {
+    public function __construct(
+        private string $service,
+        private string $check,
+        private array $refusals,
+        private bool $saysWhere = false,
+    ) {
     }
 
     /**
@@ -122,8 +127,16 @@ final readonly class ServiceAnswer
 
         return new Problem(
             $this->refusals[$code][0] ?? 'invalid_input',
-            "$outcome ($code): $message. " . $this->nextStep($code),
+            "$outcome ($code" . $this->where($error['path'] ?? null) . "): $message. " . $this->nextStep($code),
         );
+    }
+
+    /** Its place in the input, as the service gives it: lists count from 0. */
+    private function where(mixed $path): string
+    {
+        $fields = $this->saysWhere && is_array($path) ? array_filter($path, is_string(...)) : [];
+
+        return $fields === [] ? '' : ' at ' . implode('.', $fields);
     }
 
     private function nextStep(string $code): string

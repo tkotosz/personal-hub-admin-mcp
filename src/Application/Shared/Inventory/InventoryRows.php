@@ -42,6 +42,7 @@ final readonly class InventoryRows
             ...self::fields($item, ['location', 'status', 'goneOn', 'acquiredOn']),
             'price' => self::money($item['price'] ?? null),
             ...self::fields($item, ['warrantyUntil', 'returnBy']),
+            'weight' => self::weight($item['weight'] ?? null),
             'purchase' => is_array($purchase) ? self::fields($purchase, ['id', 'shop', 'orderedOn']) : null,
         ];
     }
@@ -58,12 +59,14 @@ final readonly class InventoryRows
             ...self::item($item),
             ...self::fields($item, ['serialNumber', 'acquired', 'warrantyNote']),
             'goneAmount' => self::money($item['goneAmount'] ?? null),
+            ...self::fields($item, ['about']),
+            'officialLink' => is_array($item['officialLink'] ?? null) ? $item['officialLink']['url'] ?? null : null,
         ];
     }
 
     /**
-     * An item in full: with its purchase, that purchase's papers and other items, and its own notes,
-     * links and files.
+     * An item in full: with its purchase, that purchase's papers and other items, its own notes, links
+     * and files, and the kits it is in.
      *
      * @param array<mixed> $item
      * @return array<string, mixed>
@@ -88,6 +91,7 @@ final readonly class InventoryRows
                 ], array_values($others)),
             ],
             'entries' => array_map(self::entry(...), InventoryAnswer::rows($item['entries'] ?? null) ?? []),
+            'kits' => array_map(KitRows::named(...), InventoryAnswer::rows($item['kits'] ?? null) ?? []),
         ];
     }
 
@@ -154,7 +158,13 @@ final readonly class InventoryRows
         return is_array($money) ? self::fields($money, ['amount', 'currency']) : null;
     }
 
-    private static function path(string $start, mixed $id): ?string
+    /** @return array<string, bool|float|int|string|null>|null grams, and who says so */
+    public static function weight(mixed $weight): ?array
+    {
+        return is_array($weight) ? self::fields($weight, ['grams', 'from']) : null;
+    }
+
+    public static function path(string $start, mixed $id): ?string
     {
         return is_string($id) ? $start . rawurlencode($id) : null;
     }

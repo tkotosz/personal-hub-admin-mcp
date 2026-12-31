@@ -159,6 +159,9 @@ fetches the keys.
 | mark_item_gone | `{"itemId":"…","status":"SOLD","amount":{"amount":"80.00","currency":"EUR"}}` | Mark what the owner no longer has: returned, sold, given away, thrown out, lost or broken |
 | add_item_note | `{"itemId":"…","text":"The zip was replaced under warranty."}` | A note on an item, or a web page (`url` with its `title`): exactly one of the two |
 | remove_item_entry | `{"entryId":"…"}` | Take one note, page or file record off an item for good |
+| list_kits | `{"kitId":"…"}` | What the owner takes along and what it weighs: all kits in short, or one whole with its groups, bags and version |
+| save_kit | `{"name":"Weekend","bags":[{"name":"Saddle bag"}],"groups":[{"name":"Sleeping","lines":[{"itemId":"…","bag":"Saddle bag"}]}]}` | A kit written whole: a new one, or a change of one (`kitId`, `version`) |
+| add_to_kit | `{"kitId":"…","group":"Kitchen","itemId":"…"}` | One more thing in a kit, the rest as it is |
 | get_upload_url | `{"name":"invoice.pdf","mediaType":"application/pdf"}` | A one-use address, valid for 15 minutes, to which the agent itself sends one file; it arrives in `inbox/` |
 | move_file | `{"fileId":"…","to":"inventory/<item id>/manual.pdf"}` | Put a file where it belongs, or rename it; a taken path is refused |
 | attach_file | `{"fileId":"…","itemId":"…","role":"MANUAL"}` | Record a file on an item, a purchase (`purchaseId`) or a memory (`memoryId`): exactly one of the three |
@@ -241,6 +244,10 @@ A category's name that is not there yet makes a new category, so the description
 service gives them, never added up.
 `list_orders` gives the open orders in the service's order, all of them, and `mailsWaiting` with them: mails not read
 yet, so more may come. An order's page is `/orders/<id>`; putting away, merging and closing are done there.
+`list_kits`, `save_kit` and `add_to_kit` need its kits (`inventoryKits`), and so do the item tools (`weight`, `about`,
+`officialLink`). `save_kit` writes a kit whole, so a change gives the `version` it was read with, and one made in
+between is refused, never overwritten. A refused kit names the place of the line that is wrong
+(`input.groups.0.lines.3.bag`, counted from 0). The sums are the service's, with how many lines have no weight.
 
 The file tools (`get_upload_url`, `move_file`, `attach_file`) need the admin schemas of files, inventory and the brain
 (`attachBrainFile`). No bytes go through this server: an agent sends a file to the address that `get_upload_url` gives.
@@ -331,13 +338,13 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `list_memories`, `read_memory`, `list_memory_changes`, `review_pile`, `filter_rules`,
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
-`list_item_categories`, `list_orders`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
+`list_item_categories`, `list_orders`, `list_kits`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
 `find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
-`add_item_note`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
+`add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `update_spot`, `merge_spots`, `set_spot_route`, `mark_item_gone`,
-`remove_item_entry`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share` and the other bills tools
+`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
@@ -345,7 +352,7 @@ proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, 
 fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
+`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

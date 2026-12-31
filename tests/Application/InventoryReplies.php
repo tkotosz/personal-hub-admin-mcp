@@ -18,6 +18,8 @@ final class InventoryReplies
         'add the note' => ['AddItemNote', 'addItemNote'],
         'add the page' => ['AddItemLink', 'addItemLink'],
         'take off the entry' => ['RemoveItemEntry', 'removeItemEntry'],
+        'save the kit' => ['SaveKit', 'saveKit'],
+        'add to the kit' => ['AddToKit', 'addToKit'],
     ];
 
     private function __construct()
@@ -37,6 +39,8 @@ final class InventoryReplies
             'category' => ['name' => 'Camping'], 'price' => ['amount' => '199.90', 'currency' => 'EUR'],
             'purchase' => ['id' => 'order-1', 'shop' => 'Example Shop', 'orderedOn' => '2026-02-27'],
             'serialNumber' => 'SN-100', 'acquired' => 'BOUGHT', 'warrantyNote' => null, 'goneAmount' => null,
+            'weight' => ['grams' => 1450, 'from' => 'SCALE'], 'about' => 'Stands in any wind.',
+            'officialLink' => ['url' => 'https://outdoor.example/ridge-2'],
         ];
     }
 
@@ -48,7 +52,7 @@ final class InventoryReplies
             'model' => 'Ridge 2', 'details' => 'green', 'quantity' => 1, 'category' => 'Camping',
             'location' => 'attic', 'status' => 'IN_USE', 'goneOn' => null, 'acquiredOn' => '2026-03-02',
             'price' => ['amount' => '199.90', 'currency' => 'EUR'], 'warrantyUntil' => '2028-03-02',
-            'returnBy' => null,
+            'returnBy' => null, 'weight' => ['grams' => 1450, 'from' => 'SCALE'],
             'purchase' => ['id' => 'order-1', 'shop' => 'Example Shop', 'orderedOn' => '2026-02-27'],
         ];
     }
@@ -56,8 +60,10 @@ final class InventoryReplies
     /** @return array<string, mixed> the same item with everything a change can change */
     public static function itemFacts(string $id): array
     {
-        return self::itemRow($id)
-            + ['serialNumber' => 'SN-100', 'acquired' => 'BOUGHT', 'warrantyNote' => null, 'goneAmount' => null];
+        return self::itemRow($id) + [
+            'serialNumber' => 'SN-100', 'acquired' => 'BOUGHT', 'warrantyNote' => null, 'goneAmount' => null,
+            'about' => 'Stands in any wind.', 'officialLink' => 'https://outdoor.example/ridge-2',
+        ];
     }
 
     /** @return array<string, mixed> the item in full, with its order, its papers and its entries */
@@ -86,6 +92,7 @@ final class InventoryReplies
                     'mediaType' => 'application/pdf',
                 ], 'kind' => 'FILE', 'text' => null] + self::note('entry-1', ''),
             ],
+            'kits' => [['id' => 'kit/1', 'name' => 'Weekend']],
         ]);
     }
 

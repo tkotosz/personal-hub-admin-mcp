@@ -9,6 +9,7 @@ use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AddItemContext;
 use App\Tests\Application\AddItemNoteContext;
 use App\Tests\Application\AddPurchaseContext;
+use App\Tests\Application\AddToKitContext;
 use App\Tests\Application\AnimeContext;
 use App\Tests\Application\AnswerReviewContext;
 use App\Tests\Application\AskOwnerContext;
@@ -60,6 +61,7 @@ use App\Tests\Application\LinksContext;
 use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
+use App\Tests\Application\ListKitsContext;
 use App\Tests\Application\ListMemoriesContext;
 use App\Tests\Application\ListMemoryChangesContext;
 use App\Tests\Application\ListOrdersContext;
@@ -90,6 +92,7 @@ use App\Tests\Application\ReviseStatementContext;
 use App\Tests\Application\RulesContext;
 use App\Tests\Application\SaveFoodContext;
 use App\Tests\Application\SaveGuidanceContext;
+use App\Tests\Application\SaveKitContext;
 use App\Tests\Application\SaveMealContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
@@ -213,6 +216,9 @@ return new Config()->withProfile(
             MarkItemGoneContext::class,
             AddItemNoteContext::class,
             RemoveItemEntryContext::class,
+            ListKitsContext::class,
+            SaveKitContext::class,
+            AddToKitContext::class,
             PhotosContext::class,
             AnimeContext::class,
             FindAnimeContext::class,
