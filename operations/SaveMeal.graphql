@@ -3,8 +3,9 @@ mutation SaveMeal($input: SaveFoodMealInput!) {
     day {
       day missing complete
       values { kcal protein carbohydrate fat }
+      waiting { day code name portions kcal }
       meals {
-        kind ordered kcal
+        kind kcal
         lines { name amount unit foodId usualMealId dishCode dishDay values { kcal protein carbohydrate fat } }
       }
     }

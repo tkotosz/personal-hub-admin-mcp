@@ -34,6 +34,9 @@ final class FoodReplies
         'name' => 'Bean soup', 'amount' => 1.0, 'unit' => 'PORTION', 'foodId' => null, 'usualMealId' => null,
         'dishCode' => 'F1', 'dishDay' => '2027-01-04', 'values' => self::VALUES,
     ];
+    public const array WAITING = [
+        'code' => 'F2', 'day' => '2027-01-03', 'name' => 'Lentil stew', 'portions' => 1.0, 'kcal' => 540.0,
+    ];
 
     public static function done(string $change, mixed $record): Reply
     {
@@ -48,7 +51,8 @@ final class FoodReplies
         return [
             'day' => $day, 'missing' => ['BREAKFAST', 'DINNER'], 'complete' => true, 'goal' => -200,
             'values' => self::VALUES,
-            'meals' => [['kind' => 'LUNCH', 'ordered' => true, 'kcal' => 370.0, 'lines' => [self::LINE]]],
+            'meals' => [['kind' => 'LUNCH', 'kcal' => 370.0, 'lines' => [self::LINE]]],
+            'waiting' => [[...self::WAITING, 'photo' => null]],
         ];
     }
 
@@ -57,7 +61,8 @@ final class FoodReplies
     {
         return [
             'day' => $day, 'eaten' => self::VALUES, 'complete' => true, 'missingMeals' => ['BREAKFAST', 'DINNER'],
-            'meals' => [['meal' => 'LUNCH', 'asOrdered' => true, 'kcal' => 370.0, 'lines' => [self::LINE]]],
+            'meals' => [['meal' => 'LUNCH', 'kcal' => 370.0, 'lines' => [self::LINE]]],
+            'waitingDishes' => [self::WAITING],
         ];
     }
 }

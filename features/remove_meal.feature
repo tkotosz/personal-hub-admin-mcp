@@ -1,6 +1,6 @@
 Feature: Remove meal
   Rules:
-    - A meal that is removed is one nobody told of; a lunch is what was ordered again.
+    - A meal that is removed is one nobody told of; its ordered dishes wait to be eaten again.
 
   Scenario: What was told is forgotten
     Given the food service keeps meals
