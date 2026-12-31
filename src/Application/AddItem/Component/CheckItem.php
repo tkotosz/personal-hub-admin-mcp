@@ -13,14 +13,8 @@ final readonly class CheckItem
 {
     public function __invoke(Input $input): Input|Problem
     {
-        $given = InventoryInput::given($input->data, InventoryInput::itemFields(), ['name']);
-        if ($given instanceof Problem) {
-            return $given;
-        }
-        $purchase = InventoryInput::given($input->data, [
-            'purchaseId' => InventoryInput::text(InventoryInput::MAX_TEXT),
-        ]);
+        $given = InventoryInput::given($input->data, InventoryInput::singleItemFields(), ['name']);
 
-        return $purchase instanceof Problem ? $purchase : new Input(['input' => $given + $purchase]);
+        return $given instanceof Problem ? $given : new Input(['input' => $given]);
     }
 }

@@ -8540,6 +8540,34 @@
                                     "null"
                                 ]
                             },
+                            "weight": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "grams": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "from": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "grams",
+                                            "from"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
                             "purchase": {
                                 "anyOf": [
                                     {
@@ -8592,6 +8620,7 @@
                             "price",
                             "warrantyUntil",
                             "returnBy",
+                            "weight",
                             "purchase"
                         ]
                     }
@@ -8618,7 +8647,7 @@
         true
     ],
     "get_item": [
-        "Read one of the owner's things in full: its facts, price, warranty and return window, its purchase with the order's papers and other items, and its own notes, links and files (entries), the newest first, each with its ID. A file is at documentPath in Admin. brainMemory is the memory that points to the item: what is going on with it, decisions, and anything with a person, a place or a contract are there (read_memory), and new ones go there. state NONE: there is no such memory; when there is something to say, make one with create_memory and the reference hub://inventory/<item id>. NOT_KNOWN: Brain did not answer, so do not make one. DELETED: the memory was deleted.",
+        "Read one of the owner's things in full: its facts, price, warranty and return window, its purchase with the order's papers and other items, and its own notes, links and files (entries), the newest first, each with its ID, and the kits it is taken along in. A file is at documentPath in Admin. brainMemory is the memory that points to the item: what is going on with it, decisions, and anything with a person, a place or a contract are there (read_memory), and new ones go there. state NONE: there is no such memory; when there is something to say, make one with create_memory and the reference hub://inventory/<item id>. NOT_KNOWN: Brain did not answer, so do not make one. DELETED: the memory was deleted.",
         {
             "type": "object",
             "properties": {
@@ -8750,6 +8779,34 @@
                             "type": [
                                 "string",
                                 "null"
+                            ]
+                        },
+                        "weight": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "grams": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "from": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "grams",
+                                        "from"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
                             ]
                         },
                         "purchase": {
@@ -8975,6 +9032,18 @@
                                 }
                             ]
                         },
+                        "about": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "officialLink": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
                         "nextReminderAt": {
                             "type": [
                                 "string",
@@ -9100,6 +9169,37 @@
                                     "file"
                                 ]
                             }
+                        },
+                        "kits": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "adminPath": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "adminPath"
+                                ]
+                            }
                         }
                     },
                     "required": [
@@ -9118,16 +9218,20 @@
                         "price",
                         "warrantyUntil",
                         "returnBy",
+                        "weight",
                         "purchase",
                         "serialNumber",
                         "acquired",
                         "warrantyNote",
                         "goneAmount",
+                        "about",
+                        "officialLink",
                         "nextReminderAt",
                         "createdAt",
                         "updatedAt",
                         "deletedAt",
-                        "entries"
+                        "entries",
+                        "kits"
                     ]
                 },
                 "brainMemory": {
@@ -9811,6 +9915,36 @@
                                 "type": "string",
                                 "format": "date",
                                 "description": "The last day it can be sent back."
+                            },
+                            "weight": {
+                                "type": "object",
+                                "properties": {
+                                    "grams": {
+                                        "type": "integer",
+                                        "minimum": 1,
+                                        "maximum": 1000000
+                                    },
+                                    "from": {
+                                        "type": "string",
+                                        "enum": [
+                                            "SCALE",
+                                            "MAKER"
+                                        ],
+                                        "description": "SCALE: the owner weighed it. MAKER: what its maker says."
+                                    }
+                                },
+                                "required": [
+                                    "grams",
+                                    "from"
+                                ],
+                                "additionalProperties": false,
+                                "description": "What one of it weighs."
+                            },
+                            "about": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 500,
+                                "description": "What the owner thinks of it, in a sentence or two, for others to read. Their words: never made up."
                             }
                         },
                         "required": [
@@ -10034,6 +10168,34 @@
                                     "null"
                                 ]
                             },
+                            "weight": {
+                                "anyOf": [
+                                    {
+                                        "type": "object",
+                                        "properties": {
+                                            "grams": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "from": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "grams",
+                                            "from"
+                                        ]
+                                    },
+                                    {
+                                        "type": "null"
+                                    }
+                                ]
+                            },
                             "purchase": {
                                 "anyOf": [
                                     {
@@ -10086,6 +10248,7 @@
                             "price",
                             "warrantyUntil",
                             "returnBy",
+                            "weight",
                             "purchase"
                         ]
                     }
@@ -10102,7 +10265,7 @@
         false
     ],
     "add_item": [
-        "Add one thing the owner has without an order (a gift, an old thing, bought in a shop without papers), or one more item of a purchase that is there (purchaseId, from get_item). A new order goes in with add_purchase. Look with find_items first (status ANY), so that it is not there already: a repeat makes a second one. A category name that is not there yet makes a new category: take one from list_item_categories. After an uncertain result look with find_items before trying again.",
+        "Add one thing the owner has without an order (a gift, an old thing, bought in a shop without papers), or one more item of a purchase that is there (purchaseId, from get_item). A new order goes in with add_purchase. Look with find_items first (status ANY), so that it is not there already: a repeat makes a second one. A category name that is not there yet makes a new category: take one from list_item_categories. officialLink becomes one of its links. After an uncertain result look with find_items before trying again.",
         {
             "type": "object",
             "properties": {
@@ -10205,11 +10368,47 @@
                     "format": "date",
                     "description": "The last day it can be sent back."
                 },
+                "weight": {
+                    "type": "object",
+                    "properties": {
+                        "grams": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                        },
+                        "from": {
+                            "type": "string",
+                            "enum": [
+                                "SCALE",
+                                "MAKER"
+                            ],
+                            "description": "SCALE: the owner weighed it. MAKER: what its maker says."
+                        }
+                    },
+                    "required": [
+                        "grams",
+                        "from"
+                    ],
+                    "additionalProperties": false,
+                    "description": "What one of it weighs."
+                },
+                "about": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 500,
+                    "description": "What the owner thinks of it, in a sentence or two, for others to read. Their words: never made up."
+                },
+                "officialLink": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "Its page at its maker, not at a shop."
+                },
                 "purchaseId": {
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "The order it came with."
+                    "description": "The order it came with, from get_item."
                 }
             },
             "required": [
@@ -10335,6 +10534,34 @@
                                 "null"
                             ]
                         },
+                        "weight": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "grams": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "from": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "grams",
+                                        "from"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
                         "purchase": {
                             "anyOf": [
                                 {
@@ -10415,6 +10642,18 @@
                                     "type": "null"
                                 }
                             ]
+                        },
+                        "about": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "officialLink": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     },
                     "required": [
@@ -10433,11 +10672,14 @@
                         "price",
                         "warrantyUntil",
                         "returnBy",
+                        "weight",
                         "purchase",
                         "serialNumber",
                         "acquired",
                         "warrantyNote",
-                        "goneAmount"
+                        "goneAmount",
+                        "about",
+                        "officialLink"
                     ]
                 }
             },
@@ -10451,7 +10693,7 @@
         false
     ],
     "update_item": [
-        "Change the fields of one of the owner's things. A field left out stays as it is; a field given as null is cleared. purchaseId puts it on another purchase, null takes it off. A category name that is not there yet makes a new category: take one from list_item_categories. What the owner no longer has is marked with mark_item_gone, a note is added with add_item_note.",
+        "Change the fields of one of the owner's things. A field left out stays as it is; a field given as null is cleared. purchaseId puts it on another purchase, null takes it off. A category name that is not there yet makes a new category: take one from list_item_categories. officialLink becomes one of its links; null only says that none is the official one. What the owner no longer has is marked with mark_item_gone, a note is added with add_item_note.",
         {
             "type": "object",
             "properties": {
@@ -10658,13 +10900,70 @@
                         }
                     ]
                 },
+                "weight": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "grams": {
+                                    "type": "integer",
+                                    "minimum": 1,
+                                    "maximum": 1000000
+                                },
+                                "from": {
+                                    "type": "string",
+                                    "enum": [
+                                        "SCALE",
+                                        "MAKER"
+                                    ],
+                                    "description": "SCALE: the owner weighed it. MAKER: what its maker says."
+                                }
+                            },
+                            "required": [
+                                "grams",
+                                "from"
+                            ],
+                            "additionalProperties": false,
+                            "description": "What one of it weighs."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "about": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 500,
+                            "description": "What the owner thinks of it, in a sentence or two, for others to read. Their words: never made up."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "officialLink": {
+                    "anyOf": [
+                        {
+                            "type": "string",
+                            "minLength": 1,
+                            "maxLength": 2000,
+                            "description": "Its page at its maker, not at a shop."
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
                 "purchaseId": {
                     "anyOf": [
                         {
                             "type": "string",
                             "minLength": 1,
                             "maxLength": 200,
-                            "description": "From get_item."
+                            "description": "The order it came with, from get_item."
                         },
                         {
                             "type": "null"
@@ -10795,6 +11094,34 @@
                                 "null"
                             ]
                         },
+                        "weight": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "grams": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "from": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "grams",
+                                        "from"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
                         "purchase": {
                             "anyOf": [
                                 {
@@ -10875,6 +11202,18 @@
                                     "type": "null"
                                 }
                             ]
+                        },
+                        "about": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "officialLink": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     },
                     "required": [
@@ -10893,11 +11232,14 @@
                         "price",
                         "warrantyUntil",
                         "returnBy",
+                        "weight",
                         "purchase",
                         "serialNumber",
                         "acquired",
                         "warrantyNote",
-                        "goneAmount"
+                        "goneAmount",
+                        "about",
+                        "officialLink"
                     ]
                 }
             },
@@ -11082,6 +11424,34 @@
                                 "null"
                             ]
                         },
+                        "weight": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "grams": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ]
+                                        },
+                                        "from": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "grams",
+                                        "from"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
                         "purchase": {
                             "anyOf": [
                                 {
@@ -11162,6 +11532,18 @@
                                     "type": "null"
                                 }
                             ]
+                        },
+                        "about": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "officialLink": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
                         }
                     },
                     "required": [
@@ -11180,11 +11562,14 @@
                         "price",
                         "warrantyUntil",
                         "returnBy",
+                        "weight",
                         "purchase",
                         "serialNumber",
                         "acquired",
                         "warrantyNote",
-                        "goneAmount"
+                        "goneAmount",
+                        "about",
+                        "officialLink"
                     ]
                 }
             },
@@ -11437,6 +11822,2009 @@
         false,
         true,
         true
+    ],
+    "list_kits": [
+        "The owner's kits: what they take along (Bikepacking, Hiking) or what a bike is built of, with what it weighs. Without kitId all of them in short; with it that one whole: its things in groups (lines), its bags, and the version that save_kit needs. sums has one entry for each variant (Summer, Winter), or one without: carriedGrams is what is packed, wornGrams what is worn or fixed to the bike. carriedNotWeighed and wornNotWeighed count the lines without a weight: when they are not 0, the real weight is higher, so say so. Repeat the sums, never add lines up. The own weight of a bag is in them only when the bag is a line too. A weight is from the owner's SCALE, or only from the MAKER. isTaken false: the item is gone or deleted, so it is not counted.",
+        {
+            "type": "object",
+            "properties": {
+                "kitId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "To read one whole."
+                }
+            },
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "kits": {
+                    "anyOf": [
+                        {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "id": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "adminPath": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "text": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "describes": {
+                                        "anyOf": [
+                                            {
+                                                "type": "object",
+                                                "properties": {
+                                                    "id": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "name": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    },
+                                                    "adminPath": {
+                                                        "type": [
+                                                            "string",
+                                                            "null"
+                                                        ]
+                                                    }
+                                                },
+                                                "required": [
+                                                    "id",
+                                                    "name",
+                                                    "adminPath"
+                                                ]
+                                            },
+                                            {
+                                                "type": "null"
+                                            }
+                                        ]
+                                    },
+                                    "variants": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "sums": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "things": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "variant",
+                                                "things",
+                                                "carriedGrams",
+                                                "wornGrams",
+                                                "carriedNotWeighed",
+                                                "wornNotWeighed"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "id",
+                                    "name",
+                                    "adminPath",
+                                    "text",
+                                    "describes",
+                                    "variants",
+                                    "sums"
+                                ]
+                            }
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                },
+                "kit": {
+                    "anyOf": [
+                        {
+                            "type": "object",
+                            "properties": {
+                                "id": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "name": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "adminPath": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "text": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "describes": {
+                                    "anyOf": [
+                                        {
+                                            "type": "object",
+                                            "properties": {
+                                                "id": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "adminPath": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "id",
+                                                "name",
+                                                "adminPath"
+                                            ]
+                                        },
+                                        {
+                                            "type": "null"
+                                        }
+                                    ]
+                                },
+                                "variants": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "string"
+                                    }
+                                },
+                                "sums": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "variant": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "things": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "carriedGrams": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "wornGrams": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "carriedNotWeighed": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            },
+                                            "wornNotWeighed": {
+                                                "type": [
+                                                    "integer",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "variant",
+                                            "things",
+                                            "carriedGrams",
+                                            "wornGrams",
+                                            "carriedNotWeighed",
+                                            "wornNotWeighed"
+                                        ]
+                                    }
+                                },
+                                "version": {
+                                    "type": [
+                                        "integer",
+                                        "null"
+                                    ]
+                                },
+                                "createdAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "updatedAt": {
+                                    "type": [
+                                        "string",
+                                        "null"
+                                    ]
+                                },
+                                "facts": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "value": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "value"
+                                        ]
+                                    }
+                                },
+                                "bags": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "liters": {
+                                                "type": [
+                                                    "number",
+                                                    "null"
+                                                ]
+                                            },
+                                            "itemId": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "sums": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "variant": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "things": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "carriedGrams": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "wornGrams": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "carriedNotWeighed": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "wornNotWeighed": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "variant",
+                                                        "things",
+                                                        "carriedGrams",
+                                                        "wornGrams",
+                                                        "carriedNotWeighed",
+                                                        "wornNotWeighed"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "liters",
+                                            "itemId",
+                                            "sums"
+                                        ]
+                                    }
+                                },
+                                "groups": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object",
+                                        "properties": {
+                                            "name": {
+                                                "type": [
+                                                    "string",
+                                                    "null"
+                                                ]
+                                            },
+                                            "sums": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "variant": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "things": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "carriedGrams": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "wornGrams": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "carriedNotWeighed": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "wornNotWeighed": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "variant",
+                                                        "things",
+                                                        "carriedGrams",
+                                                        "wornGrams",
+                                                        "carriedNotWeighed",
+                                                        "wornNotWeighed"
+                                                    ]
+                                                }
+                                            },
+                                            "lines": {
+                                                "type": "array",
+                                                "items": {
+                                                    "type": "object",
+                                                    "properties": {
+                                                        "itemId": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "name": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "brand": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "model": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "weight": {
+                                                            "anyOf": [
+                                                                {
+                                                                    "type": "object",
+                                                                    "properties": {
+                                                                        "grams": {
+                                                                            "type": [
+                                                                                "integer",
+                                                                                "null"
+                                                                            ]
+                                                                        },
+                                                                        "from": {
+                                                                            "type": [
+                                                                                "string",
+                                                                                "null"
+                                                                            ]
+                                                                        }
+                                                                    },
+                                                                    "required": [
+                                                                        "grams",
+                                                                        "from"
+                                                                    ]
+                                                                },
+                                                                {
+                                                                    "type": "null"
+                                                                }
+                                                            ]
+                                                        },
+                                                        "quantity": {
+                                                            "type": [
+                                                                "integer",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "bag": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "part": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "variant": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "isWorn": {
+                                                            "type": [
+                                                                "boolean",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "isPrivate": {
+                                                            "type": [
+                                                                "boolean",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "isTaken": {
+                                                            "type": [
+                                                                "boolean",
+                                                                "null"
+                                                            ]
+                                                        },
+                                                        "note": {
+                                                            "type": [
+                                                                "string",
+                                                                "null"
+                                                            ]
+                                                        }
+                                                    },
+                                                    "required": [
+                                                        "itemId",
+                                                        "name",
+                                                        "brand",
+                                                        "model",
+                                                        "weight",
+                                                        "quantity",
+                                                        "bag",
+                                                        "part",
+                                                        "variant",
+                                                        "isWorn",
+                                                        "isPrivate",
+                                                        "isTaken",
+                                                        "note"
+                                                    ]
+                                                }
+                                            }
+                                        },
+                                        "required": [
+                                            "name",
+                                            "sums",
+                                            "lines"
+                                        ]
+                                    }
+                                }
+                            },
+                            "required": [
+                                "id",
+                                "name",
+                                "adminPath",
+                                "text",
+                                "describes",
+                                "variants",
+                                "sums",
+                                "version",
+                                "createdAt",
+                                "updatedAt",
+                                "facts",
+                                "bags",
+                                "groups"
+                            ]
+                        },
+                        {
+                            "type": "null"
+                        }
+                    ]
+                }
+            },
+            "required": [
+                "kits",
+                "kit"
+            ]
+        },
+        "ListKits",
+        true,
+        false,
+        true
+    ],
+    "save_kit": [
+        "Write one of the owner's kits whole: a new one, or a change of one (kitId and version). What is left out is not in it anymore, so for a change read it with list_kits first and give all of it back with the change made. describesItemId is describes.id. Leave out sums and isTaken, and the name, brand, model and weight of a line with an itemId (one with a part keeps its weight). For one more thing use add_to_kit. An item is in a kit once, unless as another part or for another variant. What the owner has is an itemId from find_items; a name in words is for what is not in the inventory, such as food. Show the owner a new kit, or a large change, before saving it.",
+        {
+            "type": "object",
+            "properties": {
+                "kitId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "Of the kit to change, from list_kits."
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 2147483647,
+                    "description": "The one list_kits gave it with. Refused when it was changed since."
+                },
+                "name": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "What the owner calls it: Bikepacking, Hiking."
+                },
+                "text": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 2000,
+                    "description": "What it is for, in the owner's words."
+                },
+                "describesItemId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The item this kit describes (a bike with its parts): the kit weighs what that item does."
+                },
+                "facts": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "Frame."
+                            },
+                            "value": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "Steel."
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "value"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "maxItems": 30
+                },
+                "variants": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "items": {
+                        "type": "string",
+                        "minLength": 1,
+                        "maxLength": 100
+                    },
+                    "maxItems": 6,
+                    "description": "What it changes with: Summer, Winter. A line can be for one of them only."
+                },
+                "bags": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "Front basket."
+                            },
+                            "liters": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "exclusiveMinimum": 0,
+                                "maximum": 500
+                            },
+                            "itemId": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "The item it is, when it is one. Its own weight counts only when it is a line too, such as in a group Bags."
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "maxItems": 30
+                },
+                "groups": {
+                    "type": [
+                        "array",
+                        "null"
+                    ],
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 100,
+                                "description": "Sleeping, Kitchen, Tools."
+                            },
+                            "lines": {
+                                "type": [
+                                    "array",
+                                    "null"
+                                ],
+                                "items": {
+                                    "type": "object",
+                                    "properties": {
+                                        "itemId": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 200,
+                                            "description": "From find_items. Its name, brand, model and weight are the item's: leave them out (a part of it has a weight of its own)."
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100,
+                                            "description": "Instead of an itemId: a thing that is not in the inventory."
+                                        },
+                                        "brand": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                        },
+                                        "model": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100
+                                        },
+                                        "weight": {
+                                            "type": [
+                                                "object",
+                                                "null"
+                                            ],
+                                            "properties": {
+                                                "grams": {
+                                                    "type": "integer",
+                                                    "minimum": 1,
+                                                    "maximum": 1000000
+                                                },
+                                                "from": {
+                                                    "type": "string",
+                                                    "enum": [
+                                                        "SCALE",
+                                                        "MAKER"
+                                                    ],
+                                                    "description": "SCALE: the owner weighed it. MAKER: what its maker says."
+                                                }
+                                            },
+                                            "required": [
+                                                "grams",
+                                                "from"
+                                            ],
+                                            "additionalProperties": false,
+                                            "description": "What one of it weighs: only for a thing in words, or for a part of an item."
+                                        },
+                                        "quantity": {
+                                            "type": [
+                                                "integer",
+                                                "null"
+                                            ],
+                                            "minimum": 1,
+                                            "maximum": 1000,
+                                            "default": 1
+                                        },
+                                        "bag": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100,
+                                            "description": "One of the kit's bags, by its name."
+                                        },
+                                        "part": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100,
+                                            "description": "Which part of the item, when it is packed apart: Poles."
+                                        },
+                                        "variant": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 100,
+                                            "description": "The one it is for, by its name; always taken when left out."
+                                        },
+                                        "isWorn": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ],
+                                            "default": false,
+                                            "description": "Worn, or fixed to the bike."
+                                        },
+                                        "isPrivate": {
+                                            "type": [
+                                                "boolean",
+                                                "null"
+                                            ],
+                                            "default": false,
+                                            "description": "Only for the owner, never on a page others see."
+                                        },
+                                        "note": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ],
+                                            "minLength": 1,
+                                            "maxLength": 500
+                                        }
+                                    },
+                                    "additionalProperties": false
+                                },
+                                "maxItems": 300
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    },
+                    "maxItems": 30,
+                    "description": "At most 300 lines in all."
+                }
+            },
+            "required": [
+                "name"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "kit": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "text": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "describes": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "adminPath": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "adminPath"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "variants": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "sums": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "variant": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "things": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "carriedGrams": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "wornGrams": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "carriedNotWeighed": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "wornNotWeighed": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "variant",
+                                    "things",
+                                    "carriedGrams",
+                                    "wornGrams",
+                                    "carriedNotWeighed",
+                                    "wornNotWeighed"
+                                ]
+                            }
+                        },
+                        "version": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "createdAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "updatedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "facts": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "value"
+                                ]
+                            }
+                        },
+                        "bags": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "liters": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "itemId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "sums": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "things": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "variant",
+                                                "things",
+                                                "carriedGrams",
+                                                "wornGrams",
+                                                "carriedNotWeighed",
+                                                "wornNotWeighed"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "liters",
+                                    "itemId",
+                                    "sums"
+                                ]
+                            }
+                        },
+                        "groups": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "sums": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "things": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "variant",
+                                                "things",
+                                                "carriedGrams",
+                                                "wornGrams",
+                                                "carriedNotWeighed",
+                                                "wornNotWeighed"
+                                            ]
+                                        }
+                                    },
+                                    "lines": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "itemId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "brand": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "model": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "grams": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "from": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "grams",
+                                                                "from"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "quantity": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bag": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "part": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isWorn": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isPrivate": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isTaken": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "itemId",
+                                                "name",
+                                                "brand",
+                                                "model",
+                                                "weight",
+                                                "quantity",
+                                                "bag",
+                                                "part",
+                                                "variant",
+                                                "isWorn",
+                                                "isPrivate",
+                                                "isTaken",
+                                                "note"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "sums",
+                                    "lines"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "text",
+                        "describes",
+                        "variants",
+                        "sums",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "facts",
+                        "bags",
+                        "groups"
+                    ]
+                }
+            },
+            "required": [
+                "kit"
+            ]
+        },
+        "SaveKit",
+        false,
+        true,
+        false
+    ],
+    "add_to_kit": [
+        "Put one more thing into one of the owner's kits, at the end of a group; the rest stays as it is. For \"add the new stove to bikepacking\". The kit and the names of its groups, bags and variants come from list_kits, the item from find_items; a name in words is for what is not in the inventory. A group that is not there yet is made. After an uncertain result look with list_kits before trying again.",
+        {
+            "type": "object",
+            "properties": {
+                "kitId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From list_kits."
+                },
+                "group": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Its group, by its name: Kitchen."
+                },
+                "itemId": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "From find_items. Its name, brand, model and weight are the item's: leave them out (a part of it has a weight of its own)."
+                },
+                "name": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Instead of an itemId: a thing that is not in the inventory."
+                },
+                "brand": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "model": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100
+                },
+                "weight": {
+                    "type": [
+                        "object",
+                        "null"
+                    ],
+                    "properties": {
+                        "grams": {
+                            "type": "integer",
+                            "minimum": 1,
+                            "maximum": 1000000
+                        },
+                        "from": {
+                            "type": "string",
+                            "enum": [
+                                "SCALE",
+                                "MAKER"
+                            ],
+                            "description": "SCALE: the owner weighed it. MAKER: what its maker says."
+                        }
+                    },
+                    "required": [
+                        "grams",
+                        "from"
+                    ],
+                    "additionalProperties": false,
+                    "description": "What one of it weighs: only for a thing in words, or for a part of an item."
+                },
+                "quantity": {
+                    "type": [
+                        "integer",
+                        "null"
+                    ],
+                    "minimum": 1,
+                    "maximum": 1000,
+                    "default": 1
+                },
+                "bag": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "One of the kit's bags, by its name."
+                },
+                "part": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "Which part of the item, when it is packed apart: Poles."
+                },
+                "variant": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 100,
+                    "description": "The one it is for, by its name; always taken when left out."
+                },
+                "isWorn": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ],
+                    "default": false,
+                    "description": "Worn, or fixed to the bike."
+                },
+                "isPrivate": {
+                    "type": [
+                        "boolean",
+                        "null"
+                    ],
+                    "default": false,
+                    "description": "Only for the owner, never on a page others see."
+                },
+                "note": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "minLength": 1,
+                    "maxLength": 500
+                }
+            },
+            "required": [
+                "kitId",
+                "group"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "kit": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "text": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "describes": {
+                            "anyOf": [
+                                {
+                                    "type": "object",
+                                    "properties": {
+                                        "id": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "name": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        },
+                                        "adminPath": {
+                                            "type": [
+                                                "string",
+                                                "null"
+                                            ]
+                                        }
+                                    },
+                                    "required": [
+                                        "id",
+                                        "name",
+                                        "adminPath"
+                                    ]
+                                },
+                                {
+                                    "type": "null"
+                                }
+                            ]
+                        },
+                        "variants": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "sums": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "variant": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "things": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "carriedGrams": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "wornGrams": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "carriedNotWeighed": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    },
+                                    "wornNotWeighed": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "variant",
+                                    "things",
+                                    "carriedGrams",
+                                    "wornGrams",
+                                    "carriedNotWeighed",
+                                    "wornNotWeighed"
+                                ]
+                            }
+                        },
+                        "version": {
+                            "type": [
+                                "integer",
+                                "null"
+                            ]
+                        },
+                        "createdAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "updatedAt": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "facts": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "value": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "value"
+                                ]
+                            }
+                        },
+                        "bags": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "liters": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "itemId": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "sums": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "things": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "variant",
+                                                "things",
+                                                "carriedGrams",
+                                                "wornGrams",
+                                                "carriedNotWeighed",
+                                                "wornNotWeighed"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "liters",
+                                    "itemId",
+                                    "sums"
+                                ]
+                            }
+                        },
+                        "groups": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "sums": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "things": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornGrams": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "carriedNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "wornNotWeighed": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "variant",
+                                                "things",
+                                                "carriedGrams",
+                                                "wornGrams",
+                                                "carriedNotWeighed",
+                                                "wornNotWeighed"
+                                            ]
+                                        }
+                                    },
+                                    "lines": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "object",
+                                            "properties": {
+                                                "itemId": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "name": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "brand": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "model": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "weight": {
+                                                    "anyOf": [
+                                                        {
+                                                            "type": "object",
+                                                            "properties": {
+                                                                "grams": {
+                                                                    "type": [
+                                                                        "integer",
+                                                                        "null"
+                                                                    ]
+                                                                },
+                                                                "from": {
+                                                                    "type": [
+                                                                        "string",
+                                                                        "null"
+                                                                    ]
+                                                                }
+                                                            },
+                                                            "required": [
+                                                                "grams",
+                                                                "from"
+                                                            ]
+                                                        },
+                                                        {
+                                                            "type": "null"
+                                                        }
+                                                    ]
+                                                },
+                                                "quantity": {
+                                                    "type": [
+                                                        "integer",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "bag": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "part": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "variant": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isWorn": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isPrivate": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "isTaken": {
+                                                    "type": [
+                                                        "boolean",
+                                                        "null"
+                                                    ]
+                                                },
+                                                "note": {
+                                                    "type": [
+                                                        "string",
+                                                        "null"
+                                                    ]
+                                                }
+                                            },
+                                            "required": [
+                                                "itemId",
+                                                "name",
+                                                "brand",
+                                                "model",
+                                                "weight",
+                                                "quantity",
+                                                "bag",
+                                                "part",
+                                                "variant",
+                                                "isWorn",
+                                                "isPrivate",
+                                                "isTaken",
+                                                "note"
+                                            ]
+                                        }
+                                    }
+                                },
+                                "required": [
+                                    "name",
+                                    "sums",
+                                    "lines"
+                                ]
+                            }
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "adminPath",
+                        "text",
+                        "describes",
+                        "variants",
+                        "sums",
+                        "version",
+                        "createdAt",
+                        "updatedAt",
+                        "facts",
+                        "bags",
+                        "groups"
+                    ]
+                }
+            },
+            "required": [
+                "kit"
+            ]
+        },
+        "AddToKit",
+        false,
+        false,
+        false
     ],
     "get_upload_url": [
         "Put a file into the hub: one the owner attached to the chat, or one on the computer you work on. Gives a one-use address (url), valid for 15 minutes, and the path the file will have in inbox/. Then send the file yourself, with your shell or code tool: curl -sS -w '\\n%{http_code}\\n' -T '<file>' -H 'Content-Type: <mediaType>' '<url>'. 201 means it is in the hub; that answer has its id, for move_file, which puts it where it belongs. Whoever has the address can use it: never repeat it to the owner or write it down. One file and one try per address: after a failure ask for a new one. A 403 or a failed connection that is not the hub's own JSON comes from the proxy of your sandbox: the owner can allow the address's host (in claude.ai: Settings, Capabilities, Allowed websites) or upload the file in Admin at /browse?path=inbox&upload. In claude.ai attached files are in /mnt/user-data/uploads/, with a random prefix before their name (7ec794c3-invoice.pdf).",

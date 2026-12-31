@@ -91,18 +91,48 @@ final class InventorySchema
                 + ['description' => 'Counted from the day it arrived, which has to be a whole day.'],
             'warrantyNote' => self::text('', InventoryInput::MAX_WARRANTY_NOTE),
             'returnBy' => self::day('The last day it can be sent back.'),
+            'weight' => self::weight('What one of it weighs.'),
+            'about' => self::text(
+                'What the owner thinks of it, in a sentence or two, for others to read. Their words: never made up.',
+                InventoryInput::MAX_ABOUT,
+            ),
         ];
+    }
+
+    /** @return array<string, array<string, mixed>> what an item outside of a new purchase has as well */
+    public static function singleItemFields(): array
+    {
+        return [
+            ...self::itemFields(),
+            'officialLink' => self::webAddress('Its page at its maker, not at a shop.'),
+            'purchaseId' => self::text('The order it came with, from get_item.'),
+        ];
+    }
+
+    /** @return array<string, mixed> a weight given */
+    public static function weight(string $description): array
+    {
+        return self::described([
+            'type' => 'object',
+            'properties' => [
+                'grams' => self::between(1, InventoryInput::MAX_GRAMS),
+                'from' => self::oneOf(InventoryInput::WEIGHED)
+                    + ['description' => 'SCALE: the owner weighed it. MAKER: what its maker says.'],
+            ],
+            'required' => ['grams', 'from'],
+            'additionalProperties' => false,
+        ], $description);
     }
 
     /** @return array<string, array<string, mixed>> the same for a change: null clears a field, but not the name */
     public static function changedFields(): array
     {
-        $fields = [...self::itemFields(), 'purchaseId' => self::text('From get_item.')];
+        $fields = self::singleItemFields();
 
         return ['name' => $fields['name'], ...array_map(self::orNull(...), array_diff_key($fields, ['name' => 0]))];
     }
 
-    /** @return array<string, mixed> which item it is */
+    /** @return array<string, mixed> which item or kit it is */
     public static function namedItem(): array
     {
         return self::record(self::nameFields());
@@ -137,6 +167,7 @@ final class InventorySchema
                 'otherItems' => self::listOf(self::record([...self::nameFields(), 'status' => $text])),
             ])),
             'entries' => self::listOf(self::entry()),
+            'kits' => self::listOf(self::namedItem()),
         ]);
     }
 
@@ -276,6 +307,7 @@ final class InventorySchema
             'price' => self::amount(),
             'warrantyUntil' => $text,
             'returnBy' => $text,
+            'weight' => self::weighed(),
             'purchase' => self::orNull(self::record(['id' => $text, 'shop' => $text, 'orderedOn' => $text])),
         ];
     }
@@ -291,6 +323,8 @@ final class InventorySchema
             'acquired' => $text,
             'warrantyNote' => $text,
             'goneAmount' => self::amount(),
+            'about' => $text,
+            'officialLink' => $text,
         ];
     }
 
@@ -331,11 +365,17 @@ final class InventorySchema
         return self::orNull(self::record(['amount' => self::textOrNull(), 'currency' => self::textOrNull()]));
     }
 
+    /** @return array<string, mixed> a weight as the service gives it, or none */
+    public static function weighed(): array
+    {
+        return self::orNull(self::record(['grams' => self::numberOrNull(), 'from' => self::textOrNull()]));
+    }
+
     /**
      * @param array<string, mixed> $schema
      * @return array<string, mixed>
      */
-    private static function orNull(array $schema): array
+    public static function orNull(array $schema): array
     {
         return ['anyOf' => [$schema, ['type' => 'null']]];
     }

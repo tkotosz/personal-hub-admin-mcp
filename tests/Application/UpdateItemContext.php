@@ -45,6 +45,12 @@ final readonly class UpdateItemContext implements Context
         $this->run(['itemId' => $item, 'purchaseId' => null]);
     }
 
+    #[When('/^the owner weighs "([^"]+)" at (\d+) grams and takes off its official page$/')]
+    public function weighs(string $item, string $grams): void
+    {
+        $this->run(['itemId' => $item] + self::weighed($grams));
+    }
+
     #[When('/^the owner changes "([^"]*)" with (.+)$/')]
     public function changesInvalid(string $item, string $problem): void
     {
@@ -53,6 +59,7 @@ final readonly class UpdateItemContext implements Context
             'a day that does not exist' => ['warrantyUntil' => '2027-02-29'],
             'an amount below zero' => ['price' => ['amount' => '-1']],
             'an empty order' => ['purchaseId' => ''],
+            'a weight of nobody' => ['weight' => ['grams' => 1450]],
             default => throw new RuntimeException("Unknown problem $problem"),
         });
     }
@@ -69,6 +76,18 @@ final readonly class UpdateItemContext implements Context
     public function givenClearedOrder(string $item): void
     {
         Assert::same($this->gateway->calls, [['UpdateItem', ['id' => $item, 'input' => ['purchaseId' => null]]]]);
+    }
+
+    #[Then('/^the inventory was given only (\d+) grams and no official page for "([^"]+)"$/')]
+    public function givenWeight(string $grams, string $item): void
+    {
+        Assert::same($this->gateway->calls, [['UpdateItem', ['id' => $item, 'input' => self::weighed($grams)]]]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function weighed(string $grams): array
+    {
+        return ['weight' => ['grams' => (int)$grams, 'from' => 'SCALE'], 'officialLink' => null];
     }
 
     /** @param array<string, mixed> $input */

@@ -45,6 +45,12 @@ final readonly class AddItemContext implements Context
         $this->run(['name' => 'Tent', 'purchaseId' => $order]);
     }
 
+    #[When('/^the owner adds a tent of (\d+) grams, "([^"]+)", with its maker\'s page$/')]
+    public function addsWeighed(string $grams, string $about): void
+    {
+        $this->run(self::weighed($grams, $about));
+    }
+
     #[When('/^the owner adds a tent with (.+)$/')]
     public function addsInvalid(string $problem): void
     {
@@ -53,6 +59,8 @@ final readonly class AddItemContext implements Context
             'an empty order' => ['purchaseId' => ''],
             'a month that is none' => ['acquiredOn' => '2019-13'],
             'none of it' => ['quantity' => 0],
+            'a weight of nothing' => ['weight' => ['grams' => 0, 'from' => 'SCALE']],
+            'an official page that is none' => ['officialLink' => 'outdoor.example'],
             default => throw new RuntimeException("Unknown problem $problem"),
         } + ['name' => 'Tent']);
     }
@@ -69,6 +77,21 @@ final readonly class AddItemContext implements Context
     public function givenForOrder(string $order): void
     {
         Assert::same($this->gateway->calls, [['AddItem', ['input' => ['name' => 'Tent', 'purchaseId' => $order]]]]);
+    }
+
+    #[Then('/^the inventory was given the tent of (\d+) grams, "([^"]+)", with its maker\'s page$/')]
+    public function givenWeighed(string $grams, string $about): void
+    {
+        Assert::same($this->gateway->calls, [['AddItem', ['input' => self::weighed($grams, $about)]]]);
+    }
+
+    /** @return array<string, mixed> */
+    private static function weighed(string $grams, string $about): array
+    {
+        return [
+            'name' => 'Tent', 'weight' => ['grams' => (int)$grams, 'from' => 'SCALE'], 'about' => $about,
+            'officialLink' => 'https://outdoor.example/ridge-2',
+        ];
     }
 
     /** @param array<string, mixed> $input */

@@ -19,12 +19,12 @@ final class GetItem implements Tool, MoreOperations
     {
         return 'Read one of the owner\'s things in full: its facts, price, warranty and return window, its '
             . 'purchase with the order\'s papers and other items, and its own notes, links and files (entries), '
-            . 'the newest first, each with its ID. A file is at documentPath in Admin. brainMemory is the '
-            . 'memory that points to the item: what is going on with it, decisions, and anything with a person, '
-            . 'a place or a contract are there (read_memory), and new ones go there. state NONE: there is no '
-            . 'such memory; when there is something to say, make one with create_memory and the reference '
-            . 'hub://inventory/<item id>. NOT_KNOWN: Brain did not answer, so do not make one. DELETED: the '
-            . 'memory was deleted.';
+            . 'the newest first, each with its ID, and the kits it is taken along in. A file is at documentPath '
+            . 'in Admin. brainMemory is the memory that points to the item: what is going on with it, decisions, '
+            . 'and anything with a person, a place or a contract are there (read_memory), and new ones go there. '
+            . 'state NONE: there is no such memory; when there is something to say, make one with create_memory '
+            . 'and the reference hub://inventory/<item id>. NOT_KNOWN: Brain did not answer, so do not make one. '
+            . 'DELETED: the memory was deleted.';
     }
 
     /** @return array<string, mixed> */

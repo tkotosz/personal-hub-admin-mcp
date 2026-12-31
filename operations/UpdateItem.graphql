@@ -2,8 +2,8 @@ mutation UpdateItem($id: ID!, $input: UpdateItemInput!) {
   updateItem(id: $id, input: $input) {
     item {
       id name brand model details quantity location status goneOn acquiredOn warrantyUntil returnBy
-      category { name } price { amount currency } purchase { id shop orderedOn }
-      serialNumber acquired warrantyNote goneAmount { amount currency }
+      category { name } price { amount currency } weight { grams from } purchase { id shop orderedOn }
+      serialNumber acquired warrantyNote goneAmount { amount currency } about officialLink { url }
     }
     userErrors { path code message }
   }

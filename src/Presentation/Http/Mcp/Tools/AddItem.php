@@ -20,8 +20,8 @@ final class AddItem implements Tool
             . 'papers), or one more item of a purchase that is there (purchaseId, from get_item). A new order '
             . 'goes in with add_purchase. Look with find_items first (status ANY), so that it is not there '
             . 'already: a repeat makes a second one. A category name that is not there yet makes a new '
-            . 'category: take one from list_item_categories. After an uncertain result look with find_items '
-            . 'before trying again.';
+            . 'category: take one from list_item_categories. officialLink becomes one of its links. '
+            . 'After an uncertain result look with find_items before trying again.';
     }
 
     /** @return array<string, mixed> */
@@ -30,8 +30,7 @@ final class AddItem implements Tool
         return [
             'type' => 'object',
             'properties' => [
-                ...InventorySchema::itemFields(),
-                'purchaseId' => InventorySchema::text('The order it came with.'),
+                ...InventorySchema::singleItemFields(),
             ],
             'required' => ['name'],
             'additionalProperties' => false,

@@ -4,7 +4,7 @@ mutation AddPurchase($input: CreatePurchaseInput!) {
       id shop seller orderNumber orderedOn orderLink total { amount currency }
       items {
         id name brand model details quantity location status goneOn acquiredOn warrantyUntil returnBy
-        category { name } price { amount currency } purchase { id shop orderedOn }
+        category { name } price { amount currency } weight { grams from } purchase { id shop orderedOn }
       }
     }
     userErrors { path code message }

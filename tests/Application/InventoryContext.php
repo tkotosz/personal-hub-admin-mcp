@@ -23,7 +23,7 @@ final readonly class InventoryContext implements Context
     #[Given('the inventory is down')]
     public function down(): void
     {
-        foreach (['FindItems', 'GetItem', 'ListItemCategories'] as $read) {
+        foreach (['FindItems', 'GetItem', 'ListItemCategories', 'ListKits'] as $read) {
             $this->gateway->answers[$read] = new Problem('unavailable', 'Hub could not complete this read.');
         }
     }
@@ -33,7 +33,7 @@ final readonly class InventoryContext implements Context
     {
         [$operation, $field] = self::change($change);
         $this->gateway->answers[$operation] = new Reply([$field => [
-            'item' => null, 'purchase' => null, 'entry' => null,
+            'item' => null, 'purchase' => null, 'entry' => null, 'kit' => null,
             'userErrors' => [['path' => ['id'], 'code' => $code, 'message' => 'Made up for the test.']],
         ]]);
     }

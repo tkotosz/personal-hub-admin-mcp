@@ -1,6 +1,7 @@
 Feature: Get item
   Rules:
     - An item is given with its order, the order's papers and other items, and its own notes, pages and files.
+    - The kits it is taken along in are named with it.
     - The memory that points to the item is named with it: what is going on with the item is kept there.
     - The item is given even when the brain does not answer: its memory is then not known, which is not the same as none.
 
@@ -10,6 +11,7 @@ Feature: Get item
     When the owner opens the item "item-1"
     Then the item is shown with its order, the order's papers and its other item
     And its note and its file are shown with their IDs
+    And it is said to be in the kit "Weekend"
     And its memory is "FOUND", named with where to see it
     And the brain was asked for the memory of "item-1"
 
@@ -37,6 +39,11 @@ Feature: Get item
     Given the inventory has the item "item-1" without an order
     When the owner opens the item "item-1"
     Then the item is shown without an order
+
+  Scenario: Nobody weighed it and it has no official page
+    Given the inventory has the item "item-1" without a weight
+    When the owner opens the item "item-1"
+    Then it has no weight, no official page and no kit
 
   Scenario: There is no such item
     Given the inventory has no such item

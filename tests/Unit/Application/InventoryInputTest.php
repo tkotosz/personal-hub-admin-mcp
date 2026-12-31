@@ -35,6 +35,9 @@ final class InventoryInputTest extends TestCase
         yield 'a century of warranty' => ['warrantyMonths', 1200];
         yield 'the longest warranty note' => ['warrantyNote', str_repeat('á', 300)];
         yield 'the last day to return' => ['returnBy', '2026-03-16'];
+        yield 'a gram' => ['weight', ['grams' => 1, 'from' => 'SCALE']];
+        yield 'a ton' => ['weight', ['grams' => 1_000_000, 'from' => 'MAKER']];
+        yield 'the longest opinion' => ['about', str_repeat('á', 500)];
     }
 
     #[DataProvider('accepted')]
@@ -76,6 +79,12 @@ final class InventoryInputTest extends TestCase
         yield 'over a century' => ['warrantyMonths', 1201, 'between 1 and 1200'];
         yield 'a warranty note too long' => ['warrantyNote', str_repeat('á', 301), 'warrantyNote must be 1 to 300'];
         yield 'a return by no day' => ['returnBy', 'soon', 'returnBy must be a valid day'];
+        yield 'a number for a weight' => ['weight', 5, 'weight: grams is required.'];
+        yield 'a weight without a source' => ['weight', ['grams' => 5], 'weight: from is required.'];
+        yield 'no gram' => ['weight', ['grams' => 0, 'from' => 'SCALE'], 'weight: grams must be a whole number'];
+        yield 'over a ton' => ['weight', ['grams' => 1_000_001, 'from' => 'SCALE'], 'between 1 and 1000000.'];
+        yield 'a guess' => ['weight', ['grams' => 5, 'from' => 'GUESS'], 'from must be one of SCALE, MAKER.'];
+        yield 'an opinion too long' => ['about', str_repeat('á', 501), 'about must be 1 to 500'];
     }
 
     #[DataProvider('refused')]
@@ -96,6 +105,18 @@ final class InventoryInputTest extends TestCase
         );
         self::assertProblem('price is required.', InventoryInput::given($data, $checks, ['name', 'price']));
         self::assertProblem('brand is required.', InventoryInput::given($data, $checks, ['brand']));
+    }
+
+    public function testAnItemOutsideOfANewPurchaseHasAnOfficialPageAndAnOrderAsWell(): void
+    {
+        $data = ['name' => 'Tent', 'officialLink' => 'https://outdoor.example/ridge-2', 'purchaseId' => 'order-1'];
+
+        self::assertSame($data, InventoryInput::changes($data, InventoryInput::singleItemFields()));
+        self::assertSame(['name' => 'Tent'], InventoryInput::changes($data, InventoryInput::itemFields()));
+        self::assertProblem(
+            'officialLink must be an http or https address.',
+            InventoryInput::changes(['officialLink' => 'outdoor.example'], InventoryInput::singleItemFields()),
+        );
     }
 
     public function testAWebAddressIsOneThatABrowserOpens(): void

@@ -64,6 +64,9 @@ final readonly class RegisteredGateway implements Gateway
                 if (in_array($status, [502,503,504], true)) {
                     continue;
                 }
+                if ($status === 413 && !$read) {
+                    return new Problem('invalid_input', 'That is too much at once: nothing was saved.');
+                }
                 if ($status !== 200) {
                     break;
                 }

@@ -16,6 +16,8 @@ final readonly class InventoryInput
     public const array ACQUIRED = ['BOUGHT', 'GIFT', 'OTHER'];
     public const array GONE = ['RETURNED', 'SOLD', 'GIVEN_AWAY', 'THROWN_OUT', 'LOST', 'BROKEN'];
     public const array STATUS_FILTERS = ['IN_USE', 'GONE', 'ANY'];
+    /** Who says what a thing weighs: the owner's scale, or its maker. */
+    public const array WEIGHED = ['SCALE', 'MAKER'];
 
     /** An amount as the service keeps it: a decimal, never below zero. */
     public const string AMOUNT_PATTERN = '^[0-9]{1,13}([.][0-9]{1,2})?$';
@@ -30,6 +32,8 @@ final readonly class InventoryInput
     public const int MAX_LINK_TITLE = 300;
     public const int MAX_ADDRESS = 2000;
     public const int MAX_NOTE = 10_000;
+    public const int MAX_ABOUT = 500;
+    public const int MAX_GRAMS = 1_000_000;
     public const int MAX_QUANTITY = 100_000;
     public const int MAX_WARRANTY_MONTHS = 1200;
     public const int MAX_ITEMS = 100;
@@ -98,6 +102,18 @@ final readonly class InventoryInput
             'warrantyMonths' => self::between(1, self::MAX_WARRANTY_MONTHS),
             'warrantyNote' => self::text(self::MAX_WARRANTY_NOTE),
             'returnBy' => self::day(...),
+            'weight' => self::weight(...),
+            'about' => self::text(self::MAX_ABOUT),
+        ];
+    }
+
+    /** @return array<string, callable(mixed, string): mixed> what an item outside of a new purchase has as well */
+    public static function singleItemFields(): array
+    {
+        return [
+            ...self::itemFields(),
+            'officialLink' => self::webAddress(...),
+            'purchaseId' => self::text(self::MAX_TEXT),
         ];
     }
 
@@ -174,6 +190,17 @@ final readonly class InventoryInput
         return is_string($currency) && preg_match('~' . self::CURRENCY_PATTERN . '~D', $currency) === 1
             ? ['amount' => $amount, 'currency' => $currency]
             : new Problem('invalid_input', "The currency of $name must be a code, such as HUF.");
+    }
+
+    /** @return array<string, mixed>|Problem what one of it weighs, and who says so */
+    public static function weight(mixed $value, string $name): array|Problem
+    {
+        $weight = self::given(is_array($value) ? $value : [], [
+            'grams' => self::between(1, self::MAX_GRAMS),
+            'from' => self::oneOf(self::WEIGHED),
+        ], ['grams', 'from']);
+
+        return $weight instanceof Problem ? new Problem($weight->kind, "$name: {$weight->message}") : $weight;
     }
 
     /**
