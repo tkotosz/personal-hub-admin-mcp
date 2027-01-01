@@ -98,7 +98,9 @@ final class LakeSchema
             'isFastest' => self::flag('The fastest of all laps that may be.'),
             'notFastestBecause' => $text + ['description' => 'Why it does not count as the fastest.'],
             'isByHand' => self::flag('The hub did not find it, it was added.'),
-            'isOffSite' => self::flag('One of its rides is kept off the public site, and so is the lap.'),
+            'isOffSite' => self::flag('It is not on the public site: one of its rides is kept off it, or it was a part '
+                . 'of a longer ride that the hub cannot find in it with the shape and loopMeters the lake has now. '
+                . 'Then its numbers are those of the whole ride.'),
         ]);
     }
 

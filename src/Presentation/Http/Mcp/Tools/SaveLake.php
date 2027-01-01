@@ -20,16 +20,17 @@ final class SaveLake implements Tool
         return 'Put a lake on the list of those the owner rides around, or change one. Without lakeId it is a new '
             . 'one and needs name, loopMeters, timeZone and fileId; look with list_lakes first, so that it is not '
             . 'there already. With lakeId it changes what is given and the rest stays. Its shape comes from a GPX '
-            . 'file: one or more tracks named shore, each a closed line around the water, and if there is a way to '
+            . 'file: one or more tracks named shore, each a closed line with water inside, and if there is a way to '
             . 'suggest, tracks named way. Another file replaces both. Take the shore from OpenStreetMap, never from '
             . 'memory, and only the water the loop goes around: where the lake goes on behind a bridge or a road the '
             . 'way uses, cut it there, or no lap is ever found. Send the file to the address from get_upload_url '
             . '(mediaType application/gpx+xml), then put it at trips/lakes/<name>.gpx with move_file; it keeps its '
             . 'id. The answer has the lake with the laps found in all rides. Compare them with what the owner says '
             . 'they rode: when laps are missing or wrong, the shore or loopMeters is most likely wrong. Another '
-            . 'file, loopMeters or timeZone finds the laps anew; those the owner said something about stay. text '
-            . 'and name are public while the lake is on the public site. Turning that on or off and taking a lake '
-            . 'off the list are up to the owner, in Admin.';
+            . 'file, loopMeters or timeZone finds the laps anew; those the owner said something about stay. When '
+            . 'one of these has isOffSite now and had not before, tell the owner: its part of the ride was not found '
+            . 'again. text and name are public while the lake is on the public site. Turning that on or off and '
+            . 'taking a lake off the list are up to the owner, in Admin.';
     }
 
     /** @return array<string, mixed> */

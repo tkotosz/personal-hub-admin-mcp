@@ -24,8 +24,8 @@ final readonly class LakeAnswer
 
     public static function trips(): ServiceAnswer
     {
-        $file = 'Correct the GPX file and send it as a new one: one or more tracks named shore, each a closed line, '
-            . 'and if there is a way to suggest, tracks named way.';
+        $file = 'Correct the GPX file and send it as a new one: one or more tracks named shore, each a closed line '
+            . 'with water inside, and if there is a way to suggest, tracks named way.';
 
         return new ServiceAnswer('trips', 'Look with list_lakes before trying again.', [
             'NOT_FOUND' => ['not_found', 'Find the current ID: of a lake or a lap with list_lakes, of a ride with '

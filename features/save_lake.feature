@@ -57,14 +57,14 @@ Feature: Save a lake
     Then it is refused as "<kind>", saying "<next>"
 
     Examples:
-      | code         | kind          | next                                   |
-      | NOT_FOUND    | not_found     | of a file with browse_files            |
-      | NOT_READABLE | invalid_input | Move the file into trips/lakes/        |
-      | NO_GPX       | invalid_input | Correct the GPX file                   |
-      | NO_SHORE     | invalid_input | tracks named shore, each a closed line |
-      | NOT_CLOSED   | invalid_input | tracks named shore, each a closed line |
-      | INVALID      | invalid_input | (INVALID at input.here)                |
-      | UNAVAILABLE  | unavailable   | Try again shortly                      |
+      | code         | kind          | next                                 |
+      | NOT_FOUND    | not_found     | of a file with browse_files          |
+      | NOT_READABLE | invalid_input | Move the file into trips/lakes/      |
+      | NO_GPX       | invalid_input | Correct the GPX file                 |
+      | NO_SHORE     | invalid_input | each a closed line with water inside |
+      | NOT_CLOSED   | invalid_input | each a closed line with water inside |
+      | INVALID      | invalid_input | (INVALID at input.here)              |
+      | UNAVAILABLE  | unavailable   | Try again shortly                    |
 
   Scenario: It is not known whether it was saved
     Given the trips service does not confirm to "save the lake"
