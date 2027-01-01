@@ -1,0 +1,9 @@
+mutation TickTripTodo($tripId: ID!, $todoId: ID!, $isDone: Boolean!) {
+  tickTripTodo(tripId: $tripId, todoId: $todoId, isDone: $isDone) {
+    plan {
+      trip { id name from to }
+      head { todos { id what note due dueText isHard phone isDone } }
+    }
+    userErrors { path code message }
+  }
+}

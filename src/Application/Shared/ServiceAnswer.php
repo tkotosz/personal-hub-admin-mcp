@@ -15,11 +15,12 @@ use App\Domain\Reply;
 final readonly class ServiceAnswer
 {
     private const int MESSAGE_LENGTH = 300;
+    private const int MOST_REASONS = 20;
 
     /**
      * @param string $check what to do when it is not known whether a change was saved
      * @param array<string, array{string, string}> $refusals by the service's code: the kind of problem, the next step
-     * @param bool $saysWhere names the field that is refused: for an input with long lists
+     * @param bool $saysWhere for an input with long lists: names each field that is refused, not only the first reason
      */
     public function __construct(
         private string $service,
@@ -44,7 +45,7 @@ final readonly class ServiceAnswer
             return $this->uncertain();
         }
         if ($payload['userErrors'] !== []) {
-            return $this->refusal($payload['userErrors'][0] ?? null, 'Nothing was changed') ?? $this->uncertain();
+            return $this->refusal($payload['userErrors'], 'Nothing was changed') ?? $this->uncertain();
         }
 
         return is_array($payload[$record] ?? null) ? $payload[$record] : $this->uncertain();
@@ -67,7 +68,7 @@ final readonly class ServiceAnswer
 
         return $answer['userErrors'] === []
             ? $answer[$list]
-            : $this->refusal($answer['userErrors'][0] ?? null, 'Nothing was read') ?? $this->unavailable();
+            : $this->refusal($answer['userErrors'], 'Nothing was read') ?? $this->unavailable();
     }
 
     /**
@@ -114,21 +115,37 @@ final readonly class ServiceAnswer
         return new Problem('unavailable', "The {$this->service} service gave no usable answer. Try again shortly.");
     }
 
-    /** Null when the service did not say what is wrong. */
-    private function refusal(mixed $error, string $outcome): ?Problem
+    /**
+     * Null when the service did not say what is wrong.
+     *
+     * @param array<mixed> $errors
+     */
+    private function refusal(array $errors, string $outcome): ?Problem
     {
-        if (!is_array($error) || !is_string($error['code'] ?? null)) {
+        $code = is_array($errors[0] ?? null) ? $errors[0]['code'] ?? null : null;
+        if (!is_string($code)) {
             return null;
         }
-        $code = $error['code'];
+        $reasons = array_map(
+            $this->reason(...),
+            array_slice(array_filter($errors, is_array(...)), 0, $this->saysWhere ? self::MOST_REASONS : 1),
+        );
+
+        return new Problem(
+            $this->refusals[$code][0] ?? 'invalid_input',
+            "$outcome " . implode(' ', $reasons) . ' ' . $this->nextStep($code),
+        );
+    }
+
+    /** @param array<mixed> $error */
+    private function reason(array $error): string
+    {
+        $code = is_string($error['code'] ?? null) ? $error['code'] : '';
         $message = is_string($error['message'] ?? null)
             ? rtrim(mb_substr($error['message'], 0, self::MESSAGE_LENGTH, 'UTF-8'), '.')
             : 'No reason given';
 
-        return new Problem(
-            $this->refusals[$code][0] ?? 'invalid_input',
-            "$outcome ($code" . $this->where($error['path'] ?? null) . "): $message. " . $this->nextStep($code),
-        );
+        return "($code" . $this->where($error['path'] ?? null) . "): $message.";
     }
 
     /** Its place in the input, as the service gives it: lists count from 0. */

@@ -1,0 +1,14 @@
+mutation ChooseTripPlanVersion($tripId: ID!, $number: Int!, $version: Int!) {
+  choosePlanVersion(tripId: $tripId, number: $number, version: $version) {
+    plan {
+      trip { id name from to }
+      days {
+        number day version kind title brief label open chosen
+        route { distanceMeters climbMeters }
+        night { name isBooked }
+        versions { name route { distanceMeters climbMeters } }
+      }
+    }
+    userErrors { path code message }
+  }
+}

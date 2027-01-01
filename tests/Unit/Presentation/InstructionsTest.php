@@ -74,6 +74,17 @@ final class InstructionsTest extends TestCase
         self::assertStringNotContainsString('Ideas', Instructions::about(['list_spots']));
     }
 
+    public function testWhatIsPlannedForATripStaysWithIt(): void
+    {
+        self::assertStringEndsWith(
+            ' and save nothing. Trips: what is planned for a trip is kept with it (list_trip_year, read_trip_plan, '
+                . 'plan_trip), not in Brain, which has why it was decided. Read a day before you change it, and never '
+                . 'make up a time, a price or a phone number.',
+            Instructions::about(['save_spot', 'plan_trip']),
+        );
+        self::assertStringNotContainsString('Trips', Instructions::about(['list_trip_year', 'save_spot']));
+    }
+
     public function testTheBillsToolsBringTheirRules(): void
     {
         self::assertStringEndsWith('never add them up.', Instructions::about(['get_billing_month']));

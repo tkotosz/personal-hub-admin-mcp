@@ -1,0 +1,69 @@
+query ReadTripPlan($id: ID!, $whole: Boolean!) {
+  tripPlan(id: $id) {
+    timeZone
+    trip { id name from to state rideDayCount distanceMeters climbMeters }
+    head @skip(if: $whole) {
+      summary color sleep people areDatesSettled daysOff areDaysOffApproved daysOffNote workDays pack leftBehind isOnSite
+      todos { id what note due dueText isHard phone isDone }
+      open { what note }
+      tickets { what note state }
+      weather { place heightMeters dayAndNight coldestNight dryDays }
+      log { day text }
+      ideas { id }
+      trail { id name }
+      stages
+      otherDates { from to note }
+      files { name note file { id } }
+    }
+    days {
+      number day version kind title brief label open chosen
+      route { distanceMeters climbMeters }
+      night { name isBooked }
+      versions { name route { distanceMeters climbMeters } }
+      ... @include(if: $whole) {
+        lead timeZone timesNote
+        route {
+          distanceMeters climbMeters line fileName file { id }
+          unpaved { fromMeters toMeters }
+          facts { name value }
+          towns { alongMeters name }
+          points { alongMeters kind name latitude longitude offMeters opening note url }
+        }
+        versions {
+          name endsThere title timesNote
+          times {
+            at kind what note stay alongMeters beThereBy wayMinutes leaveFrom readyAt isRestOfRide arrivesAt why ifMissed
+            phone source doubt opensAt
+          }
+          route {
+            distanceMeters climbMeters line fileName file { id }
+            unpaved { fromMeters toMeters }
+            facts { name value }
+            towns { alongMeters name }
+            points { alongMeters kind name latitude longitude offMeters opening note url }
+          }
+          night { name text url phone season isBooked }
+          goesWith { day version }
+        }
+        night { name text url phone season isBooked }
+        notes { what note }
+        otherWays {
+          name when minutes
+          route {
+            distanceMeters climbMeters line fileName file { id }
+            unpaved { fromMeters toMeters }
+            facts { name value }
+            towns { alongMeters name }
+            points { alongMeters kind name latitude longitude offMeters opening note url }
+          }
+        }
+        backup {
+          title text note tooLate
+          steps { what note length }
+          legs { minutes rideMeters to ferry everyMinutes departures }
+        }
+        sights { name where text url latitude longitude credit }
+      }
+    }
+  }
+}

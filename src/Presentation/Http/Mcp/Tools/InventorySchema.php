@@ -282,6 +282,36 @@ final class InventorySchema
         return ['type' => 'object', 'properties' => $fields, 'required' => array_keys($fields)];
     }
 
+    /**
+     * What is given back as it was read: what is not known is null there, so null is the same as left out.
+     *
+     * @param array<string, array<string, mixed>> $fields
+     * @param list<string> $required
+     * @return array<string, array<string, mixed>>
+     */
+    public static function orNone(array $fields, array $required = []): array
+    {
+        foreach ($fields as $name => $field) {
+            if (!in_array($name, $required, true) && is_string($field['type'])) {
+                $fields[$name]['type'] = [$field['type'], 'null'];
+            }
+        }
+
+        return $fields;
+    }
+
+    /**
+     * @param array<string, array<string, mixed>> $fields
+     * @param list<string> $required
+     * @return array<string, mixed> a record given, where null is the same as left out
+     */
+    public static function given(array $fields, array $required = []): array
+    {
+        return ['type' => 'object', 'properties' => self::orNone($fields, $required)]
+            + ($required === [] ? [] : ['required' => $required])
+            + ['additionalProperties' => false];
+    }
+
     /** @return array<string, array<string, mixed>> */
     private static function nameFields(): array
     {

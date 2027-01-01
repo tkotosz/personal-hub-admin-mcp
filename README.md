@@ -179,6 +179,13 @@ fetches the keys.
 | find_route | `{"query":"Heron River Trail","near":[{"latitude":12.25,"longitude":-34.5},{"latitude":12.5,"longitude":-34}]}` | Marked bike and hiking routes around and between some points, from OpenStreetMap, each with its map ID and the area it lies in |
 | set_spot_route | `{"spotId":"…","mapIds":["relation/900011","relation/900012"]}` | Give a spot its line, in place of the one it had: from a GPX file (`gpxUrl`), marked routes in order (`mapIds`) or, not exact, stops in order (`stops`): exactly one of the three |
 | spots_near | `{"spotId":"…","withinMeters":20000}` | The saved places and routes near one, the nearest first, with how far and where along each route (within 50 km unless told otherwise, at most 500) |
+| list_trip_year | `{"year":2027}` | The trips of a year, planned and done, what is still to do for them, the earliest first, and the days off work: allowed, planned, left |
+| read_trip_plan | `{"tripId":"…","dayNumber":2}` | What is planned for a trip: the plan as a whole with its days in short, or one day whole with the `version` to give back with a change |
+| plan_trip | `{"name":"Lantern Coast","from":"2027-04-30","to":"2027-05-02","timeZone":"Europe/London","areDatesSettled":false}` | Make a trip, or change the plan of one (`tripId`): its dates, to-dos, open questions, tickets, packing, days off, log, the stages of a trail it is for; each list whole |
+| save_trip_plan_day | `{"tripId":"…","dayNumber":2,"version":3,"day":{"kind":"REST","title":"Riverton"}}` | Save one day whole; `CHANGED`: it was changed since it was read, and nothing is saved |
+| draw_trip_plan_day | `{"tripId":"…","dayNumber":1,"fileId":"…"}` | Give a day, or one of its versions (`versionIndex`), its line from a GPX file in the folder `trips/` |
+| choose_trip_plan_version | `{"tripId":"…","dayNumber":1,"versionIndex":1}` | Say which of its versions a day goes by; those of other days that go with it are chosen too |
+| tick_trip_todo | `{"tripId":"…","todoId":"…","isDone":true}` | Tick a to-do of a trip, or take the tick away |
 | find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
 | get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
@@ -277,6 +284,16 @@ one drawn already, which Admin does. The explore service gets the GPX file or th
 the spot it is asked about: the service gives an empty list for one that is not there, and that is `not_found` here. No tool
 takes a line away.
 
+The trip tools (`list_trip_year` to `tick_trip_todo`) need the trips service's admin schema from trips 0.9.0 on. A day is read and
+saved in the same shape, `PlanSchema::day()`, so an agent changes what it read and gives all of it back. Lines and heights of a
+way and the pictures of sights are not in it: they are long and of no use to an agent, and the service keeps what is left out.
+`isDrawn` and `drawnVersions` say what has a line. A way gets one from a GPX file in the hub's folder `trips/`, never as text: this
+server takes at most 64 KB. A refusal names every mistake with its place in the input. Ideas are given by their IDs only, as one
+that was removed would take the whole answer with it. When days or dates of a plan change, the answer has a `notice` that calendar
+entries and reminders may no longer fit: the hub does not know which were made for a trip. No tool removes a trip, sets how many days
+off a year has, adds a picture or puts a trip on the public site (`isOnSite` is only shown): the owner does, in Admin. Results link
+to `/trips/<id>` and `/trips/<id>/day/<number>`, and a year to `/adventures`.
+
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
 structured content; the full size is only in Google Photos, at `link`.
@@ -340,20 +357,20 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `list_orders`, `list_kits`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
-`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
+`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `list_trip_year`, `read_trip_plan`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `update_spot`, `merge_spots`, `set_spot_route`, `mark_item_gone`,
-`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share` and the other bills tools
+`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share`, `plan_trip`, `save_trip_plan_day`, `draw_trip_plan_day`, `choose_trip_plan_version`, `tick_trip_todo` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
 proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `merge_spots`, `end_share` and `withdraw_question`; `update_item` and `update_spot` set the same
-fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, and `switch_rule` the same state; `add_coupon` and `use_coupon` do only what is missing; so are the
+fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, `switch_rule` the same state, `draw_trip_plan_day` the same way, `choose_trip_plan_version` the same version and `tick_trip_todo` the same tick; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page` and `save_rule` (which may add) are not.
+`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page`, `save_rule` and `plan_trip` (which may add) and `save_trip_plan_day` (whose version is used up) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

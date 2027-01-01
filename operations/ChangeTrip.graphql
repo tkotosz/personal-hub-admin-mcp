@@ -1,0 +1,6 @@
+mutation ChangeTrip($input: ChangeTripInput!) {
+  changeTrip(input: $input) {
+    trip { id name from to }
+    userErrors { path code message }
+  }
+}

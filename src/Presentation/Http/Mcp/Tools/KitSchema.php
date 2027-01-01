@@ -13,19 +13,19 @@ final class KitSchema
     /** @return array<string, array<string, mixed>> a kit given whole */
     public static function kitGiven(): array
     {
-        return self::orNone([
+        return InventorySchema::orNone([
             'name' => self::name('What the owner calls it: Bikepacking, Hiking.'),
             'text' => InventorySchema::text('What it is for, in the owner\'s words.', KitInput::MAX_TEXT),
             'describesItemId' => InventorySchema::text(
                 'The item this kit describes (a bike with its parts): the kit weighs what that item does.',
             ),
-            'facts' => self::listUpTo(KitInput::MAX_FACTS, self::given([
+            'facts' => self::listUpTo(KitInput::MAX_FACTS, InventorySchema::given([
                 'name' => self::name('Frame.'),
                 'value' => self::name('Steel.'),
             ], ['name', 'value'])),
             'variants' => self::listUpTo(KitInput::MAX_VARIANTS, self::name())
                 + ['description' => 'What it changes with: Summer, Winter. A line can be for one of them only.'],
-            'bags' => self::listUpTo(KitInput::MAX_BAGS, self::given([
+            'bags' => self::listUpTo(KitInput::MAX_BAGS, InventorySchema::given([
                 'name' => self::name('Front basket.'),
                 'liters' => ['type' => 'number', 'exclusiveMinimum' => 0, 'maximum' => KitInput::MAX_LITERS],
                 'itemId' => InventorySchema::text(
@@ -33,9 +33,9 @@ final class KitSchema
                         . 'a group Bags.',
                 ),
             ], ['name'])),
-            'groups' => self::listUpTo(KitInput::MAX_GROUPS, self::given([
+            'groups' => self::listUpTo(KitInput::MAX_GROUPS, InventorySchema::given([
                 'name' => self::name('Sleeping, Kitchen, Tools.'),
-                'lines' => self::listUpTo(KitInput::MAX_LINES, self::given(self::lineGiven())),
+                'lines' => self::listUpTo(KitInput::MAX_LINES, InventorySchema::given(self::lineGiven())),
             ], ['name'])) + ['description' => 'At most ' . KitInput::MAX_LINES . ' lines in all.'],
         ], ['name']);
     }
@@ -43,7 +43,7 @@ final class KitSchema
     /** @return array<string, array<string, mixed>> one thing in a kit */
     public static function lineGiven(): array
     {
-        return self::orNone([
+        return InventorySchema::orNone([
             'itemId' => InventorySchema::text(
                 'From find_items. Its name, brand, model and weight are the item\'s: leave them out (a part of it has '
                     . 'a weight of its own).',
@@ -158,35 +158,5 @@ final class KitSchema
     private static function listUpTo(int $most, array $items): array
     {
         return InventorySchema::listOf($items) + ['maxItems' => $most];
-    }
-
-    /**
-     * A kit is given back as it was read, and there what is not known is null: null is the same as left out.
-     *
-     * @param array<string, array<string, mixed>> $fields
-     * @param list<string> $required
-     * @return array<string, array<string, mixed>>
-     */
-    private static function orNone(array $fields, array $required = []): array
-    {
-        foreach ($fields as $name => $field) {
-            if (!in_array($name, $required, true) && is_string($field['type'])) {
-                $fields[$name]['type'] = [$field['type'], 'null'];
-            }
-        }
-
-        return $fields;
-    }
-
-    /**
-     * @param array<string, array<string, mixed>> $fields
-     * @param list<string> $required
-     * @return array<string, mixed>
-     */
-    private static function given(array $fields, array $required = []): array
-    {
-        return ['type' => 'object', 'properties' => self::orNone($fields, $required)]
-            + ($required === [] ? [] : ['required' => $required])
-            + ['additionalProperties' => false];
     }
 }

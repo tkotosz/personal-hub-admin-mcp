@@ -1,0 +1,13 @@
+query ListTripYear($year: Int!) {
+  tripYear(year: $year) {
+    year daysOffAllowance
+    trips {
+      id name from to state rideDayCount distanceMeters climbMeters
+      plan {
+        summary sleep people areDatesSettled daysOff areDaysOffApproved daysOffNote isOnSite
+        otherDates { from to note }
+        todos { id what note due dueText isHard phone isDone }
+      }
+    }
+  }
+}

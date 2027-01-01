@@ -46,6 +46,25 @@ final class ServiceAnswerTest extends TestCase
         );
     }
 
+    public function testEveryReasonIsSaidWhereAnInputIsLong(): void
+    {
+        $errors = [
+            ['code' => 'TAKEN', 'message' => 'Because.', 'path' => ['a']],
+            ['code' => 'OTHER', 'message' => 'So.', 'path' => ['b', '1']],
+        ];
+        $answer = new ServiceAnswer('made-up', '', ['TAKEN' => ['conflict', 'Choose another.']], saysWhere: true);
+
+        self::assertEquals(
+            new Problem('conflict', 'Nothing was changed (TAKEN at a): Because. (OTHER at b.1): So. Choose another.'),
+            $answer->changed(new Reply(['save' => ['userErrors' => $errors]]), 'save', 'record'),
+        );
+        $many = $answer->changed(new Reply(['save' => ['userErrors' => array_fill(0, 21, $errors[1])]]), 'save', 'r');
+        self::assertInstanceOf(Problem::class, $many);
+        self::assertSame(20, substr_count($many->message, 'So.'));
+        $few = self::answer()->changed(new Reply(['save' => ['userErrors' => $errors]]), 'save', 'record');
+        self::assertEquals(new Problem('conflict', 'Nothing was changed (TAKEN): Because. Choose another name.'), $few);
+    }
+
     public function testALongReasonIsCutAndAMissingOneSaidSo(): void
     {
         $long = self::refused(['code' => 'OTHER', 'message' => str_repeat('é', 301)]);

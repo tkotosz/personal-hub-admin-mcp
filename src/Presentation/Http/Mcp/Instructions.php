@@ -37,6 +37,10 @@ final class Instructions
         . 'position comes from find_on_map, never from memory; when it is not sure which place is meant, ask the '
         . 'owner and save nothing.';
 
+    private const string TRIPS = ' Trips: what is planned for a trip is kept with it (list_trip_year, read_trip_plan, '
+        . 'plan_trip), not in Brain, which has why it was decided. Read a day before you change it, and never make up '
+        . 'a time, a price or a phone number.';
+
     private function __construct()
     {
     }
@@ -50,6 +54,7 @@ final class Instructions
             . (in_array('vote_on_memories', $tools, true) ? self::VOTES : '')
             . (in_array('get_billing_month', $tools, true) ? self::BILLS : '')
             . (in_array('get_item', $tools, true) ? self::INVENTORY : '')
-            . (in_array('save_spot', $tools, true) ? self::IDEAS : '');
+            . (in_array('save_spot', $tools, true) ? self::IDEAS : '')
+            . (in_array('plan_trip', $tools, true) ? self::TRIPS : '');
     }
 }
