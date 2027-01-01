@@ -1,0 +1,19 @@
+mutation AddLap($input: AddLapInput!) {
+  addLap(input: $input) {
+    lake {
+      id name loopMeters timeZone text hasPage
+      site { slug }
+      spot { id }
+      sums { count distanceMeters durationSeconds fastestSeconds elevationGainMeters firstFrom firstTo lastTo rideMeters }
+      laps {
+        id name title from to dayCount activityIds distanceMeters durationSeconds elevationGainMeters rideMeters
+        isFastest notFastestBecause isByHand isOffSite
+      }
+      leftOut {
+        id name title from to dayCount activityIds distanceMeters durationSeconds elevationGainMeters rideMeters
+        isFastest notFastestBecause isByHand isOffSite
+      }
+    }
+    userErrors { path code message }
+  }
+}

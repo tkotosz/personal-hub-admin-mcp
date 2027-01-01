@@ -187,6 +187,10 @@ fetches the keys.
 | draw_trip_plan_day | `{"tripId":"…","dayNumber":1,"fileId":"…"}` | Give a day, or one of its versions (`versionIndex`), its line from a GPX file in the folder `trips/` |
 | choose_trip_plan_version | `{"tripId":"…","dayNumber":1,"versionIndex":1}` | Say which of its versions a day goes by; those of other days that go with it are chosen too |
 | tick_trip_todo | `{"tripId":"…","todoId":"…","isDone":true}` | Tick a to-do of a trip, or take the tick away |
+| list_lakes | `{"lakeId":"…"}` | The lakes the owner rides around with how often and how fast; or one whole, with its laps and those left out |
+| save_lake | `{"name":"Mirror Lake","loopMeters":42000,"timeZone":"Europe/London","fileId":"…"}` | Put a lake on the list, its shape from a GPX file in `trips/lakes/`, or change one (`lakeId`); the answer has the laps found around it |
+| add_lap | `{"lakeId":"…","activityIds":["…"]}` | A lap that was not found: one ride, or those of several days in their order |
+| change_lap | `{"lakeId":"…","lapId":"…","notFastestBecause":"Not all of it was recorded."}` | Leave a lap out or bring it back (`isLap`), name it, or say why it is not the fastest; null takes a text away |
 | find_photos | `{"from":"2026-07-18","to":"2026-07-19","kind":"PHOTO"}` | The owner's photos and videos in Google Photos by when, where, who and words, the latest taken first, paged |
 | get_photo | `{"photoId":"…"}` | One photo: a small picture of it (WebP, as image content) and everything known of it |
 | get_weight | `{"by":"MONTH","from":"2026-01-01"}` | The latest weigh-in, and the weight and body composition by day, week or month |
@@ -298,6 +302,15 @@ entries and reminders may no longer fit: the hub does not know which were made f
 days off a year has, adds a picture or puts a trip on the public site (`isOnSite` is only shown): the owner does, in Admin.
 Results link to `/trips/<id>` and `/trips/<id>/day/<number>`, a trail to `/trails/<id>` and a year to `/adventures`.
 
+The tools for lakes (`list_lakes` to `change_lap`) need `lakes` in the trips service's admin schema. That service finds the
+laps by itself whenever its lakes are asked for, so no tool starts it, and after every change the answer is the lake with its
+laps. Outlines, ways and the routes of laps are never asked for: they are long and of no use to an agent. The shape of a lake
+comes from a GPX file in the hub's folder `trips/lakes/` (`get_upload_url`, then `move_file`): tracks named `shore`, and `way`
+for a way to suggest. Given another shape the service finds the laps anew; what the owner said about one stays. No tool puts the
+list or the page of a lake on the public site, chooses the photos of a lap or takes a lake off the list: the owner does, in Admin.
+One thing reaches that site: `hasPage` false in `save_lake` takes the lake's page off it, so the description says to do it only as
+the owner says. Results link to `/lakes/<id>`, the list to `/lakes`.
+
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
 structured content; the full size is only in Google Photos, at `link`.
@@ -361,20 +374,20 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `list_orders`, `list_kits`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
-`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `list_trip_year`, `list_trails`, `read_trip_plan`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
+`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `list_trip_year`, `list_trails`, `read_trip_plan`, `list_lakes`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
-`add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
+`add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck`, `add_lap` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `update_spot`, `merge_spots`, `set_spot_route`, `mark_item_gone`,
-`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share`, `plan_trip`, `save_trip_plan_day`, `draw_trip_plan_day`, `choose_trip_plan_version`, `tick_trip_todo` and the other bills tools
+`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share`, `plan_trip`, `save_trip_plan_day`, `draw_trip_plan_day`, `choose_trip_plan_version`, `tick_trip_todo`, `save_lake`, `change_lap` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
-proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `merge_spots`, `end_share` and `withdraw_question`; `update_item` and `update_spot` set the same
-fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, `switch_rule` the same state, `draw_trip_plan_day` the same way, `choose_trip_plan_version` the same version and `tick_trip_todo` the same tick; `add_coupon` and `use_coupon` do only what is missing; so are the
+proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, `merge_spots`, `end_share`, `withdraw_question` and `add_lap`; `update_item` and `update_spot` set the same
+fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, `switch_rule` the same state, `draw_trip_plan_day` the same way, `choose_trip_plan_version` the same version, `tick_trip_todo` the same tick and `change_lap` the same answer; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page`, `save_rule` and `plan_trip` (which may add) and `save_trip_plan_day` (whose version is used up) are not.
+`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page`, `save_rule`, `plan_trip` and `save_lake` (which may add) and `save_trip_plan_day` (whose version is used up) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

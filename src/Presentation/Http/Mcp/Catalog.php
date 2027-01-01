@@ -46,6 +46,7 @@ final readonly class Catalog
             new Tools\ListTripYear(), new Tools\ListTrails(), new Tools\ReadTripPlan(), new Tools\PlanTrip(),
             new Tools\SaveTripPlanDay(), new Tools\DrawTripPlanDay(), new Tools\TickTripTodo(),
             new Tools\ChooseTripPlanVersion(),
+            new Tools\ListLakes(), new Tools\SaveLake(), new Tools\AddLap(), new Tools\ChangeLap(),
             new Tools\FindPhotos(), new Tools\GetPhoto(), new Tools\GetWeight(),
             new Tools\GetSleepAndHeart(), new Tools\GetWeather(),
             new Tools\GetFoodDays(), new Tools\FindFoods(), new Tools\SaveFood(), new Tools\SaveUsualMeal(),

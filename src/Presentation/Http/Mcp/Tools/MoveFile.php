@@ -24,6 +24,7 @@ final class MoveFile implements Tool
             . 'for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service '
             . 'then reads in by itself, bills/photos/<name> for the photo of a bill on paper (then add_bill), '
             . 'trips/<trip id>/<name>.gpx for the way of a planned day (then draw_trip_plan_day), '
+            . 'trips/lakes/<name>.gpx for the shape of a lake (then save_lake), '
             . 'documents/<year>/<name> for other papers. Find a file\'s id with search (services: files): it is '
             . 'the documentId.';
     }
