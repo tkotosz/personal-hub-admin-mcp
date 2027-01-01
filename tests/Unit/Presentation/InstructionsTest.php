@@ -63,14 +63,15 @@ final class InstructionsTest extends TestCase
         self::assertStringNotContainsString('Inventory', Instructions::about(['find_items']));
     }
 
-    public function testAPlaceToVisitIsNeverSavedByGuessing(): void
+    public function testAnIdeaIsNeverSavedByGuessing(): void
     {
         self::assertStringEndsWith(
-            ' a price. Places to visit: a position comes from find_on_map, never from memory; when it is not sure '
-                . 'which place is meant, ask the owner and save nothing.',
+            ' a price. Ideas are the places and routes the owner wants to go to (list_spots, save_spot): a '
+                . 'position comes from find_on_map, never from memory; when it is not sure which place is meant, ask '
+                . 'the owner and save nothing.',
             Instructions::about(['get_item', 'save_spot']),
         );
-        self::assertStringNotContainsString('Places', Instructions::about(['list_spots']));
+        self::assertStringNotContainsString('Ideas', Instructions::about(['list_spots']));
     }
 
     public function testTheBillsToolsBringTheirRules(): void

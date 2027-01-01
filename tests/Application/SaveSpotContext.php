@@ -77,6 +77,12 @@ final readonly class SaveSpotContext implements Context
         $this->run(self::FALLS);
     }
 
+    #[When('/^the agent saves Heron Falls (with a star|without one)$/')]
+    public function savesWithAStar(string $how): void
+    {
+        $this->run(self::FALLS + ['isStarred' => $how === 'with a star']);
+    }
+
     #[When('the agent saves a ride at its start')]
     public function savesARide(): void
     {
@@ -115,6 +121,7 @@ final readonly class SaveSpotContext implements Context
             'a title without a link' => ['references' => [['title' => 'Five hidden waterfalls']]],
             'a text for a link' => ['references' => [self::VIDEO['url']]],
             'a link\'s title of 301 characters' => ['references' => [['title' => str_repeat('é', 301)] + self::VIDEO]],
+            'a word for the star' => ['isStarred' => 'yes'],
             'a word for another one' => ['isAnother' => 'yes'],
             'a spot it is, and another one' => ['addTo' => 'spot-1', 'isAnother' => true],
             'a spot it is, and not another one' => ['addTo' => 'spot-1', 'isAnother' => false],
@@ -153,6 +160,12 @@ final readonly class SaveSpotContext implements Context
     public function wasGivenOnlyThese(): void
     {
         $this->wasGiven(self::FALLS);
+    }
+
+    #[Then('/^the explore service was given Heron Falls (with a star|without one)$/')]
+    public function wasGivenAStar(string $how): void
+    {
+        $this->wasGiven(self::FALLS + ['isStarred' => $how === 'with a star']);
     }
 
     #[Then('the explore service was given a way to go, at its start')]

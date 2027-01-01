@@ -6,7 +6,7 @@ namespace App\Presentation\Http\Mcp\Tools;
 
 use App\Application\Shared\Spots\SpotInput;
 
-/** The schemas the tools for places to visit share. */
+/** The schemas the tools for ideas share. */
 final class SpotSchema
 {
     /** @return array<string, mixed> */
@@ -74,6 +74,7 @@ final class SpotSchema
             'countryName' => $text,
             'note' => $text,
             'been' => self::yesOrNull(),
+            'isStarred' => self::yesOrNull(),
             'references' => InventorySchema::listOf(InventorySchema::record([
                 'id' => $text,
                 'url' => $text,

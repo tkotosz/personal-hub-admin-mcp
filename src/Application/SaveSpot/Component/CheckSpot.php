@@ -24,6 +24,7 @@ final readonly class CheckSpot
             'mapId' => SpotInput::mapId(...),
             'countryCode' => SpotInput::countryCode(...),
             'note' => InventoryInput::text(SpotInput::MAX_NOTE),
+            'isStarred' => BillInput::flag(...),
             'references' => FoodInput::listOf(SpotInput::reference(...), 0, SpotInput::MAX_REFERENCES),
             'addTo' => InventoryInput::text(InventoryInput::MAX_TEXT),
             'isAnother' => BillInput::flag(...),

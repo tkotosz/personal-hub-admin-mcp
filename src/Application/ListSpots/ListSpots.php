@@ -12,7 +12,7 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** The places the owner wants to visit, or was at. */
+/** The owner's ideas: the places they want to visit, or were at. */
 final readonly class ListSpots
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

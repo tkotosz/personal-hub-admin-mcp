@@ -20,22 +20,22 @@ final class SpotReplies
     public const array SPOT = [
         'id' => 'spot/1', 'name' => 'Heron Falls', 'kind' => 'WATERFALL', 'latitude' => 12.5, 'longitude' => -34.25,
         'mapId' => 'way/900001', 'countryCode' => 'XA', 'countryName' => 'Norland', 'note' => 'Swim below the falls.',
-        'been' => false, 'references' => [self::REFERENCE], 'route' => null,
+        'been' => false, 'isStarred' => true, 'references' => [self::REFERENCE], 'route' => null,
         'savedAt' => '2027-01-04T18:00:00Z',
     ];
 
     /** The same as a tool gives it. */
-    public const array SHOWN = self::SPOT + ['adminPath' => '/places?place=spot%2F1'];
+    public const array SHOWN = self::SPOT + ['adminPath' => '/adventures/ideas?place=spot%2F1'];
 
     /** A way to go, with a line that is not exact. */
     public const array RIDE = [
         'id' => 'spot/2', 'name' => 'Heron River ride', 'kind' => 'ROUTE', 'latitude' => 12.25, 'longitude' => -34.5,
         'mapId' => null, 'countryCode' => 'XA', 'countryName' => 'Norland', 'note' => null, 'been' => false,
-        'references' => [], 'route' => ['isExact' => false, 'meters' => 48250.5],
+        'isStarred' => false, 'references' => [], 'route' => ['isExact' => false, 'meters' => 48250.5],
         'savedAt' => '2027-01-05T18:00:00Z',
     ];
 
-    public const array RIDE_SHOWN = self::RIDE + ['adminPath' => '/places?place=spot%2F2'];
+    public const array RIDE_SHOWN = self::RIDE + ['adminPath' => '/adventures/ideas?place=spot%2F2'];
 
     private const array REFERENCE = [
         'id' => 'reference-1', 'url' => 'https://video.example/watch?v=heron01', 'title' => 'Five hidden waterfalls',

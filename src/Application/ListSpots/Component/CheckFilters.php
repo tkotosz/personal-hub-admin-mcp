@@ -18,6 +18,7 @@ final readonly class CheckFilters
         $given = InventoryInput::given($input->data, [
             'been' => BillInput::flag(...),
             'all' => BillInput::flag(...),
+            'starred' => BillInput::flag(...),
             'countryCode' => SpotInput::countryCode(...),
             'kind' => InventoryInput::oneOf(SpotInput::KINDS),
             'text' => InventoryInput::text(InventoryInput::MAX_TEXT),

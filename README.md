@@ -172,9 +172,9 @@ fetches the keys.
 | find_anime | `{"titles":["Lantern Harbor","Quiet Orbit"]}` | Which anime are meant by some titles, at most five for each, from MyAnimeList |
 | make_anime_deck | `{"name":"Top 10 of winter 2027","source":"https://video.example/top10","malIds":["900001"]}` | A deck for the owner to sort through, without the anime they decided about before |
 | find_on_map | `{"query":"Heron Falls, Riverton"}` | Where a place is, from OpenStreetMap: its position and map ID, and the spot it is saved as already |
-| save_spot | `{"name":"Heron Falls","kind":"WATERFALL","latitude":12.5,"longitude":-34.25,"mapId":"way/900001","references":[{"url":"https://video.example/watch?v=heron01"}]}` | A place the owner wants to visit with the video or page that showed it, or that link added to the spot it already is; `SIMILAR`: nothing saved until `addTo` or `isAnother` says which it is |
-| list_spots | `{"countryCode":"IS","kind":"WATERFALL"}` | The places still to visit, those the owner was at (`been`) or both (`all`) |
-| update_spot | `{"id":"…","been":true}` | Change the fields given, such as that the owner was there; `note` null takes the note away |
+| save_spot | `{"name":"Heron Falls","kind":"WATERFALL","latitude":12.5,"longitude":-34.25,"mapId":"way/900001","references":[{"url":"https://video.example/watch?v=heron01"}]}` | An idea: a place the owner wants to visit with the video or page that showed it, or that link added to the spot it already is, with a star (`isStarred`) for one they really dream of; `SIMILAR`: nothing saved until `addTo` or `isAnother` says which it is |
+| list_spots | `{"countryCode":"IS","kind":"WATERFALL"}` | The ideas still to visit, those the owner was at (`been`) or both (`all`); only those with a star with `starred` |
+| update_spot | `{"id":"…","been":true}` | Change the fields given, such as that the owner was there or that it has a star; `note` null takes the note away |
 | merge_spots | `{"keep":"…","merge":"…"}` | Make one of two spots that are the same place |
 | find_route | `{"query":"Heron River Trail","near":[{"latitude":12.25,"longitude":-34.5},{"latitude":12.5,"longitude":-34}]}` | Marked bike and hiking routes around and between some points, from OpenStreetMap, each with its map ID and the area it lies in |
 | set_spot_route | `{"spotId":"…","mapIds":["relation/900011","relation/900012"]}` | Give a spot its line, in place of the one it had: from a GPX file (`gpxUrl`), marked routes in order (`mapIds`) or, not exact, stops in order (`stops`): exactly one of the three |
@@ -264,10 +264,11 @@ the page itself: no tool here takes its address to read it, `source` is only the
 with something for nearly every title, so the agent checks what it found. The owner decides in Admin, at
 `/anime?deck=<id>`: no tool plans an anime, passes on one or deletes a deck.
 
-The tools for places to visit (`find_on_map` to `spots_near`) need the explore service's admin schema from explore 0.6.0 on.
+The tools for ideas, the places and routes the owner wants to go to (`find_on_map` to `spots_near`), need the explore service's
+admin schema from explore 0.15.0 on. Their names and the code say spot, as that service does.
 A position comes from `find_on_map`, which asks OpenStreetMap through that service, one search a second. The service decides
 whether a place is one that is saved already; when it may be, nothing is saved and `save_spot` gives the similar ones. `list_spots`
-has no pages, as the service gives all that match. Results link to a spot as `/places?place=<id>`. No tool removes a spot: the
+has no pages, as the service gives all that match. Results link to a spot as `/adventures/ideas?place=<id>`. No tool removes a spot: the
 owner does, in Admin.
 
 A ride or a hike is a spot of kind `ROUTE`, and any spot can have a line. The tools say only how long it is and whether it is

@@ -1,7 +1,7 @@
 mutation MergeSpots($keep: ID!, $merge: ID!) {
   mergeSpots(keep: $keep, merge: $merge) {
     spot {
-      id name kind latitude longitude mapId countryCode countryName note been
+      id name kind latitude longitude mapId countryCode countryName note been isStarred
       references { id url title site addedAt } route { isExact meters } savedAt
     }
     userErrors { path code message }

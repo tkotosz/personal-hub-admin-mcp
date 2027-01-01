@@ -63,6 +63,12 @@ final readonly class ListSpotsContext implements Context
         });
     }
 
+    #[When('/^the owner asks for those (with|without) a star$/')]
+    public function asksForStars(string $how): void
+    {
+        $this->run(['starred' => $how === 'with']);
+    }
+
     #[When('the owner asks for the waterfalls in :country with :text')]
     public function asksForSome(string $country, string $text): void
     {
@@ -74,6 +80,7 @@ final readonly class ListSpotsContext implements Context
     {
         $this->run(match ($problem) {
             'a word for been' => ['been' => 'no'],
+            'a word for the star' => ['starred' => 'yes'],
             'a word for all' => ['all' => 'yes'],
             'a country by its name' => ['countryCode' => 'Norland'],
             'a kind nobody knows' => ['kind' => 'VOLCANO'],
@@ -94,11 +101,13 @@ final readonly class ListSpotsContext implements Context
         Assert::eq($this->last->value, new Reply(['spots' => [SpotReplies::RIDE_SHOWN]]));
     }
 
-    #[Then('/^the explore service was asked for (those still to visit|those the owner was at|all of them)$/')]
+    #[Then('/^the explore service was asked for (those still to visit.*|those the owner was at|all of them)$/')]
     public function wasAskedFor(string $which): void
     {
         Assert::same($this->gateway->calls, [['ListSpots', match ($which) {
             'those still to visit' => ['been' => false],
+            'those still to visit, with a star' => ['starred' => true, 'been' => false],
+            'those still to visit, without a star' => ['starred' => false, 'been' => false],
             'those the owner was at' => ['been' => true],
             default => [],
         }]]);

@@ -1,4 +1,4 @@
-Feature: Save a place to visit
+Feature: Save an idea
   Rules:
     - A place has a name, a kind and a position; the video, post or page that showed it is kept with it.
     - The same place sent again stays one spot.
@@ -14,6 +14,16 @@ Feature: Save a place to visit
     Given the explore service saves the spot as "CREATED"
     When the agent saves Heron Falls with only a name, a kind and a position
     Then the explore service was given only a name, a kind and a position
+
+  Scenario Outline: A place the owner really dreams of, and one they do not
+    Given the explore service saves the spot as "CREATED"
+    When the agent saves Heron Falls <how>
+    Then the explore service was given Heron Falls <how>
+
+    Examples:
+      | how         |
+      | with a star |
+      | without one |
 
   Scenario: A ride is a spot at its start
     Given the explore service saves the spot as "CREATED"
@@ -74,6 +84,7 @@ Feature: Save a place to visit
       | a title without a link           | references 1:                               |
       | a text for a link                | references 1:                               |
       | a link's title of 301 characters | references 1: title must be 1 to 300        |
+      | a word for the star              | isStarred must be true or false             |
       | a word for another one           | isAnother must be true or false             |
       | a spot it is, and another one    | addTo or isAnother, not both                |
 
