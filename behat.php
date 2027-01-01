@@ -8,6 +8,7 @@ use App\Tests\Application\AddCouponContext;
 use App\Tests\Application\AddFilterRuleContext;
 use App\Tests\Application\AddItemContext;
 use App\Tests\Application\AddItemNoteContext;
+use App\Tests\Application\AddLapContext;
 use App\Tests\Application\AddPurchaseContext;
 use App\Tests\Application\AddToKitContext;
 use App\Tests\Application\AnimeContext;
@@ -19,6 +20,7 @@ use App\Tests\Application\BillsContext;
 use App\Tests\Application\BrowseFilesContext;
 use App\Tests\Application\CallerContext;
 use App\Tests\Application\CancelReminderContext;
+use App\Tests\Application\ChangeLapContext;
 use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\ChangeRecurringAmountContext;
 use App\Tests\Application\ChooseTripPlanVersionContext;
@@ -64,6 +66,7 @@ use App\Tests\Application\ListBillsContext;
 use App\Tests\Application\ListCouponsContext;
 use App\Tests\Application\ListItemCategoriesContext;
 use App\Tests\Application\ListKitsContext;
+use App\Tests\Application\ListLakesContext;
 use App\Tests\Application\ListMemoriesContext;
 use App\Tests\Application\ListMemoryChangesContext;
 use App\Tests\Application\ListOrdersContext;
@@ -99,6 +102,7 @@ use App\Tests\Application\RulesContext;
 use App\Tests\Application\SaveFoodContext;
 use App\Tests\Application\SaveGuidanceContext;
 use App\Tests\Application\SaveKitContext;
+use App\Tests\Application\SaveLakeContext;
 use App\Tests\Application\SaveMealContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
@@ -237,6 +241,10 @@ return new Config()->withProfile(
             DrawTripPlanDayContext::class,
             TickTripTodoContext::class,
             ChooseTripPlanVersionContext::class,
+            ListLakesContext::class,
+            SaveLakeContext::class,
+            AddLapContext::class,
+            ChangeLapContext::class,
             PhotosContext::class,
             AnimeContext::class,
             FindAnimeContext::class,

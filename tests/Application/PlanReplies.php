@@ -19,6 +19,9 @@ final class PlanReplies
         'draw the day' => ['DrawTripPlanDay', 'drawTripPlanDay'],
         'tick the to-do' => ['TickTripTodo', 'tickTripTodo'],
         'choose the version' => ['ChooseTripPlanVersion', 'choosePlanVersion'],
+        'save the lake' => ['SaveLake', 'saveLake'],
+        'add the lap' => ['AddLap', 'addLap'],
+        'change the lap' => ['ChangeLap', 'changeLap'],
     ];
 
     public const string NOTICE = PlanAnswer::MAY_NOT_FIT;

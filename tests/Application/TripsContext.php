@@ -24,7 +24,7 @@ final readonly class TripsContext implements Context
     {
         [$operation, $field] = PlanReplies::REQUESTS[$request];
         $this->gateway->answers[$operation] = new Reply([$field => [
-            'plan' => null, 'trip' => null,
+            'plan' => null, 'trip' => null, 'lake' => null,
             'userErrors' => [['path' => ['input', 'here'], 'code' => $code, 'message' => 'Made up for the test.']],
         ]]);
     }
@@ -43,10 +43,16 @@ final readonly class TripsContext implements Context
         ]);
     }
 
+    #[Given('the trips service answers to :request without a lake')]
+    public function answersWithoutLake(string $request): void
+    {
+        $this->gateway->answers[PlanReplies::REQUESTS[$request][0]] = PlanReplies::done($request, ['lake' => null]);
+    }
+
     #[Given('the trips service is down')]
     public function isDown(): void
     {
-        foreach (['ListTripYear', 'ListTrails', 'ReadTripPlan'] as $read) {
+        foreach (['ListTripYear', 'ListTrails', 'ReadTripPlan', 'ListLakes'] as $read) {
             $this->gateway->answers[$read] = new Problem('unavailable', 'Hub could not complete this read.');
         }
     }

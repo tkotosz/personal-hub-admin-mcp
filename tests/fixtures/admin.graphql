@@ -1395,9 +1395,35 @@ input ChangeTripInput {
   id: ID!, name: String, from: String, to: String, timeZone: String, text: String, coverPhotoId: ID
 }
 type TripPayload { trip: Trip, userErrors: [UserError!]! }
+# The lakes the owner rides around: the same schema's.
+type LakeList { title: String!, text: String, isOnSite: Boolean!, siteUrl: String, lakes: [Lake!]! }
+type Lake {
+  id: ID!, name: String!, loopMeters: Float!, timeZone: String!, text: String, outline: [String!]!, way: [String!]!,
+  sums: LapSums!, laps: [LakeLap!]!, leftOut: [LakeLap!]!, hasPage: Boolean!, spot: Spot, site: SitePage,
+  siteSlug: String!
+}
+type SitePage { url: String!, slug: String!, withNotes: Boolean!, publishedAt: DateTime! }
+type LapSums {
+  count: Int!, distanceMeters: Float!, durationSeconds: Int!, fastestSeconds: Int, elevationGainMeters: Float,
+  firstFrom: String, firstTo: String, lastTo: String, rideMeters: Float
+}
+type LakeLap {
+  id: ID!, name: String!, title: String, from: String!, to: String!, dayCount: Int!, startsAt: DateTime!,
+  endsAt: DateTime!, activityIds: [ID!]!, distanceMeters: Float!, durationSeconds: Int!, elevationGainMeters: Float,
+  rideMeters: Float, route: [String!]!, isFastest: Boolean!, notFastestBecause: String, isByHand: Boolean!,
+  isOffSite: Boolean!, photoCount: Int!
+}
+type LakePayload { lake: Lake, userErrors: [UserError!]! }
+input SaveLakeInput {
+  id: ID, name: String, loopMeters: Float, timeZone: String, text: String, fileId: ID, spotId: ID, hasPage: Boolean
+}
+input AddLapInput { lakeId: ID!, activityIds: [ID!]! }
+input ChangeLapInput { lakeId: ID!, lapId: ID!, isLap: Boolean, title: String, notFastestBecause: String }
 extend type Query {
   adventures: [Adventure!]!
   trail(id: ID!): Trail
+  lakes: LakeList!
+  lake(id: ID!): Lake
   tripYear(year: Int!): TripYear!
   tripPlan(id: ID!): TripPlan
 }
@@ -1409,4 +1435,7 @@ extend type Mutation {
   drawTripPlanDay(input: DrawTripPlanDayInput!): TripPlanPayload!
   choosePlanVersion(tripId: ID!, number: Int!, version: Int!): TripPlanPayload!
   tickTripTodo(tripId: ID!, todoId: ID!, isDone: Boolean!): TripPlanPayload!
+  saveLake(input: SaveLakeInput!): LakePayload!
+  addLap(input: AddLapInput!): LakePayload!
+  changeLap(input: ChangeLapInput!): LakePayload!
 }
