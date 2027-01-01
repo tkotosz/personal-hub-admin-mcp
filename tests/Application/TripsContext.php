@@ -46,7 +46,7 @@ final readonly class TripsContext implements Context
     #[Given('the trips service is down')]
     public function isDown(): void
     {
-        foreach (['ListTripYear', 'ReadTripPlan'] as $read) {
+        foreach (['ListTripYear', 'ListTrails', 'ReadTripPlan'] as $read) {
             $this->gateway->answers[$read] = new Problem('unavailable', 'Hub could not complete this read.');
         }
     }

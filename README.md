@@ -180,6 +180,7 @@ fetches the keys.
 | set_spot_route | `{"spotId":"…","mapIds":["relation/900011","relation/900012"]}` | Give a spot its line, in place of the one it had: from a GPX file (`gpxUrl`), marked routes in order (`mapIds`) or, not exact, stops in order (`stops`): exactly one of the three |
 | spots_near | `{"spotId":"…","withinMeters":20000}` | The saved places and routes near one, the nearest first, with how far and where along each route (within 50 km unless told otherwise, at most 500) |
 | list_trip_year | `{"year":2027}` | The trips of a year, planned and done, what is still to do for them, the earliest first, and the days off work: allowed, planned, left |
+| list_trails | `{"trailId":"…"}` | The owner's trails with how far each is done; or one whole, with its stages by number and the trips planned on it |
 | read_trip_plan | `{"tripId":"…","dayNumber":2}` | What is planned for a trip: the plan as a whole with its days in short, or one day whole with the `version` to give back with a change |
 | plan_trip | `{"name":"Lantern Coast","from":"2027-04-30","to":"2027-05-02","timeZone":"Europe/London","areDatesSettled":false}` | Make a trip, or change the plan of one (`tripId`): its dates, to-dos, open questions, tickets, packing, days off, log, the stages of a trail it is for; each list whole |
 | save_trip_plan_day | `{"tripId":"…","dayNumber":2,"version":3,"day":{"kind":"REST","title":"Riverton"}}` | Save one day whole; `CHANGED`: it was changed since it was read, and nothing is saved |
@@ -284,15 +285,18 @@ one drawn already, which Admin does. The explore service gets the GPX file or th
 the spot it is asked about: the service gives an empty list for one that is not there, and that is `not_found` here. No tool
 takes a line away.
 
-The trip tools (`list_trip_year` to `tick_trip_todo`) need the trips service's admin schema from trips 0.9.0 on. A day is read and
+The trip tools (`list_trip_year` to `tick_trip_todo`) need the trips service's admin schema from trips 0.9.0 on. `list_trails`
+is where `plan_trip` gets its `trailId` and `stages` from: the trails come out of `adventures`, which has trips as well, and
+stages and plans only with one trail (`trail`). No tool makes or changes a trail: the owner does, in Admin. A day is read and
 saved in the same shape, `PlanSchema::day()`, so an agent changes what it read and gives all of it back. Lines and heights of a
 way and the pictures of sights are not in it: they are long and of no use to an agent, and the service keeps what is left out.
-`isDrawn` and `drawnVersions` say what has a line. A way gets one from a GPX file in the hub's folder `trips/`, never as text: this
-server takes at most 64 KB. A refusal names every mistake with its place in the input. Ideas are given by their IDs only, as one
-that was removed would take the whole answer with it. When days or dates of a plan change, the answer has a `notice` that calendar
-entries and reminders may no longer fit: the hub does not know which were made for a trip. No tool removes a trip, sets how many days
-off a year has, adds a picture or puts a trip on the public site (`isOnSite` is only shown): the owner does, in Admin. Results link
-to `/trips/<id>` and `/trips/<id>/day/<number>`, and a year to `/adventures`.
+`isDrawn` and `drawnVersions` say what has a line. A way gets one from a GPX file in the hub's folder `trips/`, never as text:
+this server takes at most 64 KB. `draw_trip_plan_day` tells an agent how the file gets there (`get_upload_url`, then
+`move_file`). A refusal names every mistake with its place in the input. Ideas are given by their IDs only, as one that was
+removed would take the whole answer with it. When days or dates of a plan change, the answer has a `notice` that calendar
+entries and reminders may no longer fit: the hub does not know which were made for a trip. No tool removes a trip, sets how many
+days off a year has, adds a picture or puts a trip on the public site (`isOnSite` is only shown): the owner does, in Admin.
+Results link to `/trips/<id>` and `/trips/<id>/day/<number>`, a trail to `/trails/<id>` and a year to `/adventures`.
 
 `find_photos` and `get_photo` need the photos service's admin schema. A day given as `from` or `to` starts at
 midnight UTC, and `to` is exclusive. The small picture comes as image content beside the text, never inside the
@@ -357,7 +361,7 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `dry_run_proposal`, `get_billing_month`, `list_bills`, `get_bill`, `list_statements`,
 `get_statement`, `get_bill_costs`, `list_coupons`, `find_items`, `get_item`,
 `list_item_categories`, `list_orders`, `list_kits`, `find_photos`, `get_photo`, `get_weight`, `get_sleep_and_heart`, `get_weather`, `get_food_days`, `find_foods`, `find_media`, `find_anime`,
-`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `list_trip_year`, `read_trip_plan`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
+`find_on_map`, `list_spots`, `find_route`, `spots_near`, `list_rules`, `get_rule`, `get_rule_run`, `list_rule_parts`, `try_rule`, `list_questions`, `browse_files`, `list_source_items`, `list_trip_year`, `list_trails`, `read_trip_plan`, `get_hub_status`) are read-only; `set_reminder`, `remember`,
 `create_memory`, `add_filter_rule`, `add_coupon`, `add_bill`, `draft_statement`, `add_purchase`, `add_item`,
 `add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,

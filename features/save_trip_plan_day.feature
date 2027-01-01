@@ -27,6 +27,11 @@ Feature: Save a day of a plan
     When the owner saves day 1 of "trip/1", read as version 3
     Then it is refused as "invalid_input", saying "(INVALID at input.day.kind): Not one. (MISSING at input.day.versions.0.name): This is needed. Correct"
 
+  Scenario: Two versions have the same name
+    Given the trips service refuses to "save the day" with "TWICE"
+    When the owner saves day 1 of "trip/1", read as version 3
+    Then it is refused as "invalid_input", saying "(TWICE at input.here): Made up for the test. Give each one in that list a name of its own"
+
   Scenario Outline: What is not valid is not sent
     When the owner saves a day with <problem>
     Then it is refused as "invalid_input", saying "<reason>"

@@ -73,6 +73,7 @@ use App\Tests\Application\ListRulesContext;
 use App\Tests\Application\ListSourceItemsContext;
 use App\Tests\Application\ListSpotsContext;
 use App\Tests\Application\ListStatementsContext;
+use App\Tests\Application\ListTrailsContext;
 use App\Tests\Application\ListTripYearContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MakeAnimeDeckContext;
@@ -229,6 +230,7 @@ return new Config()->withProfile(
             AddToKitContext::class,
             TripsContext::class,
             ListTripYearContext::class,
+            ListTrailsContext::class,
             ReadTripPlanContext::class,
             PlanTripContext::class,
             SaveTripPlanDayContext::class,

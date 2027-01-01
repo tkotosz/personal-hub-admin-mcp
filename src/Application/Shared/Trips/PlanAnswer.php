@@ -18,11 +18,12 @@ final readonly class PlanAnswer
     public static function trips(): ServiceAnswer
     {
         return new ServiceAnswer('trips', 'Look with list_trip_year and read_trip_plan before trying again.', [
-            'NOT_FOUND' => ['not_found', 'Find the current ID: of a trip with list_trip_year, of a to-do with '
-                . 'read_trip_plan, of a file with browse_files. Of a day or a version, read its number or place again '
-                . 'with read_trip_plan.'],
+            'NOT_FOUND' => ['not_found', 'Find the current ID: of a trip with list_trip_year, of a trail and '
+                . 'the numbers of its stages with list_trails, of a to-do with read_trip_plan, of a file with '
+                . 'browse_files. Of a day or a version, read its number or place again with read_trip_plan.'],
             'CHANGED' => ['conflict', 'The day was changed since it was read. Read it again with read_trip_plan and '
                 . 'make the change in what it is now, with its new version.'],
+            'TWICE' => ['invalid_input', 'Give each one in that list a name of its own, and a new to-do no id.'],
             'NOT_READABLE' => ['invalid_input', 'Move the file into trips/ with move_file, then try again.'],
             'UNAVAILABLE' => ['unavailable', 'Try again shortly.'],
         ], saysWhere: true);

@@ -1242,9 +1242,23 @@ extend type Mutation {
   removeSpot(id: ID!): RemoveSpotPayload!
 }
 
-# Trips: what personal-hub-trips's schema/admin.graphql has for a trip and its plan.
+# Trips: what personal-hub-trips's schema/admin.graphql has for a trip and its plan, and for a trail.
 enum AdventureState { PLANNED ONGOING FINISHED }
 type Trip { id: ID!, name: String!, from: String!, to: String! }
+enum TrailKind { ON_FOOT BY_BIKE }
+type Adventure {
+  id: ID!, name: String!, trail: AdventureTrail, from: String, to: String, state: AdventureState!, isPlanned: Boolean!
+}
+type AdventureTrail {
+  kind: TrailKind!, distanceMeters: Float!, doneMeters: Float!, stageCount: Int!, doneStageCount: Int!
+}
+type Trail {
+  id: ID!, name: String!, kind: TrailKind!, state: AdventureState!, timeZone: String!, distanceMeters: Float!,
+  doneMeters: Float!, stages: [TrailStage!]!, outings: [TrailOuting!]!, planned: [PlannedOuting!]!
+}
+type TrailStage { number: Int!, name: String!, distanceMeters: Float!, climbMeters: Int!, isDone: Boolean! }
+type TrailOuting { day: String!, stages: [Int!]!, tripId: ID }
+type PlannedOuting { tripId: ID!, name: String!, from: String!, to: String!, stages: [Int!]! }
 type TripYear { year: Int!, daysOffAllowance: Int, trips: [YearTrip!]! }
 type YearTrip {
   id: ID!, name: String!, from: String!, to: String!, state: AdventureState!, plan: TripPlanHead,
@@ -1382,6 +1396,8 @@ input ChangeTripInput {
 }
 type TripPayload { trip: Trip, userErrors: [UserError!]! }
 extend type Query {
+  adventures: [Adventure!]!
+  trail(id: ID!): Trail
   tripYear(year: Int!): TripYear!
   tripPlan(id: ID!): TripPlan
 }

@@ -106,6 +106,11 @@ Feature: Plan a trip
     When the owner changes the plan of "trip/1": another summary and no people
     Then it is refused as "invalid_input" and nothing else is said before the reason
 
+  Scenario: The trail it is on is not there
+    Given the trips service refuses to "change the plan" with "NOT_FOUND"
+    When the owner changes the plan of "trip/1": another summary and no people
+    Then it is refused as "not_found", saying "of a trail and the numbers of its stages with list_trails"
+
   Scenario Outline: The trip itself is refused
     Given the trips service refuses to "<request>" with "NOT_FOUND"
     When the owner <does>
