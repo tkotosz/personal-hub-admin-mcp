@@ -1,0 +1,11 @@
+query ListTrails($id: ID!, $whole: Boolean!) {
+  adventures @skip(if: $whole) {
+    id name state from to
+    trail { kind distanceMeters doneMeters stageCount doneStageCount }
+  }
+  trail(id: $id) @include(if: $whole) {
+    id name state kind timeZone distanceMeters doneMeters
+    stages { number name distanceMeters climbMeters isDone }
+    planned { tripId name from to stages }
+  }
+}

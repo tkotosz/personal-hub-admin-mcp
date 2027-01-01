@@ -12,7 +12,7 @@ use App\Domain\Reply;
 use Turnout\Pipeline\BrokenPipe;
 use Turnout\Pipeline\Pipeline;
 
-/** A place the owner wants to visit, saved with what showed it, or added to the one it already is. */
+/** An idea: a place the owner wants to visit, saved with what showed it, or added to the one it already is. */
 final readonly class SaveSpot
 {
     /** @return Pipeline<Input, Reply, Problem|BrokenPipe> */

@@ -1,7 +1,8 @@
-Feature: Change a place to visit
+Feature: Change an idea
   Rules:
     - What is not mentioned stays as it is; a note given as nothing is taken away.
     - A place the owner was at is kept, marked as such.
+    - One the owner really dreams of gets a star.
     - A position is changed as a whole.
 
   Scenario Outline: One thing changes
@@ -14,6 +15,8 @@ Feature: Change a place to visit
       | change                        |
       | they were there               |
       | they were not there after all |
+      | they really dream of it       |
+      | it is no dream any more       |
       | another name and kind         |
       | another position              |
       | a new note                    |
@@ -36,6 +39,7 @@ Feature: Change a place to visit
       | a kind nobody knows       | kind must be one of                        |
       | a note of 2001 characters | note must be 1 to 2000                     |
       | a word for been           | been must be                               |
+      | a word for the star       | isStarred must be                          |
       | no links to take away     | removeReferences must be a list of 1 to 20 |
       | 21 links to take away     | removeReferences must be a list of 1 to 20 |
 

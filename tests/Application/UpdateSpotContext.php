@@ -21,6 +21,8 @@ final readonly class UpdateSpotContext implements Context
     private const array CHANGES = [
         'they were there' => ['been' => true],
         'they were not there after all' => ['been' => false],
+        'they really dream of it' => ['isStarred' => true],
+        'it is no dream any more' => ['isStarred' => false],
         'another name and kind' => ['name' => 'Upper Heron Falls', 'kind' => 'VIEWPOINT'],
         'another position' => ['latitude' => 0, 'longitude' => -34.5],
         'a new note' => ['note' => 'Closed in winter.'],
@@ -33,6 +35,7 @@ final readonly class UpdateSpotContext implements Context
         'a longitude of -181' => ['latitude' => 0, 'longitude' => -181],
         'a kind nobody knows' => ['kind' => 'VOLCANO'],
         'a word for been' => ['been' => 'yes'],
+        'a word for the star' => ['isStarred' => 'yes'],
         'no links to take away' => ['removeReferences' => []],
     ];
 

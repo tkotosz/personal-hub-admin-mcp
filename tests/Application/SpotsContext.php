@@ -12,7 +12,7 @@ use Behat\Step\Given;
 use Behat\Step\Then;
 use Webmozart\Assert\Assert;
 
-/** The steps the tools for places to visit share. */
+/** The steps the tools for ideas share. */
 final readonly class SpotsContext implements Context
 {
     public function __construct(private InMemoryGateway $gateway)

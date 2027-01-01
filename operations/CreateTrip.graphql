@@ -1,0 +1,6 @@
+mutation CreateTrip($input: CreateTripInput!) {
+  createTrip(input: $input) {
+    trip { id name from to }
+    userErrors { path code message }
+  }
+}

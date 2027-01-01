@@ -8,11 +8,12 @@ use App\Application\Shared\Fields;
 use App\Application\Shared\Inventory\InventoryAnswer;
 use App\Application\Shared\ServiceAnswer;
 
-/** What the explore service says of the places to visit. */
+/** What the explore service says of the ideas: the places and routes the owner wants to go to. */
 final readonly class SpotAnswer
 {
     private const array FIELDS = [
         'id', 'name', 'kind', 'latitude', 'longitude', 'mapId', 'countryCode', 'countryName', 'note', 'been',
+        'isStarred',
     ];
     private const array REFERENCE = ['id', 'url', 'title', 'site', 'addedAt'];
 
@@ -63,6 +64,6 @@ final readonly class SpotAnswer
     {
         $id = $spot['id'] ?? null;
 
-        return is_string($id) ? '/places?place=' . rawurlencode($id) : null;
+        return is_string($id) ? '/adventures/ideas?place=' . rawurlencode($id) : null;
     }
 }

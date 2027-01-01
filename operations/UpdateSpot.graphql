@@ -1,7 +1,7 @@
 mutation UpdateSpot($input: ChangeSpotInput!) {
   changeSpot(input: $input) {
     spot {
-      id name kind latitude longitude mapId countryCode countryName note been
+      id name kind latitude longitude mapId countryCode countryName note been isStarred
       references { id url title site addedAt } route { isExact meters } savedAt
     }
     userErrors { path code message }

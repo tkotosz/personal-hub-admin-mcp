@@ -25,6 +25,7 @@ final readonly class CheckChanges
             'longitude' => SpotInput::degrees(SpotInput::MAX_LONGITUDE),
             'note' => InventoryInput::text(SpotInput::MAX_NOTE),
             'been' => BillInput::flag(...),
+            'isStarred' => BillInput::flag(...),
             'removeReferences' => FoodInput::listOf($id, 1, SpotInput::MAX_REFERENCES),
         ], ['id']);
         if ($given instanceof Problem) {

@@ -1,6 +1,6 @@
-query ListSpots($been: Boolean, $countryCode: ID, $kind: SpotKind, $text: String) {
-  spots(been: $been, countryCode: $countryCode, kind: $kind, text: $text) {
-    id name kind latitude longitude mapId countryCode countryName note been
+query ListSpots($been: Boolean, $countryCode: ID, $kind: SpotKind, $text: String, $starred: Boolean) {
+  spots(been: $been, countryCode: $countryCode, kind: $kind, text: $text, starred: $starred) {
+    id name kind latitude longitude mapId countryCode countryName note been isStarred
     references { id url title site addedAt } route { isExact meters } savedAt
   }
 }

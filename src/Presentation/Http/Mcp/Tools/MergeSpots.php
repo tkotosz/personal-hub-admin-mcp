@@ -16,8 +16,8 @@ final class MergeSpots implements Tool
 
     public function description(): string
     {
-        return 'Make one of two spots that turn out to be the same place. keep gets the links of merge, and what '
-            . 'it lacks itself; merge is gone, for good. Only when it is sure that they are one place: a '
+        return 'Make one of two ideas that turn out to be the same place. keep gets the links of merge, its star, '
+            . 'and what it lacks itself; merge is gone, for good. Only when it is sure that they are one place: a '
             . 'waterfall in a park is a spot of its own. Else ask the owner.';
     }
 

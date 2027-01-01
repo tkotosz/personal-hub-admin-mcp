@@ -1189,13 +1189,13 @@ extend type Mutation {
   makeAnimeDeck(input: MakeAnimeDeckInput!): MakeAnimeDeckPayload!
 }
 
-# Places to visit: what personal-hub-explore's schema/admin.graphql has for them.
+# Ideas: what personal-hub-explore's schema/admin.graphql has for them.
 enum SpotKind {
   WATERFALL WATER BEACH MOUNTAIN VIEWPOINT GORGE CAVE NATURE TOWN CASTLE SIGHT FOOD STAY ACTIVITY ROUTE OTHER
 }
 type Spot {
   id: ID!, name: String!, kind: SpotKind!, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
-  countryName: String, note: String, been: Boolean!, references: [SpotReference!]!, route: SpotRoute
+  countryName: String, note: String, been: Boolean!, isStarred: Boolean!, references: [SpotReference!]!, route: SpotRoute
   savedAt: DateTime!
 }
 type SpotRoute { isExact: Boolean!, meters: Float!, lines: [String!]! }
@@ -1216,18 +1216,18 @@ input SetSpotRouteInput { id: ID!, lines: [String!], gpxUrl: String, mapIds: [St
 input SpotReferenceInput { url: String!, title: String }
 input SaveSpotInput {
   name: String!, kind: SpotKind! = OTHER, latitude: Float!, longitude: Float!, mapId: String, countryCode: ID
-  note: String, references: [SpotReferenceInput!]! = [], addTo: ID, isAnother: Boolean! = false
+  note: String, references: [SpotReferenceInput!]! = [], addTo: ID, isAnother: Boolean! = false, isStarred: Boolean! = false
 }
 enum SaveSpotOutcome { CREATED ADDED UNCHANGED SIMILAR REFUSED }
 type SaveSpotPayload { outcome: SaveSpotOutcome!, spot: Spot, similar: [Spot!]!, userErrors: [UserError!]! }
 input ChangeSpotInput {
-  id: ID!, name: String, kind: SpotKind, latitude: Float, longitude: Float, note: String, been: Boolean
+  id: ID!, name: String, kind: SpotKind, latitude: Float, longitude: Float, note: String, been: Boolean, isStarred: Boolean
   removeReferences: [ID!]! = []
 }
 type SpotPayload { spot: Spot, userErrors: [UserError!]! }
 type RemoveSpotPayload { removedId: ID, userErrors: [UserError!]! }
 extend type Query {
-  spots(been: Boolean, countryCode: ID, kind: SpotKind, text: String): [Spot!]!
+  spots(been: Boolean, countryCode: ID, kind: SpotKind, text: String, starred: Boolean): [Spot!]!
   spot(id: ID!): Spot
   mapPlaces(query: String!, countryCode: ID): MapPlacesPayload!
   spotsNear(id: ID!, withinMeters: Float! = 50000): [NearSpot!]!
@@ -1240,4 +1240,173 @@ extend type Mutation {
   setSpotRoute(input: SetSpotRouteInput!): SpotPayload!
   removeSpotRoute(id: ID!): SpotPayload!
   removeSpot(id: ID!): RemoveSpotPayload!
+}
+
+# Trips: what personal-hub-trips's schema/admin.graphql has for a trip and its plan, and for a trail.
+enum AdventureState { PLANNED ONGOING FINISHED }
+type Trip { id: ID!, name: String!, from: String!, to: String! }
+enum TrailKind { ON_FOOT BY_BIKE }
+type Adventure {
+  id: ID!, name: String!, trail: AdventureTrail, from: String, to: String, state: AdventureState!, isPlanned: Boolean!
+}
+type AdventureTrail {
+  kind: TrailKind!, distanceMeters: Float!, doneMeters: Float!, stageCount: Int!, doneStageCount: Int!
+}
+type Trail {
+  id: ID!, name: String!, kind: TrailKind!, state: AdventureState!, timeZone: String!, distanceMeters: Float!,
+  doneMeters: Float!, stages: [TrailStage!]!, outings: [TrailOuting!]!, planned: [PlannedOuting!]!
+}
+type TrailStage { number: Int!, name: String!, distanceMeters: Float!, climbMeters: Int!, isDone: Boolean! }
+type TrailOuting { day: String!, stages: [Int!]!, tripId: ID }
+type PlannedOuting { tripId: ID!, name: String!, from: String!, to: String!, stages: [Int!]! }
+type TripYear { year: Int!, daysOffAllowance: Int, trips: [YearTrip!]! }
+type YearTrip {
+  id: ID!, name: String!, from: String!, to: String!, state: AdventureState!, plan: TripPlanHead,
+  rideDayCount: Int!, distanceMeters: Float!, climbMeters: Int!, outline: [String!]!
+}
+type TripPlanHead {
+  summary: String, color: String, sleep: String, people: String, areDatesSettled: Boolean!, daysOff: [Int!]!,
+  areDaysOffApproved: Boolean!, daysOffNote: String, workDays: [Int!]!, todos: [PlanTodo!]!, open: [PlanNote!]!,
+  tickets: [PlanTicket!]!, pack: [String!]!, weather: [PlanWeather!]!, log: [PlanLogEntry!]!, ideas: [Spot!]!,
+  trail: PlanTrail, stages: [Int!]!, otherDates: [PlanPeriod!]!, leftBehind: [String!]!, files: [PlanFile!]!,
+  isOnSite: Boolean!
+}
+type PlanTodo {
+  id: ID!, what: String!, note: String, due: String, dueText: String, isHard: Boolean!, phone: String,
+  isDone: Boolean!
+}
+type PlanNote { what: String!, note: String }
+type PlanTicket { what: String!, note: String, state: String }
+type PlanWeather { place: String!, heightMeters: Int, dayAndNight: String, coldestNight: String, dryDays: String }
+type PlanLogEntry { day: String!, text: String! }
+type PlanTrail { id: ID!, name: String! }
+type TripPlan { trip: YearTrip!, timeZone: String!, head: TripPlanHead!, days: [PlanDay!]! }
+enum PlanDayKind { RIDE HIKE TRAVEL REST WORK }
+type PlanDay {
+  number: Int!, day: String!, version: Int!, kind: PlanDayKind!, title: String, brief: String, lead: String,
+  label: String, timeZone: String, route: PlanRoute, versions: [PlanVersion!]!, chosen: Int!, timesNote: String,
+  night: PlanNight, notes: [PlanNote!]!, open: [String!]!, otherWays: [PlanOtherWay!]!, backup: PlanBackup,
+  sights: [PlanSight!]!
+}
+type PlanRoute {
+  distanceMeters: Float!, climbMeters: Int!, line: String!, alongMeters: [Int!]!, heights: [Int!]!,
+  unpaved: [PlanStretch!]!, facts: [PlanFact!]!, towns: [PlanTown!]!, points: [PlanPoint!]!, fileName: String,
+  file: File
+}
+type PlanStretch { fromMeters: Int!, toMeters: Int! }
+type PlanFact { name: String!, value: String! }
+type PlanTown { alongMeters: Int!, name: String! }
+enum PlanPointKind { WATER BAKERY SHOP CAMP SIGHT SWIM BIKE FERRY TUNNEL STAMP SHELTER WARNING PARKING FOOD VIEW }
+type PlanPoint {
+  alongMeters: Int!, kind: PlanPointKind!, name: String!, latitude: Float!, longitude: Float!, offMeters: Int,
+  opening: String, note: String, url: String
+}
+type PlanVersion {
+  name: String!, times: [PlanTime!]!, endsThere: Boolean!, title: String, timesNote: String, route: PlanRoute,
+  night: PlanNight, goesWith: [PlanPairing!]!
+}
+type PlanPairing { day: Int!, version: Int! }
+type PlanFile { name: String!, note: String, file: File! }
+input PlanFileInput { name: String!, note: String, fileId: ID, gpx: String }
+type PlanPeriod { from: String!, to: String!, note: String }
+input PlanPeriodInput { from: String!, to: String!, note: String }
+enum PlanTimeKind { MOVING FIXED CLOSES OPENS AIM }
+type PlanTime {
+  at: Int!, kind: PlanTimeKind!, what: String!, note: String, stay: String, alongMeters: Int, beThereBy: Int,
+  wayMinutes: Int, leaveFrom: Int, readyAt: Int, isRestOfRide: Boolean!, arrivesAt: Int, why: String,
+  ifMissed: String, phone: String, source: String, doubt: String, opensAt: Int
+}
+type PlanNight { name: String!, text: String, url: String, phone: String, season: String, isBooked: Boolean! }
+type PlanOtherWay { name: String!, when: String, minutes: Int, route: PlanRoute! }
+type PlanBackup { title: String!, text: String, steps: [PlanStep!]!, legs: [PlanLeg!]!, note: String, tooLate: String }
+type PlanStep { what: String!, note: String, length: String }
+type PlanLeg { minutes: Int!, rideMeters: Int, to: String, ferry: String, everyMinutes: Int, departures: [Int!]! }
+type PlanSight {
+  name: String!, where: String, text: String, url: String, latitude: Float, longitude: Float, credit: String,
+  picture: String
+}
+type TripPlanPayload { plan: TripPlan, userErrors: [UserError!]! }
+input ChangeTripPlanInput {
+  tripId: ID!, summary: String, color: String, sleep: String, people: String, areDatesSettled: Boolean,
+  daysOff: [Int!], areDaysOffApproved: Boolean, daysOffNote: String, workDays: [Int!], todos: [PlanTodoInput!],
+  open: [PlanNoteInput!], tickets: [PlanTicketInput!], pack: [String!], weather: [PlanWeatherInput!],
+  log: [PlanLogEntryInput!], ideaIds: [ID!], trailId: ID, stages: [Int!], otherDates: [PlanPeriodInput!],
+  leftBehind: [String!], files: [PlanFileInput!], isOnSite: Boolean
+}
+input PlanTodoInput {
+  id: ID, what: String!, note: String, due: String, dueText: String, isHard: Boolean! = false, phone: String,
+  isDone: Boolean! = false
+}
+input PlanNoteInput { what: String!, note: String }
+input PlanTicketInput { what: String!, note: String, state: String }
+input PlanWeatherInput { place: String!, heightMeters: Int, dayAndNight: String, coldestNight: String, dryDays: String }
+input PlanLogEntryInput { day: String!, text: String! }
+input SaveTripPlanDayInput { tripId: ID!, number: Int!, version: Int!, day: PlanDayInput! }
+input DrawTripPlanDayInput { tripId: ID!, number: Int!, version: Int, fileId: ID! }
+input PlanDayInput {
+  kind: PlanDayKind!, title: String, brief: String, lead: String, label: String, timeZone: String,
+  route: PlanRouteInput, versions: [PlanVersionInput!]! = [], chosen: Int! = 0, timesNote: String,
+  night: PlanNightInput, notes: [PlanNoteInput!]! = [], open: [String!]! = [],
+  otherWays: [PlanOtherWayInput!]! = [], backup: PlanBackupInput, sights: [PlanSightInput!]! = []
+}
+input PlanRouteInput {
+  distanceMeters: Float, climbMeters: Int, line: String, alongMeters: [Int!], heights: [Int!],
+  unpaved: [PlanStretchInput!]! = [], facts: [PlanFactInput!]! = [], towns: [PlanTownInput!]! = [],
+  points: [PlanPointInput!]! = [], fileName: String, fileId: ID, gpx: String
+}
+input PlanStretchInput { fromMeters: Int!, toMeters: Int! }
+input PlanFactInput { name: String!, value: String! }
+input PlanTownInput { alongMeters: Int!, name: String! }
+input PlanPointInput {
+  alongMeters: Int!, kind: PlanPointKind!, name: String!, latitude: Float!, longitude: Float!, offMeters: Int,
+  opening: String, note: String, url: String
+}
+input PlanVersionInput {
+  name: String!, times: [PlanTimeInput!]! = [], endsThere: Boolean! = false, title: String, timesNote: String,
+  route: PlanRouteInput, night: PlanNightInput, goesWith: [PlanPairingInput!]! = []
+}
+input PlanPairingInput { day: Int!, version: Int! }
+input PlanTimeInput {
+  at: Int!, kind: PlanTimeKind! = MOVING, what: String!, note: String, stay: String, alongMeters: Int,
+  beThereBy: Int, wayMinutes: Int, leaveFrom: Int, readyAt: Int, isRestOfRide: Boolean! = false, arrivesAt: Int,
+  why: String, ifMissed: String, phone: String, source: String, doubt: String, opensAt: Int
+}
+input PlanNightInput {
+  name: String!, text: String, url: String, phone: String, season: String, isBooked: Boolean! = false
+}
+input PlanOtherWayInput { name: String!, when: String, minutes: Int, route: PlanRouteInput! }
+input PlanBackupInput {
+  title: String!, text: String, steps: [PlanStepInput!]! = [], legs: [PlanLegInput!]! = [], note: String,
+  tooLate: String
+}
+input PlanStepInput { what: String!, note: String, length: String }
+input PlanLegInput {
+  minutes: Int!, rideMeters: Int, to: String, ferry: String, everyMinutes: Int, departures: [Int!]! = []
+}
+input PlanSightInput {
+  name: String!, where: String, text: String, url: String, latitude: Float, longitude: Float, credit: String,
+  picture: String
+}
+input CreateTripInput {
+  name: String!, from: String!, to: String!, timeZone: String!, ideaIds: [ID!]! = [],
+  areDatesSettled: Boolean! = true
+}
+input ChangeTripInput {
+  id: ID!, name: String, from: String, to: String, timeZone: String, text: String, coverPhotoId: ID
+}
+type TripPayload { trip: Trip, userErrors: [UserError!]! }
+extend type Query {
+  adventures: [Adventure!]!
+  trail(id: ID!): Trail
+  tripYear(year: Int!): TripYear!
+  tripPlan(id: ID!): TripPlan
+}
+extend type Mutation {
+  createTrip(input: CreateTripInput!): TripPayload!
+  changeTrip(input: ChangeTripInput!): TripPayload!
+  changeTripPlan(input: ChangeTripPlanInput!): TripPlanPayload!
+  saveTripPlanDay(input: SaveTripPlanDayInput!): TripPlanPayload!
+  drawTripPlanDay(input: DrawTripPlanDayInput!): TripPlanPayload!
+  choosePlanVersion(tripId: ID!, number: Int!, version: Int!): TripPlanPayload!
+  tickTripTodo(tripId: ID!, todoId: ID!, isDone: Boolean!): TripPlanPayload!
 }

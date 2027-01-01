@@ -1,0 +1,21 @@
+mutation PlanTrip($input: ChangeTripPlanInput!) {
+  changeTripPlan(input: $input) {
+    plan {
+      trip { id name from to }
+      head {
+        summary color sleep people areDatesSettled daysOff areDaysOffApproved daysOffNote workDays pack leftBehind isOnSite
+        todos { id what note due dueText isHard phone isDone }
+        open { what note }
+        tickets { what note state }
+        weather { place heightMeters dayAndNight coldestNight dryDays }
+        log { day text }
+        ideas { id }
+        trail { id name }
+        stages
+        otherDates { from to note }
+        files { name note file { id } }
+      }
+    }
+    userErrors { path code message }
+  }
+}

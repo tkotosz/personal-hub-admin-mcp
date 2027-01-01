@@ -9,7 +9,7 @@ use App\Domain\Problem;
 
 use function Safe\preg_match;
 
-/** What the tools for places to visit are given, checked before anything is sent to the explore service. */
+/** What the tools for ideas are given, checked before anything is sent to the explore service. */
 final readonly class SpotInput
 {
     public const array KINDS = [

@@ -1,4 +1,4 @@
-Feature: See what is near a place to visit
+Feature: See what is near an idea
   Rules:
     - The nearest comes first, with how far it is and where along each route that is.
     - Within 50 kilometers unless the owner asks for another distance, at most 500 kilometers.

@@ -87,7 +87,7 @@ final readonly class FindOnMapContext implements Context
     public function bothAreGiven(): void
     {
         Assert::eq($this->last->value, new Reply(['places' => [
-            self::FALLS + ['savedAs' => self::SAVED + ['adminPath' => '/places?place=spot%2F1']],
+            self::FALLS + ['savedAs' => self::SAVED + ['adminPath' => '/adventures/ideas?place=spot%2F1']],
             self::INN + ['savedAs' => null],
         ]]));
     }

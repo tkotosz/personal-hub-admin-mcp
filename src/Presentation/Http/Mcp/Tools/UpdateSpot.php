@@ -17,8 +17,9 @@ final class UpdateSpot implements Tool
 
     public function description(): string
     {
-        return 'Change a place to visit; what is left out stays as it is. been true says that the owner was '
-            . 'there: it leaves the map and is kept. A new position comes from find_on_map, latitude and '
+        return 'Change an idea (a place or route to visit); what is left out stays as it is. been true says that '
+            . 'the owner was there: it leaves the map and is kept. isStarred true puts it under "Someday", false '
+            . 'takes it off: only as the owner says. A new position comes from find_on_map, latitude and '
             . 'longitude together. note replaces the one there, null takes it away. removeReferences takes '
             . 'links off the spot. A new link is added with save_spot (addTo). Only the owner removes a spot, '
             . 'in Admin.';
@@ -36,6 +37,7 @@ final class UpdateSpot implements Tool
                 ...SpotSchema::position(),
                 'note' => ['anyOf' => [InventorySchema::text('', SpotInput::MAX_NOTE), ['type' => 'null']]],
                 'been' => ['type' => 'boolean'],
+                'isStarred' => ['type' => 'boolean'],
                 'removeReferences' => InventorySchema::listOf(InventorySchema::text()) + [
                     'minItems' => 1,
                     'maxItems' => SpotInput::MAX_REFERENCES,

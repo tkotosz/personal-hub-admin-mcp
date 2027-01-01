@@ -21,6 +21,7 @@ use App\Tests\Application\CallerContext;
 use App\Tests\Application\CancelReminderContext;
 use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\ChangeRecurringAmountContext;
+use App\Tests\Application\ChooseTripPlanVersionContext;
 use App\Tests\Application\CompleteReminderContext;
 use App\Tests\Application\CorrectBillContext;
 use App\Tests\Application\CouponsContext;
@@ -28,6 +29,7 @@ use App\Tests\Application\CreateMemoryContext;
 use App\Tests\Application\DeleteMemoryContext;
 use App\Tests\Application\DiscardDraftStatementContext;
 use App\Tests\Application\DraftStatementContext;
+use App\Tests\Application\DrawTripPlanDayContext;
 use App\Tests\Application\DryRunProposalContext;
 use App\Tests\Application\EndShareContext;
 use App\Tests\Application\ExampleContext;
@@ -71,6 +73,8 @@ use App\Tests\Application\ListRulesContext;
 use App\Tests\Application\ListSourceItemsContext;
 use App\Tests\Application\ListSpotsContext;
 use App\Tests\Application\ListStatementsContext;
+use App\Tests\Application\ListTrailsContext;
+use App\Tests\Application\ListTripYearContext;
 use App\Tests\Application\LoadMindContext;
 use App\Tests\Application\MakeAnimeDeckContext;
 use App\Tests\Application\MarkItemGoneContext;
@@ -80,9 +84,11 @@ use App\Tests\Application\MediaContext;
 use App\Tests\Application\MergeSpotsContext;
 use App\Tests\Application\MoveFileContext;
 use App\Tests\Application\PhotosContext;
+use App\Tests\Application\PlanTripContext;
 use App\Tests\Application\QuestionsContext;
 use App\Tests\Application\ReadMemoryContext;
 use App\Tests\Application\ReadSkillContext;
+use App\Tests\Application\ReadTripPlanContext;
 use App\Tests\Application\RememberContext;
 use App\Tests\Application\RemoveFilterRuleContext;
 use App\Tests\Application\RemoveItemEntryContext;
@@ -97,6 +103,7 @@ use App\Tests\Application\SaveMealContext;
 use App\Tests\Application\SaveMediaContext;
 use App\Tests\Application\SaveRuleContext;
 use App\Tests\Application\SaveSpotContext;
+use App\Tests\Application\SaveTripPlanDayContext;
 use App\Tests\Application\SaveUsualMealContext;
 use App\Tests\Application\SearchContext;
 use App\Tests\Application\SetReminderContext;
@@ -107,6 +114,8 @@ use App\Tests\Application\SnoozeReminderContext;
 use App\Tests\Application\SpotsContext;
 use App\Tests\Application\SpotsNearContext;
 use App\Tests\Application\SwitchRuleContext;
+use App\Tests\Application\TickTripTodoContext;
+use App\Tests\Application\TripsContext;
 use App\Tests\Application\TryRuleContext;
 use App\Tests\Application\UndoMemoryChangeContext;
 use App\Tests\Application\UpdateItemContext;
@@ -219,6 +228,15 @@ return new Config()->withProfile(
             ListKitsContext::class,
             SaveKitContext::class,
             AddToKitContext::class,
+            TripsContext::class,
+            ListTripYearContext::class,
+            ListTrailsContext::class,
+            ReadTripPlanContext::class,
+            PlanTripContext::class,
+            SaveTripPlanDayContext::class,
+            DrawTripPlanDayContext::class,
+            TickTripTodoContext::class,
+            ChooseTripPlanVersionContext::class,
             PhotosContext::class,
             AnimeContext::class,
             FindAnimeContext::class,
