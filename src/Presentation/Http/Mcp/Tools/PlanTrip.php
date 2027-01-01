@@ -18,21 +18,22 @@ final class PlanTrip implements Tool, MoreOperations
 
     public function description(): string
     {
-        return 'Plan a trip: make one, or change the plan of one as a whole. Without tripId it makes a trip and '
-            . 'needs name, from, to and timeZone; look with list_trip_year first, so that it is not there already. '
-            . 'Make one when the owner has dates in mind, if only possible ones (areDatesSettled false); what they '
-            . 'only dream of is an idea: save_spot with isStarred. ideaIds says which ideas it comes from. An '
-            . 'outing of a day or more on a trail is a trip like every other, with trailId and stages. With tripId '
-            . 'it changes what is given and the rest stays; null takes a text away. Every list is given whole and '
-            . 'replaces the one there: to add one to-do, read them with read_trip_plan and give all back, each '
-            . 'with its id. A trip that has to wait takes one of its otherDates: give it as from and to. The days '
-            . 'go by number, so they move with the trip when from moves; of a trip that gets shorter the days cut '
-            . 'off are kept and come back when it gets longer. What is planned for a day is saved with '
-            . 'save_trip_plan_day. After a change the owner should find again, add a line to log. When the answer '
-            . 'has a notice, do what it says. Why something was decided goes into Brain, not here. Never make up a '
-            . 'price, a phone number, a date or a place: what is not sure goes into open. Whether the public site '
-            . 'names the trip (isOnSite) is set by the owner in Admin; while it does, name and summary are public.'
-            . ' ' . PlanSchema::UNITS;
+        return 'Plan a trip: make one, or change the plan of one as a whole. What is planned for its days is saved '
+            . 'after that, with save_trip_plan_day. Without tripId it makes a trip and needs name, from, to and '
+            . 'timeZone; look with list_trip_year first, so that it is not there already. Make one when the owner '
+            . 'has dates in mind, if only possible ones (areDatesSettled false); what they only dream of is an idea: '
+            . 'save_spot with isStarred. ideaIds says which ideas it comes from. An outing on a trail, even of one '
+            . 'day, is a trip like every other, with the trailId and stages from list_trails. Dates to fall back on, '
+            . 'such as for bad weather, go into otherDates; to take one, give it as from and to. The answer has the '
+            . 'trip\'s id: the tripId for its days and their files. With tripId it changes what is given and the '
+            . 'rest stays; null takes a text away. Every list is given whole and replaces the one there: to add one '
+            . 'to-do, read them with read_trip_plan and give all back, each with its id. When from moves, the days '
+            . 'move with it; of a trip that gets shorter the days cut off are kept for when it gets longer. After a '
+            . 'change the owner should find again, add a line to log. When the answer has a notice, do what it says. '
+            . 'Why something was decided goes into Brain, not here. Never make up a price, a phone number, a date or '
+            . 'a place: what is not sure goes into open. Whether the public site names the trip (isOnSite) is set by '
+            . 'the owner in Admin; while it does, name and summary are public.'
+            . ' ' . PlanSchema::WORDS;
     }
 
     /** @return array<string, mixed> */

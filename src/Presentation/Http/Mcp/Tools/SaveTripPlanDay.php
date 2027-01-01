@@ -17,18 +17,21 @@ final class SaveTripPlanDay implements Tool
 
     public function description(): string
     {
-        return 'Save one day of a trip\'s plan, whole: what is left out is not in it any more. So read it first '
-            . 'with read_trip_plan (dayNumber), change what should change in its day, and give all of it back with '
-            . 'the version it was read with. When the day was changed since, nothing is saved and the answer says '
-            . 'CHANGED: read it again and make the change in what it is now. What is not given by read_trip_plan '
-            . 'is kept: the line and the heights of a way, and the picture of a sight. Of versions, other ways and '
-            . 'sights it is kept by their name, so a new name loses it. To give a way another line use '
-            . 'draw_trip_plan_day; pictures are added by no tool. To only switch to another version of the day use '
-            . 'choose_trip_plan_version. The answer is the day in short, with the version for the next change, or '
-            . 'everything that is wrong in it, each with its place (lists count from 0). When it has a notice, do '
-            . 'what it says. Never make up a time, a phone number, an address or opening hours: a time that nobody '
-            . 'confirmed gets its source, and positions come from find_on_map, not from memory. Show the owner a '
-            . 'large change before saving it.'
+        return 'Save one day of a trip\'s plan, whole: what is left out is not in it any more. A day nothing is '
+            . 'planned for has the version 0 and need not be read first. Every other: read it with read_trip_plan '
+            . '(dayNumber), change what should change in its day, and give all of it back with its version. The '
+            . 'answer is the day in short with its new version, for the next change of it. When the day was changed '
+            . 'since it was read, nothing is saved and the answer says CHANGED: read it again and make the change in '
+            . 'what it is now. A day that can go two ways has two versions, each with a name and its own times; what '
+            . 'they share stands on the day, and a version has a route or a night only where its own differs. A way '
+            . 'is drawn from a GPX file in the hub: draw_trip_plan_day says how it gets there; then give its fileId '
+            . 'in the route of the day, a version or another way. What read_trip_plan does not give is kept: the '
+            . 'line of a way, the picture of a sight. Of versions, other ways and sights it is kept by their name, '
+            . 'so a new name loses it, but not the line of a way that has a fileId. Pictures are added by no tool. '
+            . 'Everything wrong in the day is said at once, each with its place (lists count from 0). When the '
+            . 'answer has a notice, do what it says. Never make up a time, a phone number, an address or opening '
+            . 'hours: a time nobody confirmed gets its source, and positions come from find_on_map or the GPX file, '
+            . 'not from memory. Show the owner a large change first.'
             . ' ' . PlanSchema::UNITS;
     }
 

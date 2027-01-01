@@ -24,7 +24,8 @@ final class ListTripYear implements Tool
             . 'are not over, the earliest first, those without a day last; isHard: missing it breaks the plan. '
             . 'daysOff.planned counts the days off of all trips in that year, settled or not; the allowance is set '
             . 'by the owner in Admin. Left out: not known. A trip that is only wished for is an idea: list_spots '
-            . 'with starred. For what is planned for one trip use read_trip_plan.';
+            . 'with starred. A long way done in many outings is a trail: list_trails. For what '
+            . 'is planned for one trip use read_trip_plan.';
     }
 
     /** @return array<string, mixed> */

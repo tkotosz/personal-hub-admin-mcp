@@ -18,9 +18,9 @@ final class ChooseTripPlanVersion implements Tool
     {
         return 'Say which of its versions a day of a trip goes by, such as where to sleep that night. Only as the '
             . 'owner decides. Versions of other days that go with it are chosen too: days are all days that have '
-            . 'versions, each with the place of the chosen one (chosen, counted from 0), so tell the owner what '
-            . 'else changed. The versions themselves stay and are written with save_trip_plan_day. Do what the '
-            . 'notice says.';
+            . 'versions, each with the place of the chosen one (chosen, counted from 0) and the version number for '
+            . 'save_trip_plan_day, which is new where it changed. Tell the owner what else changed. The '
+            . 'versions themselves stay and are written with save_trip_plan_day. Do what the notice says.';
     }
 
     /** @return array<string, mixed> */

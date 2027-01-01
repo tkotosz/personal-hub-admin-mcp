@@ -10,14 +10,18 @@ use App\Application\Shared\Trips\PlanInput;
 /** The schemas the trip tools share. */
 final class PlanSchema
 {
-    /** What the numbers and the texts of a plan mean: said by every tool that takes them. */
+    /** What the numbers and the texts of a day mean: said by every tool that gives or takes one. */
     public const string UNITS = 'Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next '
-        . 'day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay '
-        . 'right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or '
-        . 'tel) and **words** is bold: nothing else, no lists, no headings, no HTML.';
+        . 'day. Distances and climbing are meters. ' . self::WORDS;
+    /** The same for the plan as a whole, which has no times. */
+    public const string WORDS = 'Days are numbers, 1 is the first day of the trip, so they stay right when the trip '
+        . 'moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is '
+        . 'bold: nothing else, no lists, no headings, no HTML.';
+
+    private const string OWN = 'Only when it differs from the day\'s own.';
 
     /** @return array<string, mixed> */
-    public static function tripId(string $description = 'From list_trip_year.'): array
+    public static function tripId(string $description = 'The id of the trip, from list_trip_year or plan_trip.'): array
     {
         return InventorySchema::text($description);
     }
@@ -43,8 +47,8 @@ final class PlanSchema
             'sleep' => self::text('How the nights are spent: Tent, Rooms.'),
             'people' => self::text('Who comes along, in words.'),
             'daysOffNote' => self::text('What to know before asking for the days off.'),
-            'trailId' => self::text('The trail it is an outing on, from its page in Admin: ask the owner for its '
-                . 'address. Another one takes the stages away, unless they are given too.'),
+            'trailId' => self::text('The trail it is an outing on, from list_trails. Another one takes the '
+                . 'stages away, unless they are given too.'),
         ];
 
         return InventorySchema::orNone($texts) + [
@@ -83,7 +87,7 @@ final class PlanSchema
             'ideaIds' => self::listOf(self::text(), 'The ideas it comes from, from list_spots.'),
             'stages' => self::listOf(
                 InventorySchema::between(0, PlanInput::MAX_STAGE),
-                'The numbers of the stages of that trail it is for.',
+                'The numbers of the stages of that trail it is for, from list_trails with its trailId.',
             ),
             'otherDates' => self::otherDates(),
             'leftBehind' => self::listOf(
@@ -95,7 +99,8 @@ final class PlanSchema
                 'name' => self::text('The line of the whole trip, Ferry ticket.'),
                 'note' => self::text(),
                 'fileId' => self::text('Of any file in the hub, from browse_files.'),
-            ], ['name', 'fileId']), 'Files that belong to the plan.'),
+            ], ['name', 'fileId']), 'Files that belong to the plan as a whole, each with a '
+                . 'name of its own. The GPX file of a day goes into the route of that day instead.'),
         ];
     }
 
@@ -116,7 +121,8 @@ final class PlanSchema
                     . 'times. At most 10, each with a name of its own. Keep their order: other fields name them by '
                     . 'their place.',
             ),
-            'chosen' => self::versionIndex('The place in versions of the one that is the plan, counted from 0.'),
+            'chosen' => self::versionIndex('The place in versions of the one that is the plan, counted from 0. To '
+                . 'only switch to another one, use choose_trip_plan_version.'),
             'timesNote' => self::rich('What to know of the times.'),
             'night' => self::night(),
             'notes' => self::listOf(self::note(), 'Good to know on the day, each with a title.'),
@@ -243,8 +249,8 @@ final class PlanSchema
 
         return [
             'state' => InventorySchema::textOrNull() + ['description' => 'PLANNED, ONGOING or FINISHED.'],
-            'rideDayCount' => $number,
-            'distanceMeters' => $number,
+            'rideDayCount' => $number + ['description' => 'Its days by bike: a hike has none.'],
+            'distanceMeters' => $number + ['description' => 'Of all days that have a way, as each is planned.'],
             'climbMeters' => $number,
         ];
     }
@@ -253,13 +259,13 @@ final class PlanSchema
     private static function version(): array
     {
         return InventorySchema::given([
-            'name' => self::text('What tells it from the others: Sleep by the lake.'),
+            'name' => self::text('What tells it from the others: Sleep by the lake, Short way in rain.'),
             'times' => self::listOf(self::time(), 'In their order. At least the start and the arrival.'),
             'endsThere' => self::flag('The last time is the arrival at the place for the night.'),
-            'title' => self::text('This and the next three only when they differ from the day\'s own.'),
-            'timesNote' => self::rich(),
-            'route' => self::route(),
-            'night' => self::night(),
+            'title' => self::text(self::OWN),
+            'timesNote' => self::rich(self::OWN),
+            'route' => self::route() + ['description' => self::OWN],
+            'night' => self::night() + ['description' => self::OWN],
             'goesWith' => self::listOf(InventorySchema::given([
                 'day' => self::dayNumber(),
                 'version' => self::whole('The place in the versions of that day, counted from 0.'),
@@ -305,8 +311,9 @@ final class PlanSchema
                 . 'line. Left out: that of its line. Leave it and climbMeters out with a new fileId.'],
             'climbMeters' => self::whole('As distanceMeters.'),
             'fileName' => self::text('The name of its GPX file.'),
-            'fileId' => self::text('Its GPX file, for the bike computer: in the folder trips/, from move_file or '
-                . 'browse_files. A new one draws the way; left out, the one there stays.'),
+            'fileId' => self::text('Its GPX file, for the bike computer or the phone: in the hub\'s folder trips/, '
+                . 'with a height at every point, from move_file or browse_files. A new one draws the way; left out, '
+                . 'the one there stays.'),
             'unpaved' => self::listOf(InventorySchema::given([
                 'fromMeters' => self::whole(),
                 'toMeters' => self::whole(),
@@ -378,7 +385,8 @@ final class PlanSchema
             'from' => InventorySchema::day('Its first day.'),
             'to' => InventorySchema::day('Its last day.'),
             'note' => self::text('If the weather is bad.'),
-        ], ['from', 'to']), 'When the trip could be instead. To take one, give it as from and to.');
+        ], ['from', 'to']), 'When the trip could be instead. To take one, give it as from '
+            . 'and to, and here the old dates in its place, if they are still possible.');
     }
 
     /** @return array<string, mixed> what it is, and more on it */

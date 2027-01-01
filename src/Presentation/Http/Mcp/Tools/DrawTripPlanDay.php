@@ -16,13 +16,17 @@ final class DrawTripPlanDay implements Tool
 
     public function description(): string
     {
-        return 'Give a day of a trip\'s plan its way on the map, from a GPX file in the hub\'s files: its line, '
-            . 'heights, distance and climbing, in place of those there. The file itself is kept with the day, for '
-            . 'the bike computer. With versionIndex it is the way of that version only. The towns, points and '
-            . 'facts of the way stay, and their alongMeters may then be wrong: look at them with read_trip_plan. '
-            . 'The file has to be in the folder trips/: send it with get_upload_url and put it there with '
-            . 'move_file, such as trips/<tripId>/day-3.gpx. Draw each day from its own file. The answer is the day '
-            . 'in short, with its new version.';
+        return 'Give a day of a trip\'s plan its way on the map, from a GPX file in the hub\'s '
+            . 'files: its line, heights, distance and climbing, in place of those there. The file itself is kept '
+            . 'with the day, for the bike computer or the phone. With versionIndex it is the way of that version '
+            . 'only. The file has to be in the hub\'s folder trips/. A new one: send it to the address from '
+            . 'get_upload_url (mediaType application/gpx+xml); the answer to that has its id. Then put it there with '
+            . 'move_file, such as trips/<tripId>/day-3.gpx; it keeps its id. One that is there already is found with '
+            . 'browse_files (path trips). Each day, and each version with a way of its own, has its own file, and '
+            . 'every point in it needs a height. When you save the day with save_trip_plan_day anyway, give the '
+            . 'fileId in its route there: that draws it as well, and this tool is not needed. The towns, points and '
+            . 'facts of the way stay, and their alongMeters may then be wrong: look at them with read_trip_plan. The '
+            . 'answer is the day in short, with its new version: the one you read before no longer saves it.';
     }
 
     /** @return array<string, mixed> */

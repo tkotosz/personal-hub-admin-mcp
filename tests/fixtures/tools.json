@@ -13874,7 +13874,7 @@
         false
     ],
     "move_file": [
-        "Put a file where it belongs, or rename it: from inbox/ after an upload, or from anywhere. It keeps its id, and missing folders are made. A path that is taken is refused; nothing is ever overwritten. Where files go: inventory/<item id>/<name> for an item, inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service then reads in by itself, bills/photos/<name> for the photo of a bill on paper (then add_bill), documents/<year>/<name> for other papers. Find a file's id with search (services: files): it is the documentId.",
+        "Put a file where it belongs, or rename it: from inbox/ after an upload, or from anywhere. It keeps its id, and missing folders are made. A path that is taken is refused; nothing is ever overwritten. Where files go: inventory/<item id>/<name> for an item, inventory/purchases/<purchase id>/<name> for the papers of an order, brain/<kind>/<memory uuid>/<name> for a memory (then attach_file), bills/import/<name> for the PDF of a bill, which the bills service then reads in by itself, bills/photos/<name> for the photo of a bill on paper (then add_bill), trips/<trip id>/<name>.gpx for the way of a planned day (then draw_trip_plan_day), documents/<year>/<name> for other papers. Find a file's id with search (services: files): it is the documentId.",
         {
             "type": "object",
             "properties": {
@@ -17347,7 +17347,7 @@
         true
     ],
     "list_trip_year": [
-        "The owner's trips that have a day in a year, planned, under way and finished, in the order of their days, with what is still to do for them and the days off work. Start here for anything about a trip: what is planned, what is due next, how many days off are left, when a weekend is free. areDatesSettled false: the dates are only a possibility. todos are those not done of all trips that are not over, the earliest first, those without a day last; isHard: missing it breaks the plan. daysOff.planned counts the days off of all trips in that year, settled or not; the allowance is set by the owner in Admin. Left out: not known. A trip that is only wished for is an idea: list_spots with starred. For what is planned for one trip use read_trip_plan.",
+        "The owner's trips that have a day in a year, planned, under way and finished, in the order of their days, with what is still to do for them and the days off work. Start here for anything about a trip: what is planned, what is due next, how many days off are left, when a weekend is free. areDatesSettled false: the dates are only a possibility. todos are those not done of all trips that are not over, the earliest first, those without a day last; isHard: missing it breaks the plan. daysOff.planned counts the days off of all trips in that year, settled or not; the allowance is set by the owner in Admin. Left out: not known. A trip that is only wished for is an idea: list_spots with starred. A long way done in many outings is a trail: list_trails. For what is planned for one trip use read_trip_plan.",
         {
             "type": "object",
             "properties": {
@@ -17417,13 +17417,15 @@
                                 "type": [
                                     "number",
                                     "null"
-                                ]
+                                ],
+                                "description": "Its days by bike: a hike has none."
                             },
                             "distanceMeters": {
                                 "type": [
                                     "number",
                                     "null"
-                                ]
+                                ],
+                                "description": "Of all days that have a way, as each is planned."
                             },
                             "climbMeters": {
                                 "type": [
@@ -17485,7 +17487,7 @@
                                     ],
                                     "additionalProperties": false
                                 },
-                                "description": "When the trip could be instead. To take one, give it as from and to."
+                                "description": "When the trip could be instead. To take one, give it as from and to, and here the old dates in its place, if they are still possible."
                             },
                             "datesOff": {
                                 "type": "array",
@@ -17922,7 +17924,7 @@
         true
     ],
     "read_trip_plan": [
-        "What is planned for one trip. Without dayNumber: the plan as a whole (to-dos, open questions, tickets, packing, weather, days off, log) and its days in short. With dayNumber: that day whole, with its times, ways, night, points along the way, sights and what to do when it falls through, in the shape save_trip_plan_day takes, and the version to give back with it. What is left out is not known or not planned. The plan is one of the versions of a day: chosen is its place, counted from 0. A way's line and heights and the pictures of sights are never given: isDrawn says whether the day's own way has a line, drawnVersions which versions have one of their own. A time with a source or a doubt is not confirmed: say so when you tell it. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
+        "What is planned for one trip. Without dayNumber: the plan as a whole (to-dos, open questions, tickets, packing, weather, days off, other dates, log) and its days in short. With dayNumber: that day whole, with its times, ways, night, points along the way, sights and what to do when it falls through, in the shape save_trip_plan_day takes, and the version to give back with it: a number that goes up with every change of the day. What is left out is not known or not planned. versions is something else: the ways the day can go. The plan is the one at the place chosen, counted from 0. A way's line and heights and the pictures of sights are never given: isDrawn says whether the day's own way has a line, drawnVersions which versions have one of their own. A time with a source or a doubt is not confirmed: say so when you tell it. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
         {
             "type": "object",
             "properties": {
@@ -17930,7 +17932,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "From list_trip_year."
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
                 },
                 "dayNumber": {
                     "type": "integer",
@@ -17991,13 +17993,15 @@
                             "type": [
                                 "number",
                                 "null"
-                            ]
+                            ],
+                            "description": "Its days by bike: a hike has none."
                         },
                         "distanceMeters": {
                             "type": [
                                 "number",
                                 "null"
-                            ]
+                            ],
+                            "description": "Of all days that have a way, as each is planned."
                         },
                         "climbMeters": {
                             "type": [
@@ -18312,7 +18316,7 @@
                                 "minimum": 0,
                                 "maximum": 10000
                             },
-                            "description": "The numbers of the stages of that trail it is for."
+                            "description": "The numbers of the stages of that trail it is for, from list_trails with its trailId."
                         },
                         "otherDates": {
                             "type": "array",
@@ -18344,7 +18348,7 @@
                                 ],
                                 "additionalProperties": false
                             },
-                            "description": "When the trip could be instead. To take one, give it as from and to."
+                            "description": "When the trip could be instead. To take one, give it as from and to, and here the old dates in its place, if they are still possible."
                         },
                         "leftBehind": {
                             "type": "array",
@@ -18383,7 +18387,7 @@
                                 ],
                                 "additionalProperties": false
                             },
-                            "description": "Files that belong to the plan."
+                            "description": "Files that belong to the plan as a whole, each with a name of its own. The GPX file of a day goes into the route of that day instead."
                         },
                         "trail": {
                             "type": "object",
@@ -18575,7 +18579,7 @@
         true
     ],
     "plan_trip": [
-        "Plan a trip: make one, or change the plan of one as a whole. Without tripId it makes a trip and needs name, from, to and timeZone; look with list_trip_year first, so that it is not there already. Make one when the owner has dates in mind, if only possible ones (areDatesSettled false); what they only dream of is an idea: save_spot with isStarred. ideaIds says which ideas it comes from. An outing of a day or more on a trail is a trip like every other, with trailId and stages. With tripId it changes what is given and the rest stays; null takes a text away. Every list is given whole and replaces the one there: to add one to-do, read them with read_trip_plan and give all back, each with its id. A trip that has to wait takes one of its otherDates: give it as from and to. The days go by number, so they move with the trip when from moves; of a trip that gets shorter the days cut off are kept and come back when it gets longer. What is planned for a day is saved with save_trip_plan_day. After a change the owner should find again, add a line to log. When the answer has a notice, do what it says. Why something was decided goes into Brain, not here. Never make up a price, a phone number, a date or a place: what is not sure goes into open. Whether the public site names the trip (isOnSite) is set by the owner in Admin; while it does, name and summary are public. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
+        "Plan a trip: make one, or change the plan of one as a whole. What is planned for its days is saved after that, with save_trip_plan_day. Without tripId it makes a trip and needs name, from, to and timeZone; look with list_trip_year first, so that it is not there already. Make one when the owner has dates in mind, if only possible ones (areDatesSettled false); what they only dream of is an idea: save_spot with isStarred. ideaIds says which ideas it comes from. An outing on a trail, even of one day, is a trip like every other, with the trailId and stages from list_trails. Dates to fall back on, such as for bad weather, go into otherDates; to take one, give it as from and to. The answer has the trip's id: the tripId for its days and their files. With tripId it changes what is given and the rest stays; null takes a text away. Every list is given whole and replaces the one there: to add one to-do, read them with read_trip_plan and give all back, each with its id. When from moves, the days move with it; of a trip that gets shorter the days cut off are kept for when it gets longer. After a change the owner should find again, add a line to log. When the answer has a notice, do what it says. Why something was decided goes into Brain, not here. Never make up a price, a phone number, a date or a place: what is not sure goes into open. Whether the public site names the trip (isOnSite) is set by the owner in Admin; while it does, name and summary are public. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
         {
             "type": "object",
             "properties": {
@@ -18652,7 +18656,7 @@
                         "null"
                     ],
                     "minLength": 1,
-                    "description": "The trail it is an outing on, from its page in Admin: ask the owner for its address. Another one takes the stages away, unless they are given too."
+                    "description": "The trail it is an outing on, from list_trails. Another one takes the stages away, unless they are given too."
                 },
                 "areDatesSettled": {
                     "type": "boolean",
@@ -18899,7 +18903,7 @@
                         "minimum": 0,
                         "maximum": 10000
                     },
-                    "description": "The numbers of the stages of that trail it is for."
+                    "description": "The numbers of the stages of that trail it is for, from list_trails with its trailId."
                 },
                 "otherDates": {
                     "type": "array",
@@ -18931,7 +18935,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "description": "When the trip could be instead. To take one, give it as from and to."
+                    "description": "When the trip could be instead. To take one, give it as from and to, and here the old dates in its place, if they are still possible."
                 },
                 "leftBehind": {
                     "type": "array",
@@ -18970,7 +18974,7 @@
                         ],
                         "additionalProperties": false
                     },
-                    "description": "Files that belong to the plan."
+                    "description": "Files that belong to the plan as a whole, each with a name of its own. The GPX file of a day goes into the route of that day instead."
                 }
             },
             "additionalProperties": false
@@ -19310,7 +19314,7 @@
                                         "minimum": 0,
                                         "maximum": 10000
                                     },
-                                    "description": "The numbers of the stages of that trail it is for."
+                                    "description": "The numbers of the stages of that trail it is for, from list_trails with its trailId."
                                 },
                                 "otherDates": {
                                     "type": "array",
@@ -19342,7 +19346,7 @@
                                         ],
                                         "additionalProperties": false
                                     },
-                                    "description": "When the trip could be instead. To take one, give it as from and to."
+                                    "description": "When the trip could be instead. To take one, give it as from and to, and here the old dates in its place, if they are still possible."
                                 },
                                 "leftBehind": {
                                     "type": "array",
@@ -19381,7 +19385,7 @@
                                         ],
                                         "additionalProperties": false
                                     },
-                                    "description": "Files that belong to the plan."
+                                    "description": "Files that belong to the plan as a whole, each with a name of its own. The GPX file of a day goes into the route of that day instead."
                                 },
                                 "trail": {
                                     "type": "object",
@@ -19440,7 +19444,7 @@
         ]
     ],
     "save_trip_plan_day": [
-        "Save one day of a trip's plan, whole: what is left out is not in it any more. So read it first with read_trip_plan (dayNumber), change what should change in its day, and give all of it back with the version it was read with. When the day was changed since, nothing is saved and the answer says CHANGED: read it again and make the change in what it is now. What is not given by read_trip_plan is kept: the line and the heights of a way, and the picture of a sight. Of versions, other ways and sights it is kept by their name, so a new name loses it. To give a way another line use draw_trip_plan_day; pictures are added by no tool. To only switch to another version of the day use choose_trip_plan_version. The answer is the day in short, with the version for the next change, or everything that is wrong in it, each with its place (lists count from 0). When it has a notice, do what it says. Never make up a time, a phone number, an address or opening hours: a time that nobody confirmed gets its source, and positions come from find_on_map, not from memory. Show the owner a large change before saving it. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
+        "Save one day of a trip's plan, whole: what is left out is not in it any more. A day nothing is planned for has the version 0 and need not be read first. Every other: read it with read_trip_plan (dayNumber), change what should change in its day, and give all of it back with its version. The answer is the day in short with its new version, for the next change of it. When the day was changed since it was read, nothing is saved and the answer says CHANGED: read it again and make the change in what it is now. A day that can go two ways has two versions, each with a name and its own times; what they share stands on the day, and a version has a route or a night only where its own differs. A way is drawn from a GPX file in the hub: draw_trip_plan_day says how it gets there; then give its fileId in the route of the day, a version or another way. What read_trip_plan does not give is kept: the line of a way, the picture of a sight. Of versions, other ways and sights it is kept by their name, so a new name loses it, but not the line of a way that has a fileId. Pictures are added by no tool. Everything wrong in the day is said at once, each with its place (lists count from 0). When the answer has a notice, do what it says. Never make up a time, a phone number, an address or opening hours: a time nobody confirmed gets its source, and positions come from find_on_map or the GPX file, not from memory. Show the owner a large change first. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
         {
             "type": "object",
             "properties": {
@@ -19448,7 +19452,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "From list_trip_year."
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
                 },
                 "dayNumber": {
                     "type": "integer",
@@ -19552,7 +19556,7 @@
                                         "null"
                                     ],
                                     "minLength": 1,
-                                    "description": "Its GPX file, for the bike computer: in the folder trips/, from move_file or browse_files. A new one draws the way; left out, the one there stays."
+                                    "description": "Its GPX file, for the bike computer or the phone: in the hub's folder trips/, with a height at every point, from move_file or browse_files. A new one draws the way; left out, the one there stays."
                                 },
                                 "unpaved": {
                                     "type": [
@@ -19737,7 +19741,7 @@
                                     "name": {
                                         "type": "string",
                                         "minLength": 1,
-                                        "description": "What tells it from the others: Sleep by the lake."
+                                        "description": "What tells it from the others: Sleep by the lake, Short way in rain."
                                     },
                                     "times": {
                                         "type": [
@@ -19919,7 +19923,7 @@
                                             "null"
                                         ],
                                         "minLength": 1,
-                                        "description": "This and the next three only when they differ from the day's own."
+                                        "description": "Only when it differs from the day's own."
                                     },
                                     "timesNote": {
                                         "type": [
@@ -19927,7 +19931,7 @@
                                             "null"
                                         ],
                                         "minLength": 1,
-                                        "description": "Rich text."
+                                        "description": "Only when it differs from the day's own. Rich text."
                                     },
                                     "route": {
                                         "type": [
@@ -19966,7 +19970,7 @@
                                                     "null"
                                                 ],
                                                 "minLength": 1,
-                                                "description": "Its GPX file, for the bike computer: in the folder trips/, from move_file or browse_files. A new one draws the way; left out, the one there stays."
+                                                "description": "Its GPX file, for the bike computer or the phone: in the hub's folder trips/, with a height at every point, from move_file or browse_files. A new one draws the way; left out, the one there stays."
                                             },
                                             "unpaved": {
                                                 "type": [
@@ -20138,7 +20142,8 @@
                                                 "description": "Water, food and the like along the way."
                                             }
                                         },
-                                        "additionalProperties": false
+                                        "additionalProperties": false,
+                                        "description": "Only when it differs from the day's own."
                                     },
                                     "night": {
                                         "type": [
@@ -20192,7 +20197,8 @@
                                         "required": [
                                             "name"
                                         ],
-                                        "additionalProperties": false
+                                        "additionalProperties": false,
+                                        "description": "Only when it differs from the day's own."
                                     },
                                     "goesWith": {
                                         "type": [
@@ -20238,7 +20244,7 @@
                             ],
                             "minimum": 0,
                             "maximum": 2147483647,
-                            "description": "The place in versions of the one that is the plan, counted from 0."
+                            "description": "The place in versions of the one that is the plan, counted from 0. To only switch to another one, use choose_trip_plan_version."
                         },
                         "timesNote": {
                             "type": [
@@ -20405,7 +20411,7 @@
                                                     "null"
                                                 ],
                                                 "minLength": 1,
-                                                "description": "Its GPX file, for the bike computer: in the folder trips/, from move_file or browse_files. A new one draws the way; left out, the one there stays."
+                                                "description": "Its GPX file, for the bike computer or the phone: in the hub's folder trips/, with a height at every point, from move_file or browse_files. A new one draws the way; left out, the one there stays."
                                             },
                                             "unpaved": {
                                                 "type": [
@@ -20987,7 +20993,7 @@
         false
     ],
     "draw_trip_plan_day": [
-        "Give a day of a trip's plan its way on the map, from a GPX file in the hub's files: its line, heights, distance and climbing, in place of those there. The file itself is kept with the day, for the bike computer. With versionIndex it is the way of that version only. The towns, points and facts of the way stay, and their alongMeters may then be wrong: look at them with read_trip_plan. The file has to be in the folder trips/: send it with get_upload_url and put it there with move_file, such as trips/<tripId>/day-3.gpx. Draw each day from its own file. The answer is the day in short, with its new version.",
+        "Give a day of a trip's plan its way on the map, from a GPX file in the hub's files: its line, heights, distance and climbing, in place of those there. The file itself is kept with the day, for the bike computer or the phone. With versionIndex it is the way of that version only. The file has to be in the hub's folder trips/. A new one: send it to the address from get_upload_url (mediaType application/gpx+xml); the answer to that has its id. Then put it there with move_file, such as trips/<tripId>/day-3.gpx; it keeps its id. One that is there already is found with browse_files (path trips). Each day, and each version with a way of its own, has its own file, and every point in it needs a height. When you save the day with save_trip_plan_day anyway, give the fileId in its route there: that draws it as well, and this tool is not needed. The towns, points and facts of the way stay, and their alongMeters may then be wrong: look at them with read_trip_plan. The answer is the day in short, with its new version: the one you read before no longer saves it.",
         {
             "type": "object",
             "properties": {
@@ -20995,7 +21001,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "From list_trip_year."
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
                 },
                 "dayNumber": {
                     "type": "integer",
@@ -21202,7 +21208,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "From list_trip_year."
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
                 },
                 "todoId": {
                     "type": "string",
@@ -21376,7 +21382,7 @@
         true
     ],
     "choose_trip_plan_version": [
-        "Say which of its versions a day of a trip goes by, such as where to sleep that night. Only as the owner decides. Versions of other days that go with it are chosen too: days are all days that have versions, each with the place of the chosen one (chosen, counted from 0), so tell the owner what else changed. The versions themselves stay and are written with save_trip_plan_day. Do what the notice says.",
+        "Say which of its versions a day of a trip goes by, such as where to sleep that night. Only as the owner decides. Versions of other days that go with it are chosen too: days are all days that have versions, each with the place of the chosen one (chosen, counted from 0) and the version number for save_trip_plan_day, which is new where it changed. Tell the owner what else changed. The versions themselves stay and are written with save_trip_plan_day. Do what the notice says.",
         {
             "type": "object",
             "properties": {
@@ -21384,7 +21390,7 @@
                     "type": "string",
                     "minLength": 1,
                     "maxLength": 200,
-                    "description": "From list_trip_year."
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
                 },
                 "dayNumber": {
                     "type": "integer",
