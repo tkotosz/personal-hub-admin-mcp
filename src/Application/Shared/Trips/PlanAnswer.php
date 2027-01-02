@@ -24,6 +24,12 @@ final readonly class PlanAnswer
             'CHANGED' => ['conflict', 'The day was changed since it was read. Read it again with read_trip_plan and '
                 . 'make the change in what it is now, with its new version.'],
             'TWICE' => ['invalid_input', 'Give each one in that list a name of its own, and a new to-do no id.'],
+            'FROM_FILE' => ['invalid_input', 'Leave them out. To add, change or remove a place, use '
+                . 'change_trip_plan_places.'],
+            'NO_FILE' => ['invalid_input', 'Make one with its places in it, put it into trips/ and give its fileId to '
+                . 'draw_trip_plan_day.'],
+            'SIGHT_LOST' => ['invalid_input', 'Keep the place, or first save the day with hasNoPlace on that sight, or '
+                . 'without the sight.'],
             'NOT_READABLE' => ['invalid_input', 'Move the file into trips/ with move_file, then try again.'],
             'UNAVAILABLE' => ['unavailable', 'Try again shortly.'],
         ], saysWhere: true);

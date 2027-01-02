@@ -19444,7 +19444,7 @@
         ]
     ],
     "save_trip_plan_day": [
-        "Save one day of a trip's plan, whole: what is left out is not in it any more. A day nothing is planned for has the version 0 and need not be read first. Every other: read it with read_trip_plan (dayNumber), change what should change in its day, and give all of it back with its version. The answer is the day in short with its new version, for the next change of it. When the day was changed since it was read, nothing is saved and the answer says CHANGED: read it again and make the change in what it is now. A day that can go two ways has two versions, each with a name and its own times; what they share stands on the day, and a version has a route or a night only where its own differs. A way is drawn from a GPX file in the hub: draw_trip_plan_day says how it gets there; then give its fileId in the route of the day, a version or another way. What read_trip_plan does not give is kept: the line of a way, the picture of a sight. Of versions, other ways and sights it is kept by their name, so a new name loses it, but not the line of a way that has a fileId. Pictures are added by no tool. Everything wrong in the day is said at once, each with its place (lists count from 0). When the answer has a notice, do what it says. Never make up a time, a phone number, an address or opening hours: a time nobody confirmed gets its source, and positions come from find_on_map or the GPX file, not from memory. Show the owner a large change first. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
+        "Save one day of a trip's plan, whole: what is left out is not in it any more. A day nothing is planned for has the version 0 and need not be read first. Every other: read it with read_trip_plan (dayNumber), change what should change in its day, and give all of it back with its version. The answer is the day in short with its new version, for the next change of it. When the day was changed since it was read, nothing is saved and the answer says CHANGED: read it again and make the change in what it is now. A day that can go two ways has two versions, each with a name and its own times; what they share stands on the day, and a version has a route or a night only where its own differs. A way is drawn from a GPX file in the hub: draw_trip_plan_day says how it gets there; then give its fileId in the route of the day, a version or another way. The places of a way come from that file: give points back as they were read or leave them out, and change them with change_trip_plan_places. What read_trip_plan does not give is kept: the line of a way, the picture of a sight. Of versions, other ways and sights it is kept by their name, so a new name loses it, but not the line of a way that has a fileId. Pictures are added by no tool. Everything wrong in the day is said at once, each with its place (lists count from 0). When the answer has a notice, do what it says. Never make up a time, a phone number, an address or opening hours: a time nobody confirmed gets its source, and positions come from find_on_map or the GPX file, not from memory. Show the owner a large change first. Times are minutes since midnight of their day: 450 is 7:30, 1470 is 0:30 of the next day. Distances and climbing are meters. Days are numbers, 1 is the first day of the trip, so they stay right when the trip moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is bold: nothing else, no lists, no headings, no HTML.",
         {
             "type": "object",
             "properties": {
@@ -19725,7 +19725,7 @@
                                         ],
                                         "additionalProperties": false
                                     },
-                                    "description": "Water, food and the like along the way."
+                                    "description": "Water, food and the like along the way, from its GPX file: change_trip_plan_places changes them. Only a way without a file that says where its places are can be given others here."
                                 }
                             },
                             "additionalProperties": false
@@ -20139,7 +20139,7 @@
                                                     ],
                                                     "additionalProperties": false
                                                 },
-                                                "description": "Water, food and the like along the way."
+                                                "description": "Water, food and the like along the way, from its GPX file: change_trip_plan_places changes them. Only a way without a file that says where its places are can be given others here."
                                             }
                                         },
                                         "additionalProperties": false,
@@ -20580,7 +20580,7 @@
                                                     ],
                                                     "additionalProperties": false
                                                 },
-                                                "description": "Water, food and the like along the way."
+                                                "description": "Water, food and the like along the way, from its GPX file: change_trip_plan_places changes them. Only a way without a file that says where its places are can be given others here."
                                             }
                                         },
                                         "additionalProperties": false
@@ -20784,6 +20784,13 @@
                                         "minimum": -180,
                                         "maximum": 180
                                     },
+                                    "hasNoPlace": {
+                                        "type": [
+                                            "boolean",
+                                            "null"
+                                        ],
+                                        "description": "True: it is nowhere in particular. Needed when it had a place and the GPX files of the day have none of its name any more."
+                                    },
                                     "credit": {
                                         "type": [
                                             "string",
@@ -20797,7 +20804,8 @@
                                     "name"
                                 ],
                                 "additionalProperties": false
-                            }
+                            },
+                            "description": "A sight is where the place of its name is in the GPX files of the day: leave latitude and longitude out, or give them back as they were read."
                         }
                     },
                     "required": [
@@ -20993,7 +21001,7 @@
         false
     ],
     "draw_trip_plan_day": [
-        "Give a day of a trip's plan its way on the map, from a GPX file in the hub's files: its line, heights, distance and climbing, in place of those there. The file itself is kept with the day, for the bike computer or the phone. With versionIndex it is the way of that version only. The file has to be in the hub's folder trips/. A new one: send it to the address from get_upload_url (mediaType application/gpx+xml); the answer to that has its id. Then put it there with move_file, such as trips/<tripId>/day-3.gpx; it keeps its id. One that is there already is found with browse_files (path trips). Each day, and each version with a way of its own, has its own file, and every point in it needs a height. When you save the day with save_trip_plan_day anyway, give the fileId in its route there: that draws it as well, and this tool is not needed. The towns, points and facts of the way stay, and their alongMeters may then be wrong: look at them with read_trip_plan. The answer is the day in short, with its new version: the one you read before no longer saves it.",
+        "Give a day of a trip's plan its way on the map, from a GPX file in the hub's files: its line, heights, distance, climbing and places, in place of those there. The file itself is kept with the day, and the one for Garmin is made from it when it is downloaded. Places are read from the file, so write each into it as a <wpt> where it really is, never moved onto the track, in the order they are passed, with its kind as <place:kind> in the namespace https://github.com/tkotosz/gpx/place/1 (the whole format: https://github.com/tkotosz/gpx/blob/main/docs/format.md). With versionIndex it is the way of that version only. The file has to be in the hub's folder trips/. A new one: send it to the address from get_upload_url (mediaType application/gpx+xml); the answer to that has its id. Then put it there with move_file, such as trips/<tripId>/day-3.gpx; it keeps its id. One that is there already is found with browse_files (path trips). Each day, and each version with a way of its own, has its own file, and every point of its track needs a height. When you save the day with save_trip_plan_day anyway, give the fileId in its route there: that draws it as well, and this tool is not needed. The towns and facts of the way stay, and the alongMeters of towns and times may then be wrong: look at them with read_trip_plan. To add, change or remove a place on the way there is, use change_trip_plan_places. The answer is the day in short, with its new version: the one you read before no longer saves it.",
         {
             "type": "object",
             "properties": {
@@ -21198,6 +21206,502 @@
         false,
         true,
         true
+    ],
+    "change_trip_plan_places": [
+        "Add, change or remove places on the way of a planned day: water, shops, sights, campsites. They are in the GPX file of the way and nowhere else, so this makes a new version of that file, which the page, the guests and both downloads then have. The old file stays in the hub. Read the day first with read_trip_plan (dayNumber) and give its version. A place is named by its name as read_trip_plan has it in points, or as the sight it is; with alongMeters when several have that name. Left out in change: it stays. An empty note, opening or url takes that away. Give the real position, never one moved onto the way: how far along and how far off it is gets worked out, and the download for Garmin puts the places onto the track by itself. Positions come from find_on_map, never from memory; for an area such as a campsite take a point inside it. Do not write distances from the way into names or notes. Everything wrong is said at once, and then nothing is changed. The answer is the day in short, with its new version: the one you read before no longer saves it. A way without a file that says where its places are is refused with NO_FILE. Another line for the day is draw_trip_plan_day.",
+        {
+            "type": "object",
+            "properties": {
+                "tripId": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 200,
+                    "description": "The id of the trip, from list_trip_year or plan_trip."
+                },
+                "dayNumber": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 60,
+                    "description": "1 is the first day of the trip."
+                },
+                "version": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "The one read_trip_plan gave the day with."
+                },
+                "versionIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "For the way of one of the day's versions: its place there, counted from 0. Left out, as otherWayIndex: the day's own way."
+                },
+                "otherWayIndex": {
+                    "type": "integer",
+                    "minimum": 0,
+                    "maximum": 2147483647,
+                    "description": "For one of its otherWays: its place there, from 0."
+                },
+                "add": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "What it is called, without its kind in front."
+                            },
+                            "alongMeters": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "description": "Only when the way passes it more than once: about where it is meant. Left out: the first time."
+                            },
+                            "kind": {
+                                "type": "string",
+                                "enum": [
+                                    "WATER",
+                                    "BAKERY",
+                                    "SHOP",
+                                    "CAMP",
+                                    "SIGHT",
+                                    "SWIM",
+                                    "BIKE",
+                                    "FERRY",
+                                    "TUNNEL",
+                                    "STAMP",
+                                    "SHELTER",
+                                    "WARNING",
+                                    "PARKING",
+                                    "FOOD",
+                                    "VIEW"
+                                ]
+                            },
+                            "latitude": {
+                                "type": "number",
+                                "minimum": -90,
+                                "maximum": 90
+                            },
+                            "longitude": {
+                                "type": "number",
+                                "minimum": -180,
+                                "maximum": 180
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "What to know of it, in plain words."
+                            },
+                            "opening": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "In OpenStreetMap's words: Mo-Fr 07:00-19:00; Sa 08:00-13:00. Only when known."
+                            },
+                            "url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "An http or https address."
+                            },
+                            "turnoff": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "minimum": -90,
+                                        "maximum": 90
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "minimum": -180,
+                                        "maximum": 180
+                                    },
+                                    "meters": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 2147483647,
+                                        "description": "How far the place is from there by the way one takes, when known."
+                                    }
+                                },
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Where one leaves the way for it, only when that is not the nearest point of the way."
+                            },
+                            "isElsewhere": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ],
+                                "description": "True: not on the way, but to see before or after. Then it is only shown with a sight of its name, whose own text is what the page says of it."
+                            }
+                        },
+                        "required": [
+                            "name",
+                            "kind",
+                            "latitude",
+                            "longitude"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "change": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "As the plan has it now."
+                            },
+                            "alongMeters": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "description": "About where it is. Needed when several places have the name."
+                            },
+                            "newName": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "minLength": 1,
+                                "maxLength": 200
+                            },
+                            "kind": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "enum": [
+                                    "WATER",
+                                    "BAKERY",
+                                    "SHOP",
+                                    "CAMP",
+                                    "SIGHT",
+                                    "SWIM",
+                                    "BIKE",
+                                    "FERRY",
+                                    "TUNNEL",
+                                    "STAMP",
+                                    "SHELTER",
+                                    "WARNING",
+                                    "PARKING",
+                                    "FOOD",
+                                    "VIEW"
+                                ]
+                            },
+                            "latitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "minimum": -90,
+                                "maximum": 90
+                            },
+                            "longitude": {
+                                "type": [
+                                    "number",
+                                    "null"
+                                ],
+                                "minimum": -180,
+                                "maximum": 180
+                            },
+                            "note": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "What to know of it, in plain words."
+                            },
+                            "opening": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "In OpenStreetMap's words: Mo-Fr 07:00-19:00; Sa 08:00-13:00. Only when known."
+                            },
+                            "url": {
+                                "type": [
+                                    "string",
+                                    "null"
+                                ],
+                                "description": "An http or https address."
+                            },
+                            "turnoff": {
+                                "type": [
+                                    "object",
+                                    "null"
+                                ],
+                                "properties": {
+                                    "latitude": {
+                                        "type": "number",
+                                        "minimum": -90,
+                                        "maximum": 90
+                                    },
+                                    "longitude": {
+                                        "type": "number",
+                                        "minimum": -180,
+                                        "maximum": 180
+                                    },
+                                    "meters": {
+                                        "type": [
+                                            "integer",
+                                            "null"
+                                        ],
+                                        "minimum": 0,
+                                        "maximum": 2147483647,
+                                        "description": "How far the place is from there by the way one takes, when known."
+                                    }
+                                },
+                                "required": [
+                                    "latitude",
+                                    "longitude"
+                                ],
+                                "additionalProperties": false,
+                                "description": "Where one leaves the way for it, only when that is not the nearest point of the way."
+                            },
+                            "isElsewhere": {
+                                "type": [
+                                    "boolean",
+                                    "null"
+                                ],
+                                "description": "True: not on the way, but to see before or after. Then it is only shown with a sight of its name, whose own text is what the page says of it."
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    }
+                },
+                "remove": {
+                    "type": "array",
+                    "items": {
+                        "type": "object",
+                        "properties": {
+                            "name": {
+                                "type": "string",
+                                "minLength": 1,
+                                "maxLength": 200,
+                                "description": "As the plan has it now."
+                            },
+                            "alongMeters": {
+                                "type": [
+                                    "integer",
+                                    "null"
+                                ],
+                                "minimum": 0,
+                                "maximum": 2147483647,
+                                "description": "About where it is. Needed when several places have the name."
+                            }
+                        },
+                        "required": [
+                            "name"
+                        ],
+                        "additionalProperties": false
+                    }
+                }
+            },
+            "required": [
+                "tripId",
+                "dayNumber",
+                "version"
+            ],
+            "additionalProperties": false
+        },
+        {
+            "type": "object",
+            "properties": {
+                "trip": {
+                    "type": "object",
+                    "properties": {
+                        "id": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "name": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "from": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "to": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    },
+                    "required": [
+                        "id",
+                        "name",
+                        "from",
+                        "to",
+                        "adminPath"
+                    ]
+                },
+                "day": {
+                    "type": "object",
+                    "properties": {
+                        "number": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "date": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "version": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "kind": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "title": {
+                            "type": [
+                                "string",
+                                "null"
+                            ],
+                            "description": "Left out: nothing is planned yet."
+                        },
+                        "brief": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "label": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "distanceMeters": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "climbMeters": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "night": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        },
+                        "isNightBooked": {
+                            "type": "boolean"
+                        },
+                        "open": {
+                            "type": "array",
+                            "items": {
+                                "type": "string"
+                            }
+                        },
+                        "versions": {
+                            "type": "array",
+                            "items": {
+                                "type": "object",
+                                "properties": {
+                                    "name": {
+                                        "type": [
+                                            "string",
+                                            "null"
+                                        ]
+                                    },
+                                    "distanceMeters": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    },
+                                    "climbMeters": {
+                                        "type": [
+                                            "number",
+                                            "null"
+                                        ]
+                                    }
+                                }
+                            },
+                            "description": "Without a distance: the day's own."
+                        },
+                        "chosen": {
+                            "type": [
+                                "number",
+                                "null"
+                            ]
+                        },
+                        "adminPath": {
+                            "type": [
+                                "string",
+                                "null"
+                            ]
+                        }
+                    }
+                }
+            },
+            "required": [
+                "trip",
+                "day"
+            ]
+        },
+        "ChangeTripPlanPlaces",
+        false,
+        true,
+        false
     ],
     "tick_trip_todo": [
         "Mark a to-do of a trip as done, or with isDone false as not done after all. Only when the owner said so or you did it for them. stillOpen are the other to-dos of the trip that are not done. When it was asking for the days off and they were approved, set areDaysOffApproved with plan_trip as well. A reminder made for it is not completed by this.",

@@ -18,6 +18,12 @@ final class PlanSchema
         . 'moves. Rich text is plain text in which [words](https://…) is a link (http, https or tel) and **words** is '
         . 'bold: nothing else, no lists, no headings, no HTML.';
 
+    /** How the places are written in a GPX file: said by every tool that takes one. */
+    public const string GPX = 'Places are read from the file, so write each into it as a <wpt> where it really is, '
+        . 'never moved onto the track, in the order they are passed, with its kind as <place:kind> in the namespace '
+        . 'https://github.com/tkotosz/gpx/place/1 (the whole format: '
+        . 'https://github.com/tkotosz/gpx/blob/main/docs/format.md).';
+
     private const string OWN = 'Only when it differs from the day\'s own.';
 
     /** @return array<string, mixed> */
@@ -36,6 +42,33 @@ final class PlanSchema
     public static function versionIndex(string $description): array
     {
         return self::whole($description);
+    }
+
+    /** @return array<string, mixed> */
+    public static function meters(string $description): array
+    {
+        return self::whole($description);
+    }
+
+    /** @return array<string, array<string, mixed>> what a place on the way is described by, besides its name */
+    public static function placeFields(): array
+    {
+        $text = static fn(string $description): array => ['type' => 'string', 'description' => $description];
+
+        return [
+            'kind' => InventorySchema::oneOf(PlanInput::POINT_KINDS),
+            ...SpotSchema::position(),
+            'note' => $text('What to know of it, in plain words.'),
+            'opening' => $text('In OpenStreetMap\'s words: Mo-Fr 07:00-19:00; Sa 08:00-13:00. Only when known.'),
+            'url' => $text('An http or https address.'),
+            'turnoff' => InventorySchema::given([
+                ...SpotSchema::position(),
+                'meters' => self::whole('How far the place is from there by the way one takes, when known.'),
+            ], ['latitude', 'longitude']) + ['description' => 'Where one leaves the way for it, only when that is not '
+                . 'the nearest point of the way.'],
+            'isElsewhere' => self::flag('True: not on the way, but to see before or after. Then it is only shown '
+                . 'with a sight of its name, whose own text is what the page says of it.'),
+        ];
     }
 
     /** @return array<string, array<string, mixed>> the plan as a whole: a text given as null is taken away */
@@ -141,8 +174,11 @@ final class PlanSchema
                 'text' => self::text(),
                 'url' => InventorySchema::webAddress(),
                 ...SpotSchema::position(),
+                'hasNoPlace' => self::flag('True: it is nowhere in particular. Needed when it had a place and the '
+                    . 'GPX files of the day have none of its name any more.'),
                 'credit' => self::rich('Who took the picture.'),
-            ], ['name'])),
+            ], ['name']), 'A sight is where the place of its name is in the GPX files of the day: leave latitude and '
+                . 'longitude out, or give them back as they were read.'),
         ], ['kind']);
     }
 
@@ -336,7 +372,9 @@ final class PlanSchema
                     . 'known.'),
                 'note' => self::text(),
                 'url' => InventorySchema::webAddress(),
-            ], ['alongMeters', 'kind', 'name', 'latitude', 'longitude']), 'Water, food and the like along the way.'),
+            ], ['alongMeters', 'kind', 'name', 'latitude', 'longitude']), 'Water, food and the like along the '
+                . 'way, from its GPX file: change_trip_plan_places changes them. Only a way without a file that says '
+                . 'where its places are can be given others here.'),
         ], []);
     }
 

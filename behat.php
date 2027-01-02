@@ -23,6 +23,7 @@ use App\Tests\Application\CancelReminderContext;
 use App\Tests\Application\ChangeLapContext;
 use App\Tests\Application\ChangeMemoryContext;
 use App\Tests\Application\ChangeRecurringAmountContext;
+use App\Tests\Application\ChangeTripPlanPlacesContext;
 use App\Tests\Application\ChooseTripPlanVersionContext;
 use App\Tests\Application\CompleteReminderContext;
 use App\Tests\Application\CorrectBillContext;
@@ -239,6 +240,7 @@ return new Config()->withProfile(
             PlanTripContext::class,
             SaveTripPlanDayContext::class,
             DrawTripPlanDayContext::class,
+            ChangeTripPlanPlacesContext::class,
             TickTripTodoContext::class,
             ChooseTripPlanVersionContext::class,
             ListLakesContext::class,
