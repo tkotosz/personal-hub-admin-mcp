@@ -21351,7 +21351,7 @@
                                     "boolean",
                                     "null"
                                 ],
-                                "description": "True: not on the way, but to see before or after. Then the day needs a sight of its name to show it."
+                                "description": "True: not on the way, but to see before or after. Then it is only shown with a sight of its name, whose own text is what the page says of it."
                             }
                         },
                         "required": [
@@ -21489,7 +21489,7 @@
                                     "boolean",
                                     "null"
                                 ],
-                                "description": "True: not on the way, but to see before or after. Then the day needs a sight of its name to show it."
+                                "description": "True: not on the way, but to see before or after. Then it is only shown with a sight of its name, whose own text is what the page says of it."
                             }
                         },
                         "required": [

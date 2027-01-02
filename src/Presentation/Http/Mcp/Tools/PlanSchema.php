@@ -66,8 +66,8 @@ final class PlanSchema
                 'meters' => self::whole('How far the place is from there by the way one takes, when known.'),
             ], ['latitude', 'longitude']) + ['description' => 'Where one leaves the way for it, only when that is not '
                 . 'the nearest point of the way.'],
-            'isElsewhere' => self::flag('True: not on the way, but to see before or after. Then the day needs a sight '
-                . 'of its name to show it.'),
+            'isElsewhere' => self::flag('True: not on the way, but to see before or after. Then it is only shown '
+                . 'with a sight of its name, whose own text is what the page says of it.'),
         ];
     }
 
