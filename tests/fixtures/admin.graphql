@@ -1342,6 +1342,20 @@ input PlanTicketInput { what: String!, note: String, state: String }
 input PlanWeatherInput { place: String!, heightMeters: Int, dayAndNight: String, coldestNight: String, dryDays: String }
 input PlanLogEntryInput { day: String!, text: String! }
 input SaveTripPlanDayInput { tripId: ID!, number: Int!, version: Int!, day: PlanDayInput! }
+input ChangeTripPlanPlacesInput {
+  tripId: ID!, number: Int!, version: Int!, ofVersion: Int, ofOtherWay: Int, add: [AddPlanPlaceInput!]! = [],
+  change: [ChangePlanPlaceInput!]! = [], remove: [PlanPlaceInput!]! = []
+}
+input PlanPlaceInput { name: String!, alongMeters: Int }
+input PlanTurnoffInput { latitude: Float!, longitude: Float!, meters: Float }
+input AddPlanPlaceInput {
+  name: String!, kind: PlanPointKind!, latitude: Float!, longitude: Float!, note: String, opening: String,
+  url: String, turnoff: PlanTurnoffInput, isElsewhere: Boolean! = false, alongMeters: Int
+}
+input ChangePlanPlaceInput {
+  name: String!, alongMeters: Int, newName: String, kind: PlanPointKind, latitude: Float, longitude: Float,
+  note: String, opening: String, url: String, turnoff: PlanTurnoffInput, isElsewhere: Boolean
+}
 input DrawTripPlanDayInput { tripId: ID!, number: Int!, version: Int, fileId: ID! }
 input PlanDayInput {
   kind: PlanDayKind!, title: String, brief: String, lead: String, label: String, timeZone: String,
@@ -1385,7 +1399,7 @@ input PlanLegInput {
 }
 input PlanSightInput {
   name: String!, where: String, text: String, url: String, latitude: Float, longitude: Float, credit: String,
-  picture: String
+  hasNoPlace: Boolean! = false, picture: String
 }
 input CreateTripInput {
   name: String!, from: String!, to: String!, timeZone: String!, ideaIds: [ID!]! = [],
@@ -1432,6 +1446,7 @@ extend type Mutation {
   changeTrip(input: ChangeTripInput!): TripPayload!
   changeTripPlan(input: ChangeTripPlanInput!): TripPlanPayload!
   saveTripPlanDay(input: SaveTripPlanDayInput!): TripPlanPayload!
+  changeTripPlanPlaces(input: ChangeTripPlanPlacesInput!): TripPlanPayload!
   drawTripPlanDay(input: DrawTripPlanDayInput!): TripPlanPayload!
   choosePlanVersion(tripId: ID!, number: Int!, version: Int!): TripPlanPayload!
   tickTripTodo(tripId: ID!, todoId: ID!, isDone: Boolean!): TripPlanPayload!

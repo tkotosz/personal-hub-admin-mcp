@@ -185,6 +185,7 @@ fetches the keys.
 | plan_trip | `{"name":"Lantern Coast","from":"2027-04-30","to":"2027-05-02","timeZone":"Europe/London","areDatesSettled":false}` | Make a trip, or change the plan of one (`tripId`): its dates, to-dos, open questions, tickets, packing, days off, log, the stages of a trail it is for; each list whole |
 | save_trip_plan_day | `{"tripId":"…","dayNumber":2,"version":3,"day":{"kind":"REST","title":"Riverton"}}` | Save one day whole; `CHANGED`: it was changed since it was read, and nothing is saved |
 | draw_trip_plan_day | `{"tripId":"…","dayNumber":1,"fileId":"…"}` | Give a day, or one of its versions (`versionIndex`), its line from a GPX file in the folder `trips/` |
+| change_trip_plan_places | `{"tripId":"…","dayNumber":1,"version":3,"add":[{"name":"Old mill","kind":"SIGHT","latitude":12.5,"longitude":-34.25}]}` | Add, change or remove places on a way of a day, in a new version of its GPX file |
 | choose_trip_plan_version | `{"tripId":"…","dayNumber":1,"versionIndex":1}` | Say which of its versions a day goes by; those of other days that go with it are chosen too |
 | tick_trip_todo | `{"tripId":"…","todoId":"…","isDone":true}` | Tick a to-do of a trip, or take the tick away |
 | list_lakes | `{"lakeId":"…"}` | The lakes the owner rides around with how often and how fast; or one whole, with its laps and those left out |
@@ -289,14 +290,15 @@ one drawn already, which Admin does. The explore service gets the GPX file or th
 the spot it is asked about: the service gives an empty list for one that is not there, and that is `not_found` here. No tool
 takes a line away.
 
-The trip tools (`list_trip_year` to `tick_trip_todo`) need the trips service's admin schema from trips 0.9.0 on. `list_trails`
+The trip tools (`list_trip_year` to `tick_trip_todo`) need the trips service's admin schema from trips 0.14.0 on. `list_trails`
 is where `plan_trip` gets its `trailId` and `stages` from: the trails come out of `adventures`, which has trips as well, and
 stages and plans only with one trail (`trail`). No tool makes or changes a trail: the owner does, in Admin. A day is read and
 saved in the same shape, `PlanSchema::day()`, so an agent changes what it read and gives all of it back. Lines and heights of a
 way and the pictures of sights are not in it: they are long and of no use to an agent, and the service keeps what is left out.
 `isDrawn` and `drawnVersions` say what has a line. A way gets one from a GPX file in the hub's folder `trips/`, never as text:
 this server takes at most 64 KB. `draw_trip_plan_day` tells an agent how the file gets there (`get_upload_url`, then
-`move_file`). A refusal names every mistake with its place in the input. Ideas are given by their IDs only, as one that was
+`move_file`). The places of a way are in that file and nowhere else: `change_trip_plan_places` changes single ones, and the
+service writes them into a new version of the file. A refusal names every mistake with its place in the input. Ideas are given by their IDs only, as one that was
 removed would take the whole answer with it. When days or dates of a plan change, the answer has a `notice` that calendar
 entries and reminders may no longer fit: the hub does not know which were made for a trip. No tool removes a trip, sets how many
 days off a year has, adds a picture or puts a trip on the public site (`isOnSite` is only shown): the owner does, in Admin.
@@ -379,7 +381,7 @@ Each tool's MCP annotations follow the specification's meaning: the reads (`load
 `add_item_note`, `add_to_kit`, `ask_owner`, `get_upload_url`, `attach_file`, `make_anime_deck`, `add_lap` and `save_spot` only add (not destructive);
 `snooze_reminder`, `complete_reminder`, `update_reminder`, `cancel_reminder`, `change_memory`, `delete_memory`, `undo_memory_change`,
 `answer_review`, `remove_filter_rule`, `save_guidance`, `use_coupon`, `update_item`, `update_spot`, `merge_spots`, `set_spot_route`, `mark_item_gone`,
-`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share`, `plan_trip`, `save_trip_plan_day`, `draw_trip_plan_day`, `choose_trip_plan_version`, `tick_trip_todo`, `save_lake`, `change_lap` and the other bills tools
+`remove_item_entry`, `save_kit`, `move_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `remove_meal`, `save_rule`, `switch_rule`, `withdraw_question`, `share_page`, `end_share`, `plan_trip`, `save_trip_plan_day`, `draw_trip_plan_day`, `change_trip_plan_places`, `choose_trip_plan_version`, `tick_trip_todo`, `save_lake`, `change_lap` and the other bills tools
 change or end what is there (destructive). `set_reminder` and `ask_owner` are idempotent through their key, snooze,
 complete, update and cancel through the occurrence token, and `delete_memory`, `undo_memory_change`, `answer_review`
 and `remove_filter_rule` because a repeat is refused (the memory is deleted, the action undone, the
@@ -387,7 +389,7 @@ proposal decided, the rule gone), as are `mark_item_gone`, `remove_item_entry`, 
 fields again, `set_spot_route` the same line, `move_file` the same path, `remove_meal` forgets the same meal, `switch_rule` the same state, `draw_trip_plan_day` the same way, `choose_trip_plan_version` the same version, `tick_trip_todo` the same tick and `change_lap` the same answer; `add_coupon` and `use_coupon` do only what is missing; so are the
 bills tools idempotent, except `share_statement` (each call makes a new link) and `add_bill` (each call adds a bill). `remember`,
 `create_memory`, `change_memory`, `add_filter_rule`, `save_guidance`, `add_purchase`, `add_item`,
-`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page`, `save_rule`, `plan_trip` and `save_lake` (which may add) and `save_trip_plan_day` (whose version is used up) are not.
+`add_item_note`, `save_kit`, `add_to_kit`, `save_spot` (with `isAnother`, each call adds one), `get_upload_url`, `attach_file`, `save_media`, `save_food`, `save_usual_meal`, `save_meal`, `make_anime_deck`, `share_page`, `save_rule`, `plan_trip` and `save_lake` (which may add) and `save_trip_plan_day` and `change_trip_plan_places` (whose version is used up) are not.
 
 To add a tool, write its use case under `src/Application/<Name>/` (a Turnout
 pipeline from `Input` to `Reply` or `Problem`, with its feature in `features/`

@@ -17,6 +17,7 @@ final class PlanReplies
         'change the plan' => ['PlanTrip', 'changeTripPlan'],
         'save the day' => ['SaveTripPlanDay', 'saveTripPlanDay'],
         'draw the day' => ['DrawTripPlanDay', 'drawTripPlanDay'],
+        'change the places' => ['ChangeTripPlanPlaces', 'changeTripPlanPlaces'],
         'tick the to-do' => ['TickTripTodo', 'tickTripTodo'],
         'choose the version' => ['ChooseTripPlanVersion', 'choosePlanVersion'],
         'save the lake' => ['SaveLake', 'saveLake'],
