@@ -46,7 +46,10 @@ final readonly class CheckPlaces
     /** @return array<mixed>|Problem */
     private static function places(mixed $value, string $name): array|Problem
     {
-        return is_array($value) && array_is_list($value) && array_all($value, static fn(mixed $place): bool => is_array($place))
+        $isList = is_array($value) && array_is_list($value)
+            && array_all($value, static fn(mixed $place): bool => is_array($place));
+
+        return $isList
             ? PlanRows::known($value)
             : new Problem('invalid_input', "$name must be a list of places.");
     }
